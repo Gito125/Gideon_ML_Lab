@@ -1,0 +1,1 @@
+Place numbered notebooks here, for example `01_data_inspection.ipynb`, `02_eda.ipynb`, `03_elo_experiments.ipynb`, and `04_model_comparison.ipynb`. Keep notebooks focused and restart/run them top-to-bottom before treating results as reproducible.

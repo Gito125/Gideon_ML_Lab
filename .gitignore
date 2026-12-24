@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environments
+.venv/
+venv/
+env/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Local configuration and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Data and model artefacts (review before committing)
+**/data/raw/*
+**/data/processed/*
+**/models/*
+!**/data/raw/.gitkeep
+!**/data/processed/.gitkeep
+!**/models/.gitkeep
+
+# Generated outputs
+**/visualizations/*
+**/reports/generated/*
+!**/visualizations/.gitkeep
+!**/reports/generated/.gitkeep
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

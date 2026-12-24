@@ -1,0 +1,7 @@
+numpy
+pandas
+matplotlib
+scikit-learn
+jupyterlab
+joblib
+# Add xgboost later when beginning the XGBoost experiment.

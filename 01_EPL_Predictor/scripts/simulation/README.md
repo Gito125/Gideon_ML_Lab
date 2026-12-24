@@ -1,0 +1,1 @@
+Implement league-points calculation and Monte Carlo season simulation here after match probabilities are available. Test points, goal-difference, and tie-breaking rules against the competition rules for the season being simulated.
