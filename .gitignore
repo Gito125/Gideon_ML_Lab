@@ -35,6 +35,11 @@ env/
 !**/visualizations/.gitkeep
 !**/reports/generated/.gitkeep
 
+# Logs and local scraper cache
+*.log
+**/logs/*
+!**/logs/.gitkeep
+
 # OS/editor
 .DS_Store
 Thumbs.db
