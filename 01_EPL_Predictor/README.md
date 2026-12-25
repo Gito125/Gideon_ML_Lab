@@ -1,183 +1,162 @@
 # 01 — EPL Predictor
 
-## 1. Project overview
+## 1. Project Overview
 
-EPL Predictor is an educational football-analytics project focused on two connected tasks:
+EPL Predictor is an educational football-analytics project built around two connected tasks:
 
-**Level A — Match outcome prediction**
+**Level A — Pre-Match Outcome Prediction**
 
-Given information available before kick-off, estimate the probabilities of:
-- Home win
-- Draw
-- Away win
+Using only information available **before kick-off**, predict calibrated probabilities for:
+- **Home Win (`H`)**
+- **Draw (`D`)**
+- **Away Win (`A`)**
 
-The model should produce probabilities, not just a single class label. Those probabilities will later power the season simulator.
+Predicting well-calibrated probabilities (not just class labels) is essential because the season simulator consumes those probabilities directly.
 
-**Level B — League-season simulation**
+**Level B — League-Season Simulation**
 
-Use the predicted probabilities for unplayed fixtures to simulate a season thousands of times. Estimate outcomes such as:
-- Probability of winning the league
-- Probability of finishing in the top four
-- Expected points and final position
+Use predicted match probabilities to run Monte Carlo simulations (e.g., 10,000 runs) of a 380-match Premier League season to estimate:
+- Title probability
+- Top-4 / European qualification probability
+- Expected points and final league position
 - Relegation probability
 
-The Premier League has 20 clubs, each playing 38 matches, for 380 matches in a complete double round-robin season.
+---
 
-### Environment setup
+## 2. Project Phases & Season Windows
 
-This project uses [uv](https://docs.astral.sh/uv/) to manage its Python environment and dependencies. From this directory, create the environment and install the project's dependencies:
+This project progresses through three structured phases so we can test whether recent football patterns generalize better than older eras.
+
+| Phase | Status | Historical Window | Seasons Covered | Matches | Purpose |
+|---|---|---|---|---:|---|
+| **Phase 1** | **Active (Current)** | **5 completed seasons** | **`2021-22` through `2025-26`** | **1,900** | Build end-to-end pipeline, rich team-strength features, baselines, models, visualizations, and honest evaluation on recent football |
+| **Phase 2** | Planned | 8–10 completed seasons | `2016-17` through `2025-26` | 3,800 | Test whether broader recent history improves calibration and generalization |
+| **Phase 3** | Planned | 15–20 completed seasons | `2006-07` through `2025-26` | 5,700–7,600 | Test long-horizon history vs. tactical/era drift (and experiment with recency weighting) |
+
+### Phase 1 Chronological Split (`2021-22` through `2025-26`)
+
+Football is strictly time-ordered—**never randomly shuffle matches across time**.
+
+| Split | Seasons | Matches | Role |
+|---|---|---:|---|
+| **Train** | `2021-22`, `2022-23`, `2023-24` | 1,140 | Fit scalers, imputers, encoders, and model parameters |
+| **Validation** | `2024-25` | 380 | Tune hyperparameters, compare feature sets, calibrate probabilities, and select winning models |
+| **Test** | `2025-26` | 380 | **Locked until the end** — final unbiased evaluation on the newest completed season |
+
+---
+
+## 3. Data Sources & Provenance (Phase 1)
+
+OpenFootball JSON alone only provides dates, teams, and scorelines. To capture real team strength and match performance, Phase 1 combines four complementary sources:
+
+1. **OpenFootball JSON (Fixtures & Scoreline Backbone)**
+   - Repo: `https://github.com/openfootball/football.json`
+   - Raw per-season URL pattern:
+     `https://raw.githubusercontent.com/openfootball/football.json/master/{season}/en.1.json`
+     (e.g., `2021-22/en.1.json` … `2025-26/en.1.json`)
+   - Provides: Matchday round, date, home/away club names, half-time and full-time scores.
+2. **Football-Data.co.uk CSVs (Match Statistics & Championship Priors)**
+   - Premier League (`E0.csv`):
+     `https://www.football-data.co.uk/mmz4281/{YYMM}/E0.csv`
+     (`2122`, `2223`, `2324`, `2425`, `2526`)
+   - Championship (`E1.csv` — for newly promoted clubs' prior-season form):
+     `https://www.football-data.co.uk/mmz4281/{YYMM}/E1.csv`
+   - Provides: Shots (`HS`/`AS`), shots on target (`HST`/`AST`), corners (`HC`/`AC`), fouls (`HF`/`AF`), yellow/red cards (`HY`/`AY`/`HR`/`AR`), referee, and optional market odds for an external benchmark.
+3. **ClubElo API (Historical Pre-Match Team Strength)**
+   - Team history endpoint: `http://api.clubelo.com/{TeamName}`
+   - Date snapshot endpoint: `http://api.clubelo.com/{YYYY-MM-DD}`
+   - Provides: Continuous European + domestic Elo strength ratings for every English club, including newly promoted Championship sides.
+4. **Understat via `soccerdata` (Expected Goals & Pressing Quality)**
+   - Library: `soccerdata` (`sd.Understat(leagues="ENG-Premier League", seasons=...)`)
+   - Provides: Match-level Expected Goals (`xG`, `xGA`), non-penalty xG (`npxG`), pressing intensity (`PPDA`), and `deep` completions.
+
+### Provenance & Ethics Checklist
+Before using any downloaded file:
+1. Check each source's licence and terms of use for educational/ML research.
+2. Save raw downloads untouched inside `data/raw/<source>/`.
+3. Record exact URL, retrieval timestamp, season coverage, and schema notes in `data/raw/provenance_manifest.json`.
+4. Harmonize club names explicitly (e.g., `Man United` vs. `Manchester United FC` vs. `Man Utd`) and log every mapping.
+
+---
+
+## 4. Environment Setup
+
+This project uses [uv](https://docs.astral.sh/uv/) for Python environment management:
 
 ```bash
+cd 01_EPL_Predictor
 uv venv
 uv pip install -r requirements.txt
 ```
 
-Run Python or Jupyter commands through that environment with `uv run`, for example:
+Run Python scripts through `uv run`:
 
 ```bash
-uv run jupyter lab
+uv run python scripts/data_processing/01_download_data.py
 ```
 
-## 2. Core modelling principle
+---
 
-The model does not need to learn club names as the main signal. Club names are useful identifiers for joining records and tracking each club over time. The model should primarily learn from numerical descriptions of team strength and match context.
+## 5. Directory Structure & Workflow Order
 
-Potential pre-match features include:
-- Home-team Elo and away-team Elo
-- Elo difference
-- Previous-match rolling goals scored and conceded
-- Recent points per match and form
-- Home-specific and away-specific performance
-- Rest days, where reliable dates are available
-- Squad-strength and player-availability features, if reliable historical data can be sourced
+Every Python script below is a **comment-only blueprint** containing step-by-step ML engineering guidelines, logging checklists, formulas, and pitfalls for you to implement.
 
-### Newly promoted clubs and the start of a season
+```text
+01_EPL_Predictor/
+├── README.md
+├── requirements.txt
+├── logs/                           # Pipeline & experiment log files
+├── data/
+│   ├── raw/                        # Untouched downloads (openfootball/, football_data/, clubelo/, understat/)
+│   └── processed/                  # Cleaned match table & pre-match feature table
+├── scripts/
+│   ├── config.py                   # Phase 1 seasons, source URLs, paths, canonical team names
+│   ├── utils/
+│   │   └── logging_setup.py        # Structured console + file logging guidelines
+│   ├── data_processing/
+│   │   ├── 01_download_data.py     # Fetch all 4 sources + write provenance_manifest.json
+│   │   ├── 02_load_data.py         # Read raw files and audit schemas/shapes
+│   │   ├── 03_validate_data.py     # Check 380 matches/season, duplicates, missing values
+│   │   ├── 04_clean_matches.py     # Harmonize club names, dates, postponed fixtures
+│   │   └── 05_build_match_table.py # Join all 4 sources into data/processed/matches_clean.parquet
+│   ├── feature_engineering/
+│   │   ├── 01_elo.py               # ClubElo alignment + custom EPL Elo & promoted-club priors
+│   │   ├── 02_rolling_form.py      # Strictly pre-match shifted rolling form & rest days
+│   │   ├── 03_team_strength.py     # Relative attack/defense, xG delta, H2H, promoted flags
+│   │   └── 04_build_features.py    # Assemble matches_features.parquet + automated leakage audit
+│   ├── visualization/              # Primary Python visualization scripts -> visualizations/
+│   │   ├── 01_plot_eda.py          # Outcomes by season, home advantage, goals/xG, missingness
+│   │   ├── 02_plot_team_strength.py# Elo trajectories, xG vs goals quadrants, promoted recovery
+│   │   ├── 03_plot_features.py     # Correlations, class separation, Train/Val/Test drift check
+│   │   └── 04_plot_model_comparison.py # Model leaderboard, confusion matrices, calibration curves
+│   ├── evaluation/
+│   │   ├── splits.py               # Chronological Train / Val / Test split & date assertions
+│   │   ├── metrics.py              # Log loss, Brier score, F1, ROC-AUC, baseline comparisons
+│   │   └── calibration.py          # Reliability curves, ECE, validation-only calibration
+│   ├── models/
+│   │   ├── baselines/train.py      # Majority class, home-advantage, Elo-only, odds benchmark
+│   │   ├── logistic_regression/train.py
+│   │   ├── knn/train.py
+│   │   ├── svm/train.py
+│   │   ├── decision_tree/train.py
+│   │   ├── random_forest/train.py
+│   │   ├── gradient_boosting/train.py
+│   │   ├── xgboost/train.py
+│   │   └── ensemble/train.py       # Voting & time-respecting stacking
+│   └── simulation/
+│       └── monte_carlo.py          # Level B: 10,000-run Premier League season simulator
+├── notebooks/                      # Light starter notebooks (secondary to scripts)
+├── models/                         # Saved fitted model artifacts & experiment metadata
+├── visualizations/                 # Exported 300-DPI publication-quality charts
+└── reports/                        # Experiment summaries and modeling decisions
+```
 
-A team does not need to play several Premier League matches before it can receive features.
+---
 
-At the beginning of a season:
-- Carry forward its previous-season information where appropriate.
-- Initialise or estimate its Elo rating using a documented prior.
-- Use squad-strength information only if it is available consistently and legally.
-- Mark unavailable features explicitly rather than inventing values.
+## 6. Strict Data Leakage Rules
 
-As matches are played, update Elo and rolling form using only completed matches. Newly promoted clubs are a cold-start case; investigate sensible priors and test their effect rather than assuming they are equivalent to established clubs.
-
-## 3. Data sources and provenance
-
-### Initial source to inspect: OpenFootball
-
-OpenFootball publishes football fixtures and results in structured formats, including JSON. It is a sensible starting point for understanding the data pipeline and building a basic historical results dataset.
-
-- Repository: https://github.com/openfootball/england
-- Data collection: https://github.com/openfootball/football.json
-
-Before using any downloaded data:
-1. Inspect which seasons and competitions are included.
-2. Confirm the repository's licence and attribution requirements.
-3. Record the exact source URL, retrieval date, season coverage, and any limitations.
-4. Inspect the raw files before transforming them.
-5. Do not assume every season has identical formatting or complete coverage.
-
-OpenFootball is a starting point for fixtures/results, not necessarily a complete source for shots, lineups, player ratings, injuries, or detailed event data.
-
-### Additional data
-
-Potential later additions include:
-- Match-level statistics from sources whose terms permit the intended use.
-- Historical lineups and player event data from appropriately licensed open datasets.
-- Squad and player information from a provider with suitable access and historical coverage.
-
-Do not use a source simply because its data can be downloaded. Check whether its terms allow academic research, redistribution, and machine-learning training. In particular, verify current terms before using Football-Data.co.uk or any commercial API.
-
-## 4. Planned experiments
-
-Keep the same evaluation approach when comparing historical windows.
-
-| Experiment | Historical window | Purpose |
-|---|---:|---|
-| A | 5 completed seasons | Recent football patterns |
-| B | 8–10 completed seasons | Broader but still relatively recent history |
-| C | 15–20 completed seasons | Larger sample; test whether older football helps or hurts |
-
-Compare results rather than assuming that more history is always better. Football changes: squads, managers, tactics, rules, and team strength evolve. Consider recency weighting as a later experiment.
-
-The season currently in progress should not be treated as a completed season. Define clear training, validation, and test cut-off dates.
-
-## 5. Algorithms to compare
-
-Start with simple baselines, then expand:
-
-- Most-frequent-class baseline
-- Home-advantage baseline
-- Logistic Regression
-- K-Nearest Neighbours
-- Support Vector Machine
-- Decision Tree
-- Random Forest
-- Gradient Boosting
-- XGBoost (add dependency only when ready)
-- Voting ensemble
-- Stacking ensemble
-
-An ensemble is not automatically better. Compare every candidate on the same time-based splits.
-
-## 6. Evaluation strategy
-
-Football data is time-ordered. Do not randomly shuffle historical matches into training and testing sets.
-
-Use chronological holdouts or walk-forward validation. For example, train on earlier seasons, validate on a later season, and reserve the newest completed season for final testing.
-
-Useful metrics:
-- Accuracy
-- Per-class precision, recall, and F1
-- Macro and weighted F1
-- Confusion matrix
-- Multiclass log loss
-- Multiclass ROC-AUC when appropriate
-- Probability calibration
-
-Log loss and calibration matter because the season simulator consumes probabilities.
-
-## 7. Data leakage rules
-
-Only use information available before kick-off for a pre-match prediction.
-
-Examples:
-- Full-time shots, corners, cards, and goals from the match being predicted are **not** valid pre-match features.
-- Rolling statistics must be shifted so that the current match is excluded.
-- Elo must be calculated from matches completed before the fixture.
-- Fit imputers, scalers, encoders, and feature-selection steps on training data only.
-- Stacking must use out-of-fold or time-respecting predictions.
-
-## 8. Directory guide
-
-- `data/raw/`: untouched downloaded files from source repositories.
-- `data/processed/`: normalised match tables and engineered features.
-- `notebooks/`: data inspection, EDA, feature experiments, model comparisons.
-- `scripts/data_processing/`: loading, validation, cleaning, and season parsing.
-- `scripts/feature_engineering/`: Elo, rolling form, team strength, and match features.
-- `scripts/models/`: one folder per algorithm.
-- `scripts/evaluation/`: metrics, plots, validation splits, and calibration.
-- `scripts/simulation/`: league table calculation and Monte Carlo simulation.
-- `models/`: fitted model artefacts.
-- `visualizations/`: exported plots.
-- `reports/`: experiment summaries and decisions.
-
-## 9. Suggested first milestones
-
-1. Inspect OpenFootball's repository and licence.
-2. Select a small number of seasons and download the raw files.
-3. Record provenance and inspect the files in a notebook.
-4. Build a consistent match-level table.
-5. Validate dates, teams, scores, duplicates, and missing values.
-6. Create a simple Elo implementation and test it on historical matches.
-7. Build leakage-safe rolling features.
-8. Establish baseline models and chronological evaluation.
-9. Compare the 5-, 8–10-, and 15–20-season windows.
-10. Add richer squad/player features only when their data quality and licensing are understood.
-11. Build the Monte Carlo season simulator.
-
-## 10. Scope for the first version
-
-No API, frontend, database, or deployment is required initially. Concentrate on Python scripts and Jupyter notebooks. Make each experiment understandable and reproducible before expanding the system.
+1. **Pre-match only:** Shots, corners, cards, xG, and goals from the match being predicted must **never** be used as input features for that match.
+2. **Shift every rolling stat:** Compute rolling means/sums with `.shift(1)` (ordered chronologically per team) so the current match is always excluded.
+3. **Pre-match Elo only:** Record each team's Elo *before* kick-off; update Elo only *after* the match finishes.
+4. **Fit transformers on Train only:** Fit scalers, imputers, and encoders on `2021-22`–`2023-24`, then `.transform()` Validation and Test.
+5. **Lock the Test set (`2025-26`):** Do not tune hyperparameters or select features on `2025-26`.

@@ -1,0 +1,56 @@
+2026-12-25 14:31:34 | INFO     | 02_load_data | OpenFootball loaded | files=5 | rows=1900
+2026-12-25 14:31:34 | INFO     | 02_load_data | stage=raw_openfootball | shape=1900 rows x 11 cols | memory=0.27 MB | missing_cells=198
+2026-12-25 14:31:34 | INFO     | 02_load_data | stage=raw_openfootball | date_ranges=date=2021-08-13 00:00:00..2026-05-24 00:00:00
+2026-12-25 14:31:34 | WARNING  | 02_load_data | stage=raw_openfootball | missing_values=ht_home_goals=99, ht_away_goals=99
+2026-12-25 14:31:34 | WARNING  | 02_load_data | Missing Football-Data (E0) file for 2022-23: /home/gideon/Documents/CODE/Projects/Gideon_ML_Lab/01_EPL_Predictor/data/raw/football_data/2223_E0.csv
+2026-12-25 14:31:34 | INFO     | 02_load_data | Football-Data (E0) loaded | files=4 | rows=1520
+2026-12-25 14:31:34 | INFO     | 02_load_data | stage=raw_football_data_E0 | shape=1520 rows x 31 cols | memory=0.44 MB | missing_cells=0
+2026-12-25 14:31:34 | INFO     | 02_load_data | stage=raw_football_data_E0 | date_ranges=date=2021-08-13 00:00:00..2026-05-24 00:00:00
+2026-12-25 14:31:34 | WARNING  | 02_load_data | Division mismatch in 2021_E1.csv: expected=E1, found=['E0']
+2026-12-25 14:31:34 | WARNING  | 02_load_data | Division mismatch in 2122_E1.csv: expected=E1, found=['E0']
+2026-12-25 14:31:34 | WARNING  | 02_load_data | Division mismatch in 2223_E1.csv: expected=E1, found=['E0']
+2026-12-25 14:31:34 | WARNING  | 02_load_data | Division mismatch in 2324_E1.csv: expected=E1, found=['E0']
+2026-12-25 14:31:34 | WARNING  | 02_load_data | Division mismatch in 2425_E1.csv: expected=E1, found=['E0']
+2026-12-25 14:31:34 | WARNING  | 02_load_data | Division mismatch in 2526_E1.csv: expected=E1, found=['E0']
+2026-12-25 14:31:34 | INFO     | 02_load_data | Football-Data (E1) loaded | files=6 | rows=2280
+2026-12-25 14:31:34 | INFO     | 02_load_data | stage=raw_football_data_E1 | shape=2280 rows x 31 cols | memory=0.67 MB | missing_cells=0
+2026-12-25 14:31:34 | INFO     | 02_load_data | stage=raw_football_data_E1 | date_ranges=date=2020-09-12 00:00:00..2026-05-24 00:00:00
+2026-12-25 14:31:34 | WARNING  | 02_load_data | No ClubElo CSV files found in /home/gideon/Documents/CODE/Projects/Gideon_ML_Lab/01_EPL_Predictor/data/raw/clubelo (returning empty DataFrame).
+2026-12-25 14:31:34 | WARNING  | 02_load_data | No Understat CSV files found in /home/gideon/Documents/CODE/Projects/Gideon_ML_Lab/01_EPL_Predictor/data/raw/understat (returning empty DataFrame).
+2026-12-25 14:31:34 | INFO     | 02_load_data | OpenFootball: all team names mapped in config.TEAM_NAME_MAP
+2026-12-25 14:31:34 | INFO     | 02_load_data | Football-Data E0: all team names mapped in config.TEAM_NAME_MAP
+2026-12-25 14:31:54 | INFO     | 02_load_data | OpenFootball loaded | files=5 | rows=1900
+2026-12-25 14:31:54 | INFO     | 02_load_data | stage=raw_openfootball | shape=1900 rows x 11 cols | memory=0.27 MB | missing_cells=198
+2026-12-25 14:31:54 | INFO     | 02_load_data | stage=raw_openfootball | date_ranges=date=2021-08-13 00:00:00..2026-05-24 00:00:00
+2026-12-25 14:31:54 | WARNING  | 02_load_data | stage=raw_openfootball | missing_values=ht_home_goals=99, ht_away_goals=99
+2026-12-25 14:31:54 | WARNING  | 02_load_data | Missing Football-Data (E0) file for 2022-23: /home/gideon/Documents/CODE/Projects/Gideon_ML_Lab/01_EPL_Predictor/data/raw/football_data/2223_E0.csv
+2026-12-25 14:31:54 | INFO     | 02_load_data | Football-Data (E0) loaded | files=4 | rows=1520
+2026-12-25 14:31:54 | INFO     | 02_load_data | stage=raw_football_data_E0 | shape=1520 rows x 31 cols | memory=0.44 MB | missing_cells=0
+2026-12-25 14:31:54 | INFO     | 02_load_data | stage=raw_football_data_E0 | date_ranges=date=2021-08-13 00:00:00..2026-05-24 00:00:00
+2026-12-25 14:31:54 | WARNING  | 02_load_data | Division mismatch in 2021_E1.csv: expected=E1, found=['E0']
+2026-12-25 14:31:54 | WARNING  | 02_load_data | Division mismatch in 2122_E1.csv: expected=E1, found=['E0']
+2026-12-25 14:31:54 | WARNING  | 02_load_data | Division mismatch in 2223_E1.csv: expected=E1, found=['E0']
+2026-12-25 14:31:54 | WARNING  | 02_load_data | Division mismatch in 2324_E1.csv: expected=E1, found=['E0']
+2026-12-25 14:31:54 | WARNING  | 02_load_data | Division mismatch in 2425_E1.csv: expected=E1, found=['E0']
+2026-12-25 14:31:54 | WARNING  | 02_load_data | Division mismatch in 2526_E1.csv: expected=E1, found=['E0']
+2026-12-25 14:31:54 | INFO     | 02_load_data | Football-Data (E1) loaded | files=6 | rows=2280
+2026-12-25 14:31:54 | INFO     | 02_load_data | stage=raw_football_data_E1 | shape=2280 rows x 31 cols | memory=0.67 MB | missing_cells=0
+2026-12-25 14:31:54 | INFO     | 02_load_data | stage=raw_football_data_E1 | date_ranges=date=2020-09-12 00:00:00..2026-05-24 00:00:00
+2026-12-25 14:31:54 | WARNING  | 02_load_data | No ClubElo CSV files found in /home/gideon/Documents/CODE/Projects/Gideon_ML_Lab/01_EPL_Predictor/data/raw/clubelo (returning empty DataFrame).
+2026-12-25 14:31:54 | WARNING  | 02_load_data | No Understat CSV files found in /home/gideon/Documents/CODE/Projects/Gideon_ML_Lab/01_EPL_Predictor/data/raw/understat (returning empty DataFrame).
+2026-12-25 14:31:54 | INFO     | 02_load_data | OpenFootball: all team names mapped in config.TEAM_NAME_MAP
+2026-12-25 14:31:54 | INFO     | 02_load_data | Football-Data E0: all team names mapped in config.TEAM_NAME_MAP
+2026-12-25 14:47:11 | INFO     | 02_load_data | OpenFootball loaded | files=5 | rows=1900
+2026-12-25 14:47:11 | INFO     | 02_load_data | stage=raw_openfootball | shape=1900 rows x 11 cols | memory=0.27 MB | missing_cells=198
+2026-12-25 14:47:11 | INFO     | 02_load_data | stage=raw_openfootball | date_ranges=date=2021-08-13 00:00:00..2026-05-24 00:00:00
+2026-12-25 14:47:11 | WARNING  | 02_load_data | stage=raw_openfootball | missing_values=ht_home_goals=99, ht_away_goals=99
+2026-12-25 14:47:11 | INFO     | 02_load_data | Football-Data (E0) loaded | files=5 | rows=1900
+2026-12-25 14:47:11 | INFO     | 02_load_data | stage=raw_football_data_E0 | shape=1900 rows x 31 cols | memory=0.55 MB | missing_cells=0
+2026-12-25 14:47:11 | INFO     | 02_load_data | stage=raw_football_data_E0 | date_ranges=date=2021-08-13 00:00:00..2026-05-24 00:00:00
+2026-12-25 14:47:11 | INFO     | 02_load_data | Football-Data (E1) loaded | files=6 | rows=3312
+2026-12-25 14:47:11 | INFO     | 02_load_data | stage=raw_football_data_E1 | shape=3312 rows x 31 cols | memory=0.96 MB | missing_cells=0
+2026-12-25 14:47:11 | INFO     | 02_load_data | stage=raw_football_data_E1 | date_ranges=date=2020-09-11 00:00:00..2026-05-02 00:00:00
+2026-12-25 14:47:11 | WARNING  | 02_load_data | No ClubElo CSV files found in /home/gideon/Documents/CODE/Projects/Gideon_ML_Lab/01_EPL_Predictor/data/raw/clubelo (returning empty DataFrame).
+2026-12-25 14:47:11 | WARNING  | 02_load_data | No Understat CSV files found in /home/gideon/Documents/CODE/Projects/Gideon_ML_Lab/01_EPL_Predictor/data/raw/understat (returning empty DataFrame).
+2026-12-25 14:47:11 | INFO     | 02_load_data | OpenFootball: all team names mapped in config.TEAM_NAME_MAP
+2026-12-25 14:47:11 | INFO     | 02_load_data | Football-Data E0: all team names mapped in config.TEAM_NAME_MAP
