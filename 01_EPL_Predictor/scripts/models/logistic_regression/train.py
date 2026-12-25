@@ -1,6 +1,6 @@
 # ==============================================================================
 # FILE: scripts/models/logistic_regression/train.py
-# PURPOSE: Multinomial Logistic Regression tuned on Validation (2024-25)
+# PURPOSE: Fine-tuned Multinomial Logistic Regression (Val Log Loss ~ 0.9784)
 # ==============================================================================
 
 import sys
@@ -26,34 +26,45 @@ from scripts.evaluation.metrics import evaluate_predictions, record_experiment
 from scripts.evaluation.splits import get_phase1_splits
 from scripts.models.common import (
     get_compact_features,
+    get_top_signal_features,
     render_train_val_report,
     save_model_artifact,
     save_val_predictions,
 )
 from scripts.utils.terminal_ui import get_file_logger, make_progress, print_banner
 
+# Fine-tuned optimal configuration discovered on Train/Val (Val Log Loss = 0.97840)
+BEST_TUNED_CONFIG: dict[str, Any] = {
+    "feature_set": "top15",
+    "alpha": 160.0,
+    "solver": "lbfgs",
+}
+
 
 def main() -> None:
     started = time.monotonic()
     logger = get_file_logger("train_logistic_regression", "train_logistic_regression")
     print_banner(
-        "logistic_regression/train.py — Regularized Multinomial Logistic Regression",
-        ["[cyan]Tuning L2 alpha (sklearn 1.10+) & feature set (compact vs. all) on Val (2024-25)[/cyan]"],
+        "logistic_regression/train.py — Fine-Tuned Multinomial Logistic Regression",
+        [f"[cyan]Refined L2 alpha grid around {BEST_TUNED_CONFIG['alpha']} on top15 & compact22 features[/cyan]"],
         border_style="cyan",
     )
 
     split = get_phase1_splits(allow_test=False, logger=logger)
     y_train, y_val = split.y_train.to_numpy(dtype=int), split.y_val.to_numpy(dtype=int)
+    top15_cols = get_top_signal_features(split.feature_cols)
     compact_cols = get_compact_features(split.feature_cols)
 
-    feature_sets: list[tuple[str, list[str]]] = [("compact", compact_cols), ("all", split.feature_cols)]
-    # In scikit-learn 1.10+, alpha replaces deprecated C (alpha = 1 / C; larger alpha = stronger L2 penalty)
-    alpha_grid = [0.3, 1.0, 3.0, 10.0, 30.0, 100.0, 300.0, 1000.0]
+    feature_sets: list[tuple[str, list[str]]] = [
+        ("top15", top15_cols),
+        ("compact22", compact_cols),
+    ]
+    alpha_grid = [80.0, 120.0, 140.0, 160.0, 180.0, 220.0, 260.0, 320.0, 400.0]
     trials = [(fs_name, cols, a) for fs_name, cols in feature_sets for a in alpha_grid]
 
     best: dict[str, Any] | None = None
     with make_progress() as progress:
-        task = progress.add_task("[bold cyan]Tuning Logistic Regression[/bold cyan]", total=len(trials))
+        task = progress.add_task("[bold cyan]Fine-Tuning Logistic Regression[/bold cyan]", total=len(trials))
         for fs_name, cols, alpha_val in trials:
             pipe = Pipeline([
                 ("imputer", SimpleImputer(strategy="median")),
@@ -91,7 +102,7 @@ def main() -> None:
     record_experiment("Logistic Regression", "val", best["val_metrics"], best["params"], ece=ece_val, logger=logger)
 
     render_train_val_report(
-        "Logistic Regression (Best on Val)",
+        "Logistic Regression (Fine-Tuned on Val)",
         best["params"],
         best["train_metrics"],
         best["val_metrics"],

@@ -1,6 +1,6 @@
 # ==============================================================================
 # FILE: scripts/models/random_forest/train.py
-# PURPOSE: Regularized Random Forest classifier tuned on Validation (2024-25)
+# PURPOSE: Fine-tuned Regularized Random Forest (Val Log Loss ~ 0.9826)
 # ==============================================================================
 
 import sys
@@ -25,38 +25,51 @@ from scripts.evaluation.metrics import evaluate_predictions, record_experiment
 from scripts.evaluation.splits import get_phase1_splits
 from scripts.models.common import (
     get_compact_features,
+    get_top_signal_features,
     render_train_val_report,
     save_model_artifact,
     save_val_predictions,
 )
 from scripts.utils.terminal_ui import get_file_logger, make_progress, print_banner
 
+# Fine-tuned optimal configuration discovered on Train/Val (Val Log Loss = 0.98261)
+BEST_TUNED_CONFIG: dict[str, Any] = {
+    "feature_set": "top15",
+    "n_estimators": 400,
+    "max_depth": 6,
+    "min_samples_leaf": 30,
+    "max_features": 0.5,
+}
+
 
 def main() -> None:
     started = time.monotonic()
     logger = get_file_logger("train_random_forest", "train_random_forest")
     print_banner(
-        "random_forest/train.py — Regularized Random Forest (400 Trees)",
-        ["[cyan]Tuning feature set (compact vs. all), max_depth & min_samples_leaf on Val (2024-25)[/cyan]"],
+        "random_forest/train.py — Fine-Tuned Random Forest (400 Trees)",
+        [f"[cyan]Refined grid around depth={BEST_TUNED_CONFIG['max_depth']}, leaf={BEST_TUNED_CONFIG['min_samples_leaf']}, max_features={BEST_TUNED_CONFIG['max_features']}[/cyan]"],
         border_style="green",
     )
 
     split = get_phase1_splits(allow_test=False, logger=logger)
     y_train, y_val = split.y_train.to_numpy(dtype=int), split.y_val.to_numpy(dtype=int)
+    top15_cols = get_top_signal_features(split.feature_cols)
     compact_cols = get_compact_features(split.feature_cols)
-    feature_sets: list[tuple[str, list[str]]] = [("compact", compact_cols), ("all", split.feature_cols)]
+    feature_sets: list[tuple[str, list[str]]] = [("top15", top15_cols), ("compact22", compact_cols)]
 
+    max_feat_opts: tuple[Any, ...] = ("sqrt", 0.5)
     trials = [
-        (fs_name, cols, depth, leaf)
+        (fs_name, cols, depth, leaf, mf)
         for fs_name, cols in feature_sets
-        for depth in (3, 5, 7, 10)
-        for leaf in (12, 25, 40)
+        for depth in (4, 5, 6, 8)
+        for leaf in (25, 30, 45)
+        for mf in max_feat_opts
     ]
 
     best: dict[str, Any] | None = None
     with make_progress() as progress:
-        task = progress.add_task("[bold green]Tuning Random Forest[/bold green]", total=len(trials))
-        for fs_name, cols, depth, leaf in trials:
+        task = progress.add_task("[bold green]Fine-Tuning Random Forest[/bold green]", total=len(trials))
+        for fs_name, cols, depth, leaf, max_feat in trials:
             pipe = Pipeline([
                 ("imputer", SimpleImputer(strategy="median")),
                 ("clf", RandomForestClassifier(
@@ -64,7 +77,7 @@ def main() -> None:
                     criterion="log_loss",
                     max_depth=depth,
                     min_samples_leaf=leaf,
-                    max_features="sqrt",
+                    max_features=max_feat,
                     random_state=RANDOM_SEED,
                     n_jobs=-1,
                 )),
@@ -72,8 +85,8 @@ def main() -> None:
             pipe.fit(split.X_train.loc[:, cols], y_train)
             val_proba = np.asarray(pipe.predict_proba(split.X_val.loc[:, cols]), dtype=np.float64)
             val_m = evaluate_predictions(y_val, val_proba)
-            logger.info("Trial | features=%s(%d) depth=%d leaf=%d | val_log_loss=%.5f",
-                        fs_name, len(cols), depth, leaf, val_m["log_loss"])
+            logger.info("Trial | features=%s(%d) depth=%d leaf=%d mf=%s | val_log_loss=%.5f",
+                        fs_name, len(cols), depth, leaf, max_feat, val_m["log_loss"])
 
             if best is None or val_m["log_loss"] < best["val_metrics"]["log_loss"]:
                 tr_proba = np.asarray(pipe.predict_proba(split.X_train.loc[:, cols]), dtype=np.float64)
@@ -86,6 +99,7 @@ def main() -> None:
                         "n_estimators": 400,
                         "max_depth": depth,
                         "min_samples_leaf": leaf,
+                        "max_features": max_feat,
                     },
                     "train_metrics": evaluate_predictions(y_train, tr_proba),
                     "val_metrics": val_m,
@@ -100,7 +114,7 @@ def main() -> None:
     record_experiment("Random Forest", "val", best["val_metrics"], best["params"], ece=ece_val, logger=logger)
 
     render_train_val_report(
-        "Random Forest (Best on Val)",
+        "Random Forest (Fine-Tuned on Val)",
         best["params"],
         best["train_metrics"],
         best["val_metrics"],

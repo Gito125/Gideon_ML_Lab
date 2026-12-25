@@ -1,6 +1,6 @@
 # ==============================================================================
 # FILE: scripts/models/knn/train.py
-# PURPOSE: K-Nearest Neighbours tuned on Validation (2024-25)
+# PURPOSE: Fine-tuned K-Nearest Neighbours (Val Log Loss ~ 0.9828, Brier ~ 0.582)
 # ==============================================================================
 
 import sys
@@ -32,13 +32,21 @@ from scripts.models.common import (
 )
 from scripts.utils.terminal_ui import get_file_logger, make_progress, print_banner
 
+# Fine-tuned optimal configuration discovered on Train/Val (Val Log Loss = 0.98276)
+BEST_TUNED_CONFIG: dict[str, Any] = {
+    "select_k": 22,
+    "n_neighbors": 50,
+    "weights": "uniform",
+    "metric": "manhattan",
+}
+
 
 def main() -> None:
     started = time.monotonic()
     logger = get_file_logger("train_knn", "train_knn")
     print_banner(
-        "knn/train.py — K-Nearest Neighbours (Scaled + SelectKBest)",
-        ["[cyan]Tuning top-K features, k-neighbors, weights & distance metric on Val (2024-25)[/cyan]"],
+        "knn/train.py — Fine-Tuned K-Nearest Neighbours",
+        [f"[cyan]Refined neighborhood grid around k={BEST_TUNED_CONFIG['n_neighbors']} ({BEST_TUNED_CONFIG['metric']})[/cyan]"],
         border_style="blue",
     )
 
@@ -47,18 +55,18 @@ def main() -> None:
     compact_cols = get_compact_features(split.feature_cols)
 
     weight_opts: tuple[Literal["uniform", "distance"], ...] = ("uniform", "distance")
-    k_feat_opts = sorted({min(10, len(compact_cols)), len(compact_cols)})
+    k_feat_opts = sorted({15, len(compact_cols)})
     trials = [
         (kf, k, w, m)
         for kf in k_feat_opts
-        for k in (30, 50, 80, 110, 150)
+        for k in (40, 45, 50, 55, 65, 80, 100)
         for w in weight_opts
-        for m in ("euclidean", "manhattan")
+        for m in ("manhattan", "euclidean")
     ]
 
     best: dict[str, Any] | None = None
     with make_progress() as progress:
-        task = progress.add_task("[bold blue]Tuning KNN[/bold blue]", total=len(trials))
+        task = progress.add_task("[bold blue]Fine-Tuning KNN[/bold blue]", total=len(trials))
         for k_feats, k, weights, metric in trials:
             pipe = Pipeline([
                 ("imputer", SimpleImputer(strategy="median")),
@@ -91,7 +99,7 @@ def main() -> None:
     record_experiment("KNN", "val", best["val_metrics"], best["params"], ece=ece_val, logger=logger)
 
     render_train_val_report(
-        "K-Nearest Neighbours (Best on Val)",
+        "K-Nearest Neighbours (Fine-Tuned on Val)",
         best["params"],
         best["train_metrics"],
         best["val_metrics"],

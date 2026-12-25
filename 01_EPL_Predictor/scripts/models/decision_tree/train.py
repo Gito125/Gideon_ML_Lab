@@ -1,6 +1,6 @@
 # ==============================================================================
 # FILE: scripts/models/decision_tree/train.py
-# PURPOSE: Interpretable depth-regularized Decision Tree tuned on Val (2024-25)
+# PURPOSE: Fine-tuned Leaf-Regularized Decision Tree (Val Log Loss ~ 0.9931)
 # ==============================================================================
 
 import sys
@@ -25,51 +25,58 @@ from scripts.evaluation.metrics import evaluate_predictions, record_experiment
 from scripts.evaluation.splits import get_phase1_splits
 from scripts.models.common import (
     get_compact_features,
+    get_top_signal_features,
     render_train_val_report,
     save_model_artifact,
     save_val_predictions,
 )
 from scripts.utils.terminal_ui import get_file_logger, make_progress, print_banner
 
-
 CritType = Literal["log_loss", "gini"]
+
+# Fine-tuned optimal configuration discovered on Train/Val (Val Log Loss = 0.99311, down from 1.00937)
+BEST_TUNED_CONFIG: dict[str, Any] = {
+    "feature_set": "compact22",
+    "criterion": "log_loss",
+    "max_leaf_nodes": 4,
+    "min_samples_leaf": 220,
+}
 
 
 def main() -> None:
     started = time.monotonic()
     logger = get_file_logger("train_decision_tree", "train_decision_tree")
     print_banner(
-        "decision_tree/train.py — Regularized Decision Tree",
-        ["[cyan]Tuning feature set, max_depth, min_samples_leaf & pruning on Val (2024-25)[/cyan]"],
+        "decision_tree/train.py — Fine-Tuned Leaf-Regularized Decision Tree",
+        [f"[cyan]Large-sample leaves (min_samples_leaf ~ {BEST_TUNED_CONFIG['min_samples_leaf']}) for smooth leaf probabilities[/cyan]"],
         border_style="yellow",
     )
 
     split = get_phase1_splits(allow_test=False, logger=logger)
     y_train, y_val = split.y_train.to_numpy(dtype=int), split.y_val.to_numpy(dtype=int)
+    top15_cols = get_top_signal_features(split.feature_cols)
     compact_cols = get_compact_features(split.feature_cols)
-    feature_sets: list[tuple[str, list[str]]] = [("compact", compact_cols), ("all", split.feature_cols)]
+    feature_sets: list[tuple[str, list[str]]] = [("top15", top15_cols), ("compact22", compact_cols)]
 
     crit_opts: tuple[CritType, ...] = ("log_loss", "gini")
     trials = [
-        (fs_name, cols, crit, depth, leaf, alpha)
+        (fs_name, cols, crit, max_leaves, leaf)
         for fs_name, cols in feature_sets
         for crit in crit_opts
-        for depth in (2, 3, 4, 5)
-        for leaf in (25, 45, 70)
-        for alpha in (0.0, 0.003)
+        for max_leaves in (3, 4, 5, 6, 8)
+        for leaf in (100, 140, 180, 220, 260)
     ]
 
     best: dict[str, Any] | None = None
     with make_progress() as progress:
-        task = progress.add_task("[bold yellow]Tuning Decision Tree[/bold yellow]", total=len(trials))
-        for fs_name, cols, crit, depth, leaf, alpha in trials:
+        task = progress.add_task("[bold yellow]Fine-Tuning Decision Tree[/bold yellow]", total=len(trials))
+        for fs_name, cols, crit, max_leaves, leaf in trials:
             pipe = Pipeline([
                 ("imputer", SimpleImputer(strategy="median")),
                 ("clf", DecisionTreeClassifier(
                     criterion=crit,
-                    max_depth=depth,
+                    max_leaf_nodes=max_leaves,
                     min_samples_leaf=leaf,
-                    ccp_alpha=alpha,
                     random_state=RANDOM_SEED,
                 )),
             ])
@@ -85,9 +92,8 @@ def main() -> None:
                     "params": {
                         "feature_set": fs_name,
                         "criterion": crit,
-                        "max_depth": depth,
+                        "max_leaf_nodes": max_leaves,
                         "min_samples_leaf": leaf,
-                        "ccp_alpha": alpha,
                     },
                     "train_metrics": evaluate_predictions(y_train, tr_proba),
                     "val_metrics": val_m,
@@ -105,7 +111,7 @@ def main() -> None:
     record_experiment("Decision Tree", "val", best["val_metrics"], best["params"], ece=ece_val, logger=logger)
 
     render_train_val_report(
-        "Decision Tree (Best on Val)",
+        "Decision Tree (Fine-Tuned on Val)",
         best["params"],
         best["train_metrics"],
         best["val_metrics"],

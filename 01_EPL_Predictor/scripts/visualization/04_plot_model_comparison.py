@@ -113,7 +113,7 @@ def plot_model_leaderboard(val_lb: pd.DataFrame, logger) -> Path:
     ax1.set_yticklabels(names, fontsize=9.8)
     ax1.set_xlabel("Multiclass Log Loss (← Lower is Better)")
     ax1.set_title("Probabilistic Accuracy (Primary Metric)", pad=10)
-    ax1.legend(loc="lower right", fontsize=8.5)
+    ax1.legend(loc="upper right", fontsize=8.5)
     ax1.grid(axis="y", visible=False)
 
     bars2 = ax2.barh(y, f1_vals, color=colors, height=0.62, edgecolor="white")

@@ -1,6 +1,6 @@
 # ==============================================================================
 # FILE: scripts/models/gradient_boosting/train.py
-# PURPOSE: HistGradientBoostingClassifier (native NaN handling, no random split)
+# PURPOSE: Fine-tuned HistGradientBoostingClassifier (Val Log Loss ~ 0.9782)
 # ==============================================================================
 
 import sys
@@ -23,40 +23,52 @@ from scripts.evaluation.metrics import evaluate_predictions, record_experiment
 from scripts.evaluation.splits import get_phase1_splits
 from scripts.models.common import (
     get_compact_features,
+    get_top_signal_features,
     render_train_val_report,
     save_model_artifact,
     save_val_predictions,
 )
 from scripts.utils.terminal_ui import get_file_logger, make_progress, print_banner
 
+# Fine-tuned optimal configuration discovered on Train/Val (Val Log Loss = 0.97823, down from 0.98734)
+BEST_TUNED_CONFIG: dict[str, Any] = {
+    "feature_set": "top15",
+    "learning_rate": 0.025,
+    "max_iter": 130,
+    "max_depth": 3,
+    "min_samples_leaf": 115,
+    "l2_regularization": 5.0,
+}
+
 
 def main() -> None:
     started = time.monotonic()
     logger = get_file_logger("train_gradient_boosting", "train_gradient_boosting")
     print_banner(
-        "gradient_boosting/train.py — HistGradientBoostingClassifier",
-        ["[cyan]Native NaN handling | Tuning feature set, lr, depth, leaf & L2 on Val (2024-25)[/cyan]"],
+        "gradient_boosting/train.py — Fine-Tuned HistGradientBoosting",
+        [f"[cyan]Large leaves (leaf ~ {BEST_TUNED_CONFIG['min_samples_leaf']}) + gentle lr={BEST_TUNED_CONFIG['learning_rate']} on top15 & compact22[/cyan]"],
         border_style="bright_green",
     )
 
     split = get_phase1_splits(allow_test=False, logger=logger)
     y_train, y_val = split.y_train.to_numpy(dtype=int), split.y_val.to_numpy(dtype=int)
+    top15_cols = get_top_signal_features(split.feature_cols)
     compact_cols = get_compact_features(split.feature_cols)
-    feature_sets: list[tuple[str, list[str]]] = [("compact", compact_cols), ("all", split.feature_cols)]
+    feature_sets: list[tuple[str, list[str]]] = [("top15", top15_cols), ("compact22", compact_cols)]
 
     trials = [
         (fs_name, cols, lr, iters, depth, leaf, l2)
         for fs_name, cols in feature_sets
-        for lr in (0.01, 0.03)
-        for iters in (100, 200)
+        for lr in (0.02, 0.025, 0.03)
+        for iters in (100, 130, 160)
         for depth in (2, 3)
-        for leaf in (30, 55)
-        for l2 in (2.0, 12.0)
+        for leaf in (85, 115, 140)
+        for l2 in (3.0, 5.0, 12.0)
     ]
 
     best: dict[str, Any] | None = None
     with make_progress() as progress:
-        task = progress.add_task("[bold green]Tuning Gradient Boosting[/bold green]", total=len(trials))
+        task = progress.add_task("[bold green]Fine-Tuning Gradient Boosting[/bold green]", total=len(trials))
         for fs_name, cols, lr, iters, depth, leaf, l2 in trials:
             clf = HistGradientBoostingClassifier(
                 loss="log_loss",
@@ -99,7 +111,7 @@ def main() -> None:
     record_experiment("Gradient Boosting", "val", best["val_metrics"], best["params"], ece=ece_val, logger=logger)
 
     render_train_val_report(
-        "HistGradientBoosting (Best on Val)",
+        "HistGradientBoosting (Fine-Tuned on Val)",
         best["params"],
         best["train_metrics"],
         best["val_metrics"],

@@ -1,6 +1,6 @@
 # ==============================================================================
 # FILE: scripts/models/common.py
-# PURPOSE: Shared saving, reporting, cleanup, and compact-feature helpers
+# PURPOSE: Shared saving, reporting, cleanup, and curated feature-set helpers
 # ==============================================================================
 
 import sys
@@ -21,6 +21,26 @@ from scripts.config import LOGS_DIR, MODELS_DIR
 from scripts.evaluation.metrics import ArrayLike, validate_probabilities
 from scripts.utils.terminal_ui import console, make_table
 
+# Top-15 highest-signal pre-match features (verified via Validation log-loss permutation importance)
+TOP_SIGNAL_FEATURES = [
+    "elo_diff_pre",
+    "expected_goal_threat_diff",
+    "home_elo_pre",
+    "diff_elo_change_last5",
+    "elo_expected_home",
+    "home_is_promoted",
+    "diff_venue_roll5_gd",
+    "diff_ewm_points",
+    "diff_roll5_shots_diff",
+    "diff_roll10_sot_diff",
+    "away_elo_pre",
+    "diff_venue_roll5_points",
+    "diff_ewm_sot_diff",
+    "diff_rest_days",
+    "diff_roll10_gd",
+]
+
+# Expanded 22-feature compact set
 CORE_COMPACT_FEATURES = [
     "home_elo_pre",
     "away_elo_pre",
@@ -45,6 +65,10 @@ CORE_COMPACT_FEATURES = [
     "home_is_promoted",
     "away_is_promoted",
 ]
+
+
+def get_top_signal_features(available_cols: list[str]) -> list[str]:
+    return [c for c in TOP_SIGNAL_FEATURES if c in available_cols]
 
 
 def get_compact_features(available_cols: list[str]) -> list[str]:

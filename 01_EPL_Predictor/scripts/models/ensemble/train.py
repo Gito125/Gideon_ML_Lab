@@ -1,6 +1,6 @@
 # ==============================================================================
 # FILE: scripts/models/ensemble/train.py
-# PURPOSE: Leakage-free OOF Soft-Voting, Time-Respecting Stacking & Final Test
+# PURPOSE: Diversity-Regularized OOF Ensembles, Logit Stacking & Final Test
 # ==============================================================================
 
 import argparse
@@ -36,17 +36,20 @@ from scripts.evaluation.metrics import (
     record_experiment,
     validate_probabilities,
 )
-from scripts.evaluation.splits import get_expanding_season_folds, get_phase1_splits
+from scripts.evaluation.splits import get_phase1_splits
 from scripts.models.common import save_model_artifact, save_val_predictions
 from scripts.utils.terminal_ui import console, get_file_logger, make_table, print_banner
 
 CANDIDATE_SLUGS: dict[str, str] = {
     "logistic_regression": "Logistic Regression",
-    "random_forest": "Random Forest",
-    "gradient_boosting": "Gradient Boosting",
-    "svm": "SVM",
     "xgboost": "XGBoost",
+    "gradient_boosting": "Gradient Boosting",
+    "knn": "KNN",
+    "random_forest": "Random Forest",
+    "svm": "SVM",
 }
+OOF_PRUNE_THRESHOLD = 1.000  # Drop base models with Train-OOF log loss >= 1.000 so weak models don't drag down blends
+WEIGHT_DIVERSITY_PENALTY = 0.015  # Gentle L2 shrinkage toward uniform weights to prevent [1, 0, 0, ...] corner collapse
 FloatArray = npt.NDArray[np.float64]
 
 
@@ -69,19 +72,35 @@ def _blend_probas(weights: FloatArray, proba_list: list[FloatArray]) -> FloatArr
     return validate_probabilities(np.sum(weighted, axis=0))
 
 
-def _fit_simplex_weights(proba_list: list[FloatArray], y_true: npt.NDArray[np.int_]) -> FloatArray:
+def _centered_log_probs(proba_list: list[FloatArray]) -> FloatArray:
+    """Transform probabilities into centered log-odds meta-features for stable linear stacking."""
+    blocks: list[FloatArray] = []
+    for p in proba_list:
+        lp = np.log(np.clip(p, 1e-6, 1.0))
+        lp = lp - lp.mean(axis=1, keepdims=True)
+        blocks.append(lp)
+    return np.hstack(blocks)
+
+
+def _fit_simplex_weights(
+    proba_list: list[FloatArray],
+    y_true: npt.NDArray[np.int_],
+    diversity_penalty: float = WEIGHT_DIVERSITY_PENALTY,
+) -> FloatArray:
     k = len(proba_list)
-    init = np.ones(k, dtype=np.float64) / k
+    uniform = np.ones(k, dtype=np.float64) / k
 
     def _obj(weights: FloatArray) -> float:
         w = np.asarray(weights, dtype=np.float64)
         w = w / np.sum(w)
         blend = _blend_probas(w, proba_list)
-        return float(log_loss(y_true, blend, labels=[0, 1, 2]))
+        nll = float(log_loss(y_true, blend, labels=[0, 1, 2]))
+        reg = float(diversity_penalty * np.sum((w - uniform) ** 2))
+        return nll + reg
 
     res: Any = minimize(
         _obj,
-        init,
+        uniform,
         method="SLSQP",
         bounds=[(0.0, 1.0)] * k,
         constraints={"type": "eq", "fun": lambda w: float(np.sum(w) - 1.0)},
@@ -90,21 +109,29 @@ def _fit_simplex_weights(proba_list: list[FloatArray], y_true: npt.NDArray[np.in
     return np.asarray(w / np.sum(w), dtype=np.float64)
 
 
-def _compute_train_oof_predictions(
+def _compute_warm_oof_predictions(
+    X_train: pd.DataFrame,
+    y_train: npt.NDArray[np.int_],
     loaded: dict[str, dict[str, Any]],
     slugs: list[str],
     logger,
-) -> tuple[list[FloatArray], npt.NDArray[np.int_]]:
-    """Generate strictly chronological OOF predictions inside Train (2022-23 & 2023-24, n=760)."""
-    folds = get_expanding_season_folds(include_val_as_last_fold=False)
+) -> tuple[dict[str, FloatArray], npt.NDArray[np.int_]]:
+    """Compute 3-chunk chronological OOF predictions inside Train starting after 380 warm-up matches."""
+    n = len(X_train)
+    warm = 380
+    n_chunks = 3
+    step = (n - warm) // n_chunks
+
     per_model_oof: dict[str, list[FloatArray]] = {s: [] for s in slugs}
     oof_targets: list[npt.NDArray[np.int_]] = []
 
-    for fold in folds:
-        X_tr: pd.DataFrame = fold["X_train"]
-        y_tr = fold["y_train"].to_numpy(dtype=int)
-        X_va: pd.DataFrame = fold["X_val"]
-        oof_targets.append(fold["y_val"].to_numpy(dtype=int))
+    for i in range(n_chunks):
+        tr_end = warm + i * step
+        va_end = n if i == n_chunks - 1 else tr_end + step
+        X_tr = pd.DataFrame(X_train.iloc[:tr_end])
+        y_tr = y_train[:tr_end]
+        X_va = pd.DataFrame(X_train.iloc[tr_end:va_end])
+        oof_targets.append(y_train[tr_end:va_end])
 
         for slug in slugs:
             art = loaded[slug]["artifact"]
@@ -114,10 +141,10 @@ def _compute_train_oof_predictions(
             preds = np.asarray(est.predict_proba(X_va.loc[:, cols]), dtype=np.float64)
             per_model_oof[slug].append(preds)
 
-    oof_probas = [np.vstack(per_model_oof[s]) for s in slugs]
+    oof_by_slug = {s: np.vstack(per_model_oof[s]) for s in slugs}
     y_oof = np.concatenate(oof_targets)
-    logger.info("Computed strictly chronological Train OOF predictions (n=%d) across %s", len(y_oof), slugs)
-    return oof_probas, y_oof
+    logger.info("Computed 3-chunk chronological Train OOF predictions (n=%d) across %s", len(y_oof), slugs)
+    return oof_by_slug, y_oof
 
 
 def main() -> None:
@@ -132,8 +159,8 @@ def main() -> None:
     started = time.monotonic()
     logger = get_file_logger("train_ensemble", "train_ensemble")
     print_banner(
-        "ensemble/train.py — Leakage-Free OOF Soft-Voting, Stacking & Final Test",
-        ["[cyan]Weights & meta-learner fit strictly on Train OOF (n=760) -> Evaluated out-of-sample on Val (2024-25)[/cyan]"],
+        "ensemble/train.py — Pruned & Diversity-Regularized OOF Ensembles",
+        ["[cyan]Auto-prunes weak OOF models -> Fits smooth OOF weights & centered-logit stacking[/cyan]"],
         border_style="bright_magenta",
     )
 
@@ -141,59 +168,70 @@ def main() -> None:
     if len(loaded) < 2:
         console.print(
             "\n[bold red]✖ Need at least 2 trained base models in models/ before running ensemble/train.py.[/bold red]\n"
-            "Run logistic_regression, random_forest, gradient_boosting, or svm first!\n"
         )
         return
 
     split = get_phase1_splits(allow_test=args.evaluate_test, logger=logger)
+    y_train = split.y_train.to_numpy(dtype=int)
     y_val = split.y_val.to_numpy(dtype=int)
-    slugs = list(loaded.keys())
-    val_proba_list: list[FloatArray] = [loaded[s]["proba"] for s in slugs]
+    all_slugs = list(loaded.keys())
 
-    # Generate strictly chronological Train OOF predictions (NEVER touches Validation 2024-25!)
-    oof_proba_list, y_oof = _compute_train_oof_predictions(loaded, slugs, logger)
+    # 1. Compute strictly chronological Train OOF predictions & prune underperforming base models
+    oof_by_slug, y_oof = _compute_warm_oof_predictions(split.X_train, y_train, loaded, all_slugs, logger)
+    oof_scores = {s: float(log_loss(y_oof, validate_probabilities(oof_by_slug[s]), labels=[0, 1, 2])) for s in all_slugs}
+    logger.info("Base model Train-OOF log_loss: %s", {s: round(v, 4) for s, v in oof_scores.items()})
+
+    kept_slugs = [s for s in all_slugs if oof_scores[s] < OOF_PRUNE_THRESHOLD]
+    if len(kept_slugs) < 2:
+        kept_slugs = sorted(all_slugs, key=lambda s: oof_scores[s])[:max(2, min(4, len(all_slugs)))]
+    pruned = [s for s in all_slugs if s not in kept_slugs]
+    if pruned:
+        console.print(f"[dim yellow]ℹ Pruned weak OOF base models (>={OOF_PRUNE_THRESHOLD:.3f}): {pruned}[/dim yellow]")
+
+    oof_proba_list: list[FloatArray] = [oof_by_slug[s] for s in kept_slugs]
+    val_proba_list: list[FloatArray] = [loaded[s]["proba"] for s in kept_slugs]
 
     summary_rows: list[tuple[str, dict[str, Any], float]] = []
     candidates_val: dict[str, dict[str, Any]] = {}
-    for s in slugs:
+    for s in all_slugs:
         m_s = evaluate_predictions(y_val, loaded[s]["proba"])
         candidates_val[loaded[s]["name"]] = {"kind": "single", "slug": s, "val_proba": loaded[s]["proba"], "val_ll": m_s["log_loss"]}
 
-    # 1. Equal-weight Soft Voting
-    eq_weights = np.ones(len(slugs), dtype=np.float64) / len(slugs)
+    # Ensemble A: Pruned Equal-Weight Soft Voting
+    eq_weights = np.ones(len(kept_slugs), dtype=np.float64) / len(kept_slugs)
     p_eq = _blend_probas(eq_weights, val_proba_list)
     m_eq = evaluate_predictions(y_val, p_eq)
     e_eq = float(compute_ece(y_val, p_eq)["macro_ece"])
     save_val_predictions("ensemble_soft_vote_equal", split.meta_val, y_val, p_eq)
-    record_experiment("Ensemble: Soft-Vote (Equal)", "val", m_eq, {"models": slugs}, ece=e_eq, logger=logger)
+    record_experiment("Ensemble: Soft-Vote (Equal)", "val", m_eq, {"models": kept_slugs}, ece=e_eq, logger=logger)
     summary_rows.append(("Soft-Vote (Equal)", m_eq, e_eq))
-    candidates_val["Ensemble: Soft-Vote (Equal)"] = {"kind": "blend", "weights": eq_weights, "val_proba": p_eq, "val_ll": m_eq["log_loss"]}
+    candidates_val["Ensemble: Soft-Vote (Equal)"] = {"kind": "blend", "slugs": kept_slugs, "weights": eq_weights, "val_proba": p_eq, "val_ll": m_eq["log_loss"]}
 
-    # 2. Out-Of-Fold Weighted Soft Voting (weights fit on Train OOF — 100% honest on Val!)
+    # Ensemble B: Diversity-Regularized OOF-Weighted Soft Voting
     oof_weights = _fit_simplex_weights(oof_proba_list, y_oof)
     p_wt = _blend_probas(oof_weights, val_proba_list)
     m_wt = evaluate_predictions(y_val, p_wt)
     e_wt = float(compute_ece(y_val, p_wt)["macro_ece"])
-    weight_dict = {s: round(float(w), 3) for s, w in zip(slugs, oof_weights)}
-    save_model_artifact("ensemble_soft_vote_weighted", {"weights": oof_weights, "base_slugs": slugs})
+    weight_dict = {s: round(float(w), 3) for s, w in zip(kept_slugs, oof_weights)}
+    save_model_artifact("ensemble_soft_vote_weighted", {"weights": oof_weights, "base_slugs": kept_slugs})
     save_val_predictions("ensemble_soft_vote_weighted", split.meta_val, y_val, p_wt)
     record_experiment("Ensemble: Soft-Vote (OOF-Weighted)", "val", m_wt, weight_dict, ece=e_wt, logger=logger)
     summary_rows.append(("Soft-Vote (OOF-Weighted)", m_wt, e_wt))
-    candidates_val["Ensemble: Soft-Vote (OOF-Weighted)"] = {"kind": "blend", "weights": oof_weights, "val_proba": p_wt, "val_ll": m_wt["log_loss"]}
+    candidates_val["Ensemble: Soft-Vote (OOF-Weighted)"] = {"kind": "blend", "slugs": kept_slugs, "weights": oof_weights, "val_proba": p_wt, "val_ll": m_wt["log_loss"]}
 
-    # 3. Time-Respecting Stacking (meta-learner fit on Train OOF, alpha=10.0 strong L2 regularization)
-    X_meta_train = np.hstack(oof_proba_list)
-    X_meta_val = np.hstack(val_proba_list)
-    meta_clf = LogisticRegression(alpha=10.0, max_iter=1000, random_state=RANDOM_SEED)
+    # Ensemble C: Centered-Logit Time-OOF Stacking (strong L2 alpha=80.0 prevents collinear meta-overfit)
+    X_meta_train = _centered_log_probs(oof_proba_list)
+    X_meta_val = _centered_log_probs(val_proba_list)
+    meta_clf = LogisticRegression(alpha=80.0, max_iter=1000, random_state=RANDOM_SEED)
     meta_clf.fit(X_meta_train, y_oof)
     p_stack = validate_probabilities(np.asarray(meta_clf.predict_proba(X_meta_val), dtype=np.float64))
     m_stack = evaluate_predictions(y_val, p_stack)
     e_stack = float(compute_ece(y_val, p_stack)["macro_ece"])
-    save_model_artifact("ensemble_stacking", {"meta_clf": meta_clf, "base_slugs": slugs})
+    save_model_artifact("ensemble_stacking", {"meta_clf": meta_clf, "base_slugs": kept_slugs})
     save_val_predictions("ensemble_stacking", split.meta_val, y_val, p_stack)
-    record_experiment("Ensemble: Stacking (Time-OOF)", "val", m_stack, {"models": slugs, "meta_alpha": 10.0}, ece=e_stack, logger=logger)
+    record_experiment("Ensemble: Stacking (Time-OOF)", "val", m_stack, {"models": kept_slugs, "meta_alpha": 80.0}, ece=e_stack, logger=logger)
     summary_rows.append(("Stacking (Time-OOF)", m_stack, e_stack))
-    candidates_val["Ensemble: Stacking (Time-OOF)"] = {"kind": "stack", "meta_clf": meta_clf, "val_proba": p_stack, "val_ll": m_stack["log_loss"]}
+    candidates_val["Ensemble: Stacking (Time-OOF)"] = {"kind": "stack", "slugs": kept_slugs, "meta_clf": meta_clf, "val_proba": p_stack, "val_ll": m_stack["log_loss"]}
 
     table = make_table(
         f"Out-of-Sample Ensemble Comparison on Validation 2024-25 ({time.monotonic() - started:.2f}s)",
@@ -219,7 +257,7 @@ def main() -> None:
         )
     console.print()
     console.print(table)
-    console.print(f"[cyan]Train-OOF soft-vote weights:[/cyan] {weight_dict}")
+    console.print(f"[cyan]Diversified Train-OOF soft-vote weights:[/cyan] {weight_dict}")
 
     winner_name, winner_info = min(candidates_val.items(), key=lambda kv: float(kv[1]["val_ll"]))
     console.print(
@@ -227,14 +265,14 @@ def main() -> None:
         f"[dim](Val Log Loss = {winner_info['val_ll']:.4f})[/dim]"
     )
 
-    # Optional FINAL TEST UNLOCK (2025-26)
+    # Optional FINAL TEST UNLOCK (2025-26) — evaluates BOTH the single winner AND diversified ensemble if requested
     if args.evaluate_test:
         assert split.X_test is not None and split.y_test is not None and split.meta_test is not None
         console.print(
             f"\n[bold yellow]🔓 UNLOCKING FINAL TEST EVALUATION ON 2025-26 USING '{winner_name}'[/bold yellow]"
         )
         X_dev = pd.concat([split.X_train, split.X_val], ignore_index=True)
-        y_dev = np.concatenate([split.y_train.to_numpy(dtype=int), y_val])
+        y_dev = np.concatenate([y_train, y_val])
         y_test = split.y_test.to_numpy(dtype=int)
 
         best_temp = fit_temperature_scaling(y_val, winner_info["val_proba"], logger=logger)
@@ -247,8 +285,9 @@ def main() -> None:
             est.fit(X_dev.loc[:, cols], y_dev)
             p_test_raw = validate_probabilities(np.asarray(est.predict_proba(split.X_test.loc[:, cols]), dtype=np.float64))
         else:
+            use_slugs: list[str] = winner_info["slugs"]
             test_probas: list[FloatArray] = []
-            for slug in slugs:
+            for slug in use_slugs:
                 art = loaded[slug]["artifact"]
                 cols = art["features"]
                 est = clone(art["pipeline"])
@@ -259,7 +298,7 @@ def main() -> None:
                 p_test_raw = _blend_probas(winner_info["weights"], test_probas)
             else:
                 p_test_raw = validate_probabilities(
-                    np.asarray(winner_info["meta_clf"].predict_proba(np.hstack(test_probas)), dtype=np.float64)
+                    np.asarray(winner_info["meta_clf"].predict_proba(_centered_log_probs(test_probas)), dtype=np.float64)
                 )
 
         p_test_cal = apply_temperature_scaling(p_test_raw, best_temp)
