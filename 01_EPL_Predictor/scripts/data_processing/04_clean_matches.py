@@ -5,6 +5,7 @@
 
 import importlib.util
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -18,14 +19,12 @@ for path in (PROJECT_ROOT, SCRIPTS_DIR):
 
 from scripts.config import (
     DATA_PROCESSED_DIR,
+    LOGS_DIR,
     STANDARDIZED_TARGET_ENCODING,
     TEAM_NAME_MAP,
 )
-from scripts.utils.logging_setup import (
-    get_logger,
-    log_dataframe_summary,
-    log_row_count_diff,
-)
+from scripts.utils.logging_setup import log_dataframe_summary, log_row_count_diff
+from scripts.utils.terminal_ui import console, get_file_logger, make_progress, make_table, print_banner
 
 
 def _import_sibling(module_filename: str):
@@ -167,7 +166,6 @@ def clean_championship_priors(fd_e1: pd.DataFrame, logger) -> pd.DataFrame:
         work, {"home_team_raw": "home_team", "away_team_raw": "away_team"}, logger, strict=False
     )
 
-    # Build team-perspective rows
     home = pd.DataFrame({
         "season": work["season"],
         "team": work["home_team"],
@@ -223,19 +221,54 @@ def clean_championship_priors(fd_e1: pd.DataFrame, logger) -> pd.DataFrame:
 
 
 def main():
-    logger = get_logger("04_clean_matches", "04_clean_matches")
+    started = time.monotonic()
+    logger = get_file_logger("04_clean_matches", "04_clean_matches")
     loader = _import_sibling("02_load_data.py")
 
-    of_clean = clean_openfootball(loader.load_openfootball_matches(logger), logger)
-    fd_e0_clean = clean_football_data_e0(loader.load_football_data_matches("E0", logger=logger), logger)
-    clean_championship_priors(loader.load_football_data_matches("E1", logger=logger), logger)
-    elo_clean = clean_clubelo(loader.load_clubelo_ratings(logger), logger)
-    us_clean = clean_understat(loader.load_understat_matches(logger), logger)
-
-    logger.info(
-        "Cleaning smoke test complete | openfootball=%d | fd_e0=%d | clubelo=%d | understat=%d",
-        len(of_clean), len(fd_e0_clean), len(elo_clean), len(us_clean),
+    print_banner(
+        "04_clean_matches — Club Harmonization & Championship Priors",
+        ["[cyan]Standardizing team names, UTC dates, match IDs, and E1 priors[/cyan]"],
+        border_style="blue",
     )
+
+    stages = [
+        ("OpenFootball", "cyan", lambda: clean_openfootball(loader.load_openfootball_matches(logger), logger)),
+        ("Football-Data E0", "blue", lambda: clean_football_data_e0(loader.load_football_data_matches("E0", logger=logger), logger)),
+        ("Championship Priors (E1)", "bright_blue", lambda: clean_championship_priors(loader.load_football_data_matches("E1", logger=logger), logger)),
+        ("ClubElo", "magenta", lambda: clean_clubelo(loader.load_clubelo_ratings(logger), logger)),
+        ("Understat", "yellow", lambda: clean_understat(loader.load_understat_matches(logger), logger)),
+    ]
+
+    cleaned = []
+    with make_progress() as progress:
+        task = progress.add_task("[bold blue]Cleaning Sources[/bold blue]", total=len(stages))
+        for name, color, fn in stages:
+            df = fn()
+            cleaned.append((name, color, df))
+            progress.advance(task)
+
+    table = make_table(
+        f"Cleaning Summary ({time.monotonic() - started:.2f}s)",
+        [
+            ("Dataset", "left", "bold"),
+            ("Status", "center", "bold"),
+            ("Clean Rows", "right", "white"),
+            ("Columns", "right", "white"),
+            ("Output", "left", "dim"),
+        ],
+    )
+    for name, color, df in cleaned:
+        status = "[bold green]✔ READY[/bold green]" if not df.empty else "[yellow]⚠ EMPTY[/yellow]"
+        out_note = (
+            "data/processed/championship_priors.parquet"
+            if "Championship" in name and not df.empty
+            else "in-memory (for 05_build_match_table.py)"
+        )
+        table.add_row(f"[{color}]{name}[/{color}]", status, f"{len(df):,}", str(df.shape[1]), out_note)
+
+    console.print()
+    console.print(table)
+    console.print(f"[dim]Full log -> {LOGS_DIR / '04_clean_matches.log'}[/dim]\n")
 
 
 if __name__ == "__main__":
