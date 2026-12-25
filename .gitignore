@@ -24,16 +24,26 @@ env/
 # Data and model artefacts (review before committing)
 **/data/raw/*
 **/data/processed/*
-**/models/*
+*/models/*
 !**/data/raw/.gitkeep
 !**/data/processed/.gitkeep
-!**/models/.gitkeep
+!*/models/.gitkeep
+!**/scripts/models/**
+
+# Python cache files are ignored even when a parent directory is re-included
+__pycache__/
+*.py[cod]
 
 # Generated outputs
 **/visualizations/*
 **/reports/generated/*
 !**/visualizations/.gitkeep
 !**/reports/generated/.gitkeep
+
+# Logs and local scraper cache
+*.log
+**/logs/*
+!**/logs/.gitkeep
 
 # OS/editor
 .DS_Store

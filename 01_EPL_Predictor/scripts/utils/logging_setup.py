@@ -55,12 +55,12 @@ def get_logger(name: str, log_filename: str, debug_mode: bool = False) -> loggin
     # Create console handler
     console_handler = logging.StreamHandler()
     console_handler.setLevel(log_level)
-    console_handler._logging_setup_managed = True
+    setattr(console_handler, "_logging_setup_managed", True)
 
     # Create file handler
     file_handler = logging.FileHandler(LOGS_DIR / f"{log_filename}.log", encoding="utf-8")
     file_handler.setLevel(log_level)
-    file_handler._logging_setup_managed = True
+    setattr(file_handler, "_logging_setup_managed", True)
 
     # Create formatter
     formatter = logging.Formatter(

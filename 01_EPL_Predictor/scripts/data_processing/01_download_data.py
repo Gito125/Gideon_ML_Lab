@@ -301,7 +301,25 @@ def download_understat(
             progress.advance(overall_task)
         return
 
-    for season in PHASE_1_SEASONS:
+    consecutive_failures = 0
+    circuit_breaker_limit = 3
+    for idx, season in enumerate(PHASE_1_SEASONS):
+        if consecutive_failures >= circuit_breaker_limit:
+            remaining = len(PHASE_1_SEASONS) - idx
+            logger.warning(
+                "Understat circuit breaker tripped after %d consecutive failures; skipping %d remaining seasons.",
+                circuit_breaker_limit, remaining,
+            )
+            progress.console.print(
+                f"  [bold yellow]⚡ CIRCUIT BREAKER[/bold yellow] [{color}]{stage}[/{color}] — "
+                f"3 consecutive failures; skipping remaining {remaining} seasons (optional source)."
+            )
+            for _ in range(remaining):
+                _bump(stage_stats, stage, "failed")
+            progress.advance(stage_task, remaining)
+            progress.advance(overall_task, remaining)
+            break
+
         path = RAW_UNDERSTAT_DIR / f"matches_{season}.csv"
         source_url = f"soccerdata://Understat/{UNDERSTAT_LEAGUE_IDENTIFIER}/{season}"
         if path.exists() and not force and path.stat().st_size > 0:
@@ -342,6 +360,7 @@ def download_understat(
                 f"{season:<22} [green]{size_kb:6.1f} KB[/green] [dim]({len(frame)} rows in {elapsed:.2f}s)[/dim]"
             )
             _bump(stage_stats, stage, "downloaded")
+            consecutive_failures = 0
         except Exception as exc:
             logger.error("UNDERSTAT ERROR | season=%s | error=%s", season, exc)
             progress.console.print(
@@ -349,15 +368,16 @@ def download_understat(
                 f"{season:<22} [red]{exc}[/red]"
             )
             _bump(stage_stats, stage, "failed")
+            consecutive_failures += 1
 
         progress.advance(stage_task)
         progress.advance(overall_task)
         time.sleep(delay)
 
 
-def render_summary_table(stage_stats: dict, elapsed_total: float) -> None:
+def render_summary_table(stage_stats: dict, elapsed_total: float, active_phase: int = 1) -> None:
     table = Table(
-        title=f"Phase 1 Download Summary ({elapsed_total:.1f}s)",
+        title=f"Phase {active_phase} Download Summary ({elapsed_total:.1f}s)",
         show_header=True,
         header_style="bold white",
         border_style="bright_black",
@@ -425,8 +445,11 @@ def main():
     fd_items = [(s, MAPPING_FOOTBALL_DATA_SEASON_CODES[s], div) for s in PHASE_1_SEASONS for div in ("E0", "E1")]
     fd_items += [(f"{s} (prior)", code, "E1") for s, code in prior_seasons]
 
+    from scripts.config import ACTIVE_PHASE
+
+    of_seasons = [s for s in PHASE_1_SEASONS if s >= "2010-11"]
     total_items = (
-        len(PHASE_1_SEASONS)
+        len(of_seasons)
         + len(fd_items)
         + (0 if args.skip_clubelo else len(CLUBELO_CLUB_NAMES))
         + (0 if args.skip_understat else len(PHASE_1_SEASONS))
@@ -434,7 +457,7 @@ def main():
 
     console.print(
         Panel.fit(
-            f"[bold white]01_EPL_Predictor — Phase 1 Data Downloader[/bold white]\n"
+            f"[bold white]01_EPL_Predictor — Phase {ACTIVE_PHASE} Data Downloader[/bold white]\n"
             f"[cyan]Seasons:[/cyan] {', '.join(PHASE_1_SEASONS)}\n"
             f"[cyan]Planned items:[/cyan] {total_items} files across up to 4 sources",
             border_style="bright_blue",
@@ -462,10 +485,16 @@ def main():
     ) as progress:
         overall_task = progress.add_task("[bold white]Overall Progress[/bold white]", total=total_items)
 
-        # Stage 1: OpenFootball JSON
+        # Stage 1: OpenFootball JSON (upstream repo begins at 2010-11; 2006-07..2009-10 covered by Football-Data E0)
         of_color = STAGE_COLORS["OpenFootball"]
-        of_task = progress.add_task(f"[{of_color}]Stage 1/4 • OpenFootball JSON[/{of_color}]", total=len(PHASE_1_SEASONS))
-        for season in PHASE_1_SEASONS:
+        of_task = progress.add_task(f"[{of_color}]Stage 1/4 • OpenFootball JSON[/{of_color}]", total=len(of_seasons))
+        pre_2010 = [s for s in PHASE_1_SEASONS if s < "2010-11"]
+        if pre_2010:
+            progress.console.print(
+                f"  [dim cyan]↷ INFO      [/dim cyan] [{of_color}]OpenFootball [/{of_color}] "
+                f"{pre_2010[0]}..{pre_2010[-1]} covered by Football-Data E0 (OpenFootball repo starts 2010-11)"
+            )
+        for season in of_seasons:
             url = OPENFOOTBALL_URL_TEMPLATE.format(season=season)
             path = RAW_OPENFOOTBALL_DIR / f"{season}_en.1.json"
             result = download_file(
@@ -543,7 +572,10 @@ def main():
 
     elapsed_total = time.monotonic() - run_started
     logger.info("Download finished in %.2fs | stats=%s", elapsed_total, stage_stats)
-    render_summary_table(stage_stats, elapsed_total)
+    render_summary_table(stage_stats, elapsed_total, active_phase=ACTIVE_PHASE)
+    # Restore standard streams if wrapped by third-party soccerdata Rich FileProxy before interpreter shutdown
+    sys.stdout = sys.__stdout__
+    sys.stderr = sys.__stderr__
 
 
 if __name__ == "__main__":

@@ -2,19 +2,19 @@
 numpy
 pandas
 pyarrow
+scipy
 scikit-learn
+xgboost
 joblib
 
 # Data retrieval (OpenFootball JSON, Football-Data CSVs, ClubElo API, Understat xG)
 requests
 soccerdata
 
-# Visualization
+# Visualization & Terminal UI
 matplotlib
 seaborn
+rich
 
 # Interactive exploration (optional / secondary)
 jupyterlab
-
-# Add xgboost when starting scripts/models/xgboost/train.py:
-# xgboost
