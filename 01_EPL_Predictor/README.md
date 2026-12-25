@@ -109,7 +109,7 @@ uv run python scripts/visualization/07_plot_prem_table_graphics.py --only-2025-2
 #    - Creates frozen Day-0 Pre-Season predictions for ALL 380 matches on first run
 #    - Downloads latest 2026-27 scores/stats, locks in played points, simulates remaining fixtures 10,000x
 #    - Exports broadcast Prem tables (preseason + live), Title/Relegation odds chart & week-by-week history CSV
-uv run python scripts/simulation/live_season_updater.py
+uv run python scripts/simulation/live_season_updater.py --phase auto
 
 # Optional flags:
 #   --phase auto|1|2|3     (override which saved phase's Champion powers predictions)
