@@ -35,6 +35,7 @@ from scripts.config import (
 from scripts.evaluation.calibration import apply_temperature_scaling
 from scripts.evaluation.metrics import validate_probabilities
 from scripts.evaluation.splits import WarmExpandingSplit
+from scripts.models.common import resolve_model_artifact_path
 from scripts.simulation.monte_carlo import (
     _short,
     calibrate_match_scoreline_distributions,
@@ -100,8 +101,8 @@ def load_live_predictor(logger) -> tuple[str, float, Any]:
     """
     base_artifacts: dict[str, dict[str, Any]] = {}
     for slug in CANDIDATE_SLUGS:
-        p = MODELS_DIR / f"{slug}_phase1.joblib"
-        if p.exists():
+        p = resolve_model_artifact_path(slug)
+        if p is not None and p.exists():
             base_artifacts[slug] = joblib.load(p)
 
     if not base_artifacts:
@@ -134,8 +135,8 @@ def load_live_predictor(logger) -> tuple[str, float, Any]:
         "SVM": "svm",
     }
 
-    weighted_path = MODELS_DIR / "ensemble_soft_vote_weighted_phase1.joblib"
-    stack_path = MODELS_DIR / "ensemble_stacking_phase1.joblib"
+    weighted_path = resolve_model_artifact_path("ensemble_soft_vote_weighted")
+    stack_path = resolve_model_artifact_path("ensemble_stacking")
 
     if champ_name in slug_by_display and slug_by_display[champ_name] in base_artifacts:
         chosen_slug = slug_by_display[champ_name]
@@ -143,7 +144,7 @@ def load_live_predictor(logger) -> tuple[str, float, Any]:
         def _predict_fn(df: pd.DataFrame) -> FloatArray:
             return apply_temperature_scaling(_predict_base(chosen_slug, df), temperature)
 
-    elif "OOF-Weighted" in champ_name and weighted_path.exists():
+    elif "OOF-Weighted" in champ_name and weighted_path is not None and weighted_path.exists():
         w_art = joblib.load(weighted_path)
         slugs = [s for s in w_art["base_slugs"] if s in base_artifacts]
         weights = np.asarray(w_art["weights"], dtype=np.float64)[: len(slugs)]
@@ -154,7 +155,7 @@ def load_live_predictor(logger) -> tuple[str, float, Any]:
             blend = validate_probabilities(np.sum([w * p for w, p in zip(weights, probas)], axis=0))
             return apply_temperature_scaling(blend, temperature)
 
-    elif "Stacking" in champ_name and stack_path.exists():
+    elif "Stacking" in champ_name and stack_path is not None and stack_path.exists():
         s_art = joblib.load(stack_path)
         slugs = [s for s in s_art["base_slugs"] if s in base_artifacts]
         meta_clf = s_art["meta_clf"]
@@ -166,7 +167,7 @@ def load_live_predictor(logger) -> tuple[str, float, Any]:
 
     else:
         # Equal soft-vote over kept base models (or top available base models)
-        if weighted_path.exists():
+        if weighted_path is not None and weighted_path.exists():
             w_art = joblib.load(weighted_path)
             slugs = [s for s in w_art["base_slugs"] if s in base_artifacts]
         else:

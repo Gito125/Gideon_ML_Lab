@@ -17,7 +17,7 @@ for path in (PROJECT_ROOT, SCRIPTS_DIR):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from scripts.config import LOGS_DIR, MODELS_DIR, TRAIN_SEASONS, VAL_SEASONS
+from scripts.config import ACTIVE_PHASE, LOGS_DIR, MODELS_DIR, TRAIN_SEASONS, VAL_SEASONS
 from scripts.evaluation.metrics import ArrayLike, validate_probabilities
 from scripts.utils.terminal_ui import console, make_table
 
@@ -75,12 +75,28 @@ def get_compact_features(available_cols: list[str]) -> list[str]:
     return [c for c in CORE_COMPACT_FEATURES if c in available_cols]
 
 
+def model_artifact_path(slug: str, phase: int = ACTIVE_PHASE) -> Path:
+    return MODELS_DIR / f"{slug}_phase{phase}.joblib"
+
+
+def resolve_model_artifact_path(slug: str) -> Path | None:
+    """Locate `{slug}_phase{ACTIVE_PHASE}.joblib` (auto-migrating legacy `{slug}_phase1.joblib` if needed)."""
+    target = model_artifact_path(slug, ACTIVE_PHASE)
+    if target.exists():
+        return target
+    legacy = MODELS_DIR / f"{slug}_phase1.joblib"
+    if ACTIVE_PHASE != 1 and legacy.exists():
+        legacy.rename(target)
+        return target
+    return None
+
+
 def clean_stale_model_artifacts() -> int:
     """Remove old saved model joblibs and prediction CSVs before a fresh full run."""
     if not MODELS_DIR.exists():
         return 0
     removed = 0
-    for pattern in ("*_phase1.joblib", "val_preds_*.csv", "test_preds_*.csv"):
+    for pattern in ("*_phase*.joblib", "val_preds_*.csv", "test_preds_*.csv"):
         for path in MODELS_DIR.glob(pattern):
             path.unlink()
             removed += 1
@@ -111,7 +127,7 @@ def save_val_predictions(
 
 def save_model_artifact(slug: str, model_obj: dict[str, Any]) -> Path:
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
-    path = MODELS_DIR / f"{slug}_phase1.joblib"
+    path = model_artifact_path(slug, ACTIVE_PHASE)
     joblib.dump(model_obj, path)
     return path
 

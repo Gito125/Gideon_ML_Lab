@@ -41,7 +41,7 @@ from scripts.evaluation.metrics import (
     validate_probabilities,
 )
 from scripts.evaluation.splits import WarmExpandingSplit, compute_recency_weights, get_phase1_splits
-from scripts.models.common import save_model_artifact, save_val_predictions
+from scripts.models.common import resolve_model_artifact_path, save_model_artifact, save_val_predictions
 from scripts.utils.terminal_ui import console, get_file_logger, make_table, print_banner
 
 if "__main__" in sys.modules and not hasattr(sys.modules["__main__"], "WarmExpandingSplit"):
@@ -65,8 +65,8 @@ def _load_available_models(logger) -> dict[str, dict[str, Any]]:
     loaded: dict[str, dict[str, Any]] = {}
     for slug, display_name in CANDIDATE_SLUGS.items():
         pred_path = MODELS_DIR / f"val_preds_{slug}.csv"
-        model_path = MODELS_DIR / f"{slug}_phase1.joblib"
-        if pred_path.exists() and model_path.exists():
+        model_path = resolve_model_artifact_path(slug)
+        if pred_path.exists() and model_path is not None and model_path.exists():
             pred_df = pd.read_csv(pred_path)
             proba = pred_df.loc[:, ["prob_A", "prob_D", "prob_H"]].to_numpy(dtype=np.float64)
             artifact: dict[str, Any] = joblib.load(model_path)
@@ -237,7 +237,7 @@ def _select_principled_finalists(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build Phase 1 Ensembles and Finalist Showdown on Test (2025-26)")
+    parser = argparse.ArgumentParser(description=f"Build Phase {ACTIVE_PHASE} Ensembles and Finalist Showdown on Test (2025-26)")
     parser.add_argument(
         "--evaluate-test",
         action="store_true",

@@ -22,7 +22,7 @@ for path in (PROJECT_ROOT, SCRIPTS_DIR):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from scripts.config import FEATURE_SET_VERSION, LOGS_DIR, PHASE, RANDOM_SEED
+from scripts.config import ACTIVE_PHASE, FEATURE_SET_VERSION, LOGS_DIR, PHASE, RANDOM_SEED
 from scripts.evaluation.calibration import compute_ece
 from scripts.evaluation.metrics import (
     LEADERBOARD_PATH,
@@ -36,7 +36,7 @@ from scripts.utils.terminal_ui import console, get_file_logger, make_table, prin
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Run Phase 1 reference baselines on Validation (2024-25)")
+    parser = argparse.ArgumentParser(description=f"Run Phase {ACTIVE_PHASE} reference baselines on Validation (2024-25)")
     parser.add_argument(
         "--reset-leaderboard",
         action="store_true",
@@ -125,7 +125,7 @@ def main() -> None:
     results.append(("Benchmark: Bookmaker Odds", m_odds, e_odds))
 
     table = make_table(
-        f"Phase 1 Baselines on Validation 2024-25 ({time.monotonic() - started:.2f}s)",
+        f"Phase {ACTIVE_PHASE} Baselines on Validation 2024-25 ({time.monotonic() - started:.2f}s)",
         [
             ("Baseline", "left", "bold"),
             ("Log Loss ↓", "right", "bold cyan"),

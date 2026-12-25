@@ -24,6 +24,7 @@ for path in (PROJECT_ROOT, SCRIPTS_DIR):
         sys.path.insert(0, str(path))
 
 from scripts.config import (
+    ACTIVE_PHASE,
     CLASS_NAMES,
     FEATURE_SET_VERSION,
     LOGS_DIR,
@@ -35,6 +36,7 @@ from scripts.config import (
 from scripts.evaluation.calibration import compute_ece
 from scripts.evaluation.metrics import LEADERBOARD_PATH
 from scripts.evaluation.splits import WarmExpandingSplit, get_phase1_splits
+from scripts.models.common import resolve_model_artifact_path
 from scripts.utils.terminal_ui import console, get_file_logger, make_progress, make_table, print_banner
 
 if "__main__" in sys.modules and not hasattr(sys.modules["__main__"], "WarmExpandingSplit"):
@@ -188,7 +190,7 @@ def plot_confusion_matrices(val_lb: pd.DataFrame, logger) -> Path:
 
     add_header_and_footer(
         fig,
-        "Row-Normalized Confusion Matrices — Top 3 Phase 1 Models (Validation 2024-25)",
+        f"Row-Normalized Confusion Matrices — Top 3 Phase {ACTIVE_PHASE} Models (Validation 2024-25)",
         "Cells show per-class recall (%) and raw match count (n = 380) | Notice Draw recall is the hardest class in football",
         title_y=0.98, subtitle_y=0.915,
     )
@@ -258,17 +260,19 @@ def plot_permutation_importance(val_lb: pd.DataFrame, logger) -> Path:
         val_lb.loc[~val_lb["model_name"].astype(str).str.startswith(("Baseline:", "Benchmark:", "Ensemble:"))]
     )
     winner_name: str | None = None
-    winner_slug: str | None = None
+    winner_path: Path | None = None
     for name in single_ml["model_name"].astype(str).tolist():
         slug = MODEL_NAME_TO_SLUG.get(name)
-        if slug and (MODELS_DIR / f"{slug}_phase1.joblib").exists():
-            winner_name, winner_slug = name, slug
-            break
+        if slug:
+            cand_path = resolve_model_artifact_path(slug)
+            if cand_path is not None and cand_path.exists():
+                winner_name, winner_path = name, cand_path
+                break
 
-    if winner_slug is None or winner_name is None:
+    if winner_path is None or winner_name is None:
         raise RuntimeError("No single ML joblib model found in models/ for permutation importance.")
 
-    art: dict[str, Any] = joblib.load(MODELS_DIR / f"{winner_slug}_phase1.joblib")
+    art: dict[str, Any] = joblib.load(winner_path)
     pipe: Any = art["pipeline"]
     cols: list[str] = art["features"]
     split = get_phase1_splits(allow_test=False, logger=logger)
