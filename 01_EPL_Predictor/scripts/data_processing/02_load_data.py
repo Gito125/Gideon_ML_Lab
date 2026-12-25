@@ -6,6 +6,7 @@
 import json
 import re
 import sys
+import time
 from pathlib import Path
 
 import pandas as pd
@@ -17,6 +18,7 @@ for path in (PROJECT_ROOT, SCRIPTS_DIR):
         sys.path.insert(0, str(path))
 
 from scripts.config import (
+    LOGS_DIR,
     MAPPING_FOOTBALL_DATA_SEASON_CODES,
     PHASE_1_SEASONS,
     RAW_CLUBELO_DIR,
@@ -26,6 +28,7 @@ from scripts.config import (
     TEAM_NAME_MAP,
 )
 from scripts.utils.logging_setup import get_logger, log_dataframe_summary
+from scripts.utils.terminal_ui import console, get_file_logger, make_progress, make_table, print_banner
 
 
 def _parse_matchday(round_str) -> int | None:
@@ -100,13 +103,14 @@ def _read_csv_safe(path: Path) -> pd.DataFrame:
         return pd.read_csv(path, encoding="latin-1")
 
 
+def expected_div_mismatch(actual_divs: list, expected_div: str) -> bool:
+    return any(str(div).strip() != expected_div for div in actual_divs)
+
+
 def load_football_data_matches(division: str = "E0", seasons=None, logger=None) -> pd.DataFrame:
     logger = logger or get_logger("02_load_data", "02_load_data")
     if seasons is None:
-        if division == "E0":
-            seasons = list(PHASE_1_SEASONS)
-        else:
-            seasons = list(MAPPING_FOOTBALL_DATA_SEASON_CODES.keys())
+        seasons = list(PHASE_1_SEASONS) if division == "E0" else list(MAPPING_FOOTBALL_DATA_SEASON_CODES.keys())
 
     frames = []
     files_read = 0
@@ -127,16 +131,12 @@ def load_football_data_matches(division: str = "E0", seasons=None, logger=None) 
             raw_df = raw_df.dropna(subset=["HomeTeam", "AwayTeam"])
         dropped = before - len(raw_df)
         if dropped > 0:
-            logger.info("Football-Data %s (%s): dropped %d blank trailing rows",
-                        path.name, season, dropped)
+            logger.info("Football-Data %s (%s): dropped %d blank trailing rows", path.name, season, dropped)
 
         if "Div" in raw_df.columns:
             actual_divs = raw_df["Div"].dropna().unique().tolist()
             if actual_divs and expected_div_mismatch(actual_divs, division):
-                logger.warning(
-                    "Division mismatch in %s: expected=%s, found=%s",
-                    path.name, division, actual_divs,
-                )
+                logger.warning("Division mismatch in %s: expected=%s, found=%s", path.name, division, actual_divs)
 
         raw_df = raw_df.copy()
         raw_df["season"] = season
@@ -204,7 +204,6 @@ def load_football_data_matches(division: str = "E0", seasons=None, logger=None) 
         if col in df.columns:
             df[col] = pd.to_numeric(df[col], errors="coerce").astype("float64")
 
-    # Fallback odds_avg_* from B365 if Avg* is missing in a row
     for suffix in ("h", "d", "a"):
         avg_col, b365_col = f"odds_avg_{suffix}", f"odds_b365_{suffix}"
         if avg_col in df.columns and b365_col in df.columns:
@@ -215,27 +214,19 @@ def load_football_data_matches(division: str = "E0", seasons=None, logger=None) 
     return df
 
 
-def expected_div_mismatch(actual_divs: list, expected_div: str) -> bool:
-    return any(str(div).strip() != expected_div for div in actual_divs)
-
-
 def load_clubelo_ratings(logger=None) -> pd.DataFrame:
     logger = logger or get_logger("02_load_data", "02_load_data")
     csv_files = sorted(RAW_CLUBELO_DIR.glob("*.csv"))
     if not csv_files:
-        logger.warning(
-            "No ClubElo CSV files found in %s (returning empty DataFrame).",
-            RAW_CLUBELO_DIR,
-        )
+        logger.warning("No ClubElo CSV files found in %s (returning empty DataFrame).", RAW_CLUBELO_DIR)
         return pd.DataFrame(columns=["club_raw", "country", "level", "elo", "from_date", "to_date"])
 
     frames = []
     for path in csv_files:
         try:
             raw = pd.read_csv(path, sep=None, engine="python")
-            if raw.empty:
-                continue
-            frames.append(raw)
+            if not raw.empty:
+                frames.append(raw)
         except Exception as exc:
             logger.warning("Failed reading ClubElo file %s: %s", path.name, exc)
 
@@ -273,19 +264,15 @@ def load_understat_matches(logger=None) -> pd.DataFrame:
             continue
         try:
             raw = pd.read_csv(path)
-            if raw.empty:
-                continue
-            raw["season"] = season
-            frames.append(raw)
-            files_read += 1
+            if not raw.empty:
+                raw["season"] = season
+                frames.append(raw)
+                files_read += 1
         except Exception as exc:
             logger.warning("Failed reading Understat file %s: %s", path.name, exc)
 
     if not frames:
-        logger.warning(
-            "No Understat CSV files found in %s (returning empty DataFrame).",
-            RAW_UNDERSTAT_DIR,
-        )
+        logger.warning("No Understat CSV files found in %s (returning empty DataFrame).", RAW_UNDERSTAT_DIR)
         return pd.DataFrame(
             columns=[
                 "season", "date", "home_team_raw", "away_team_raw",
@@ -348,26 +335,74 @@ def find_unmapped_teams(df: pd.DataFrame, team_cols=("home_team_raw", "away_team
 
 
 def main():
-    logger = get_logger("02_load_data", "02_load_data")
-    of_df = load_openfootball_matches(logger)
-    fd_e0 = load_football_data_matches("E0", logger=logger)
-    fd_e1 = load_football_data_matches("E1", logger=logger)
-    elo_df = load_clubelo_ratings(logger)
-    us_df = load_understat_matches(logger)
+    started = time.monotonic()
+    logger = get_file_logger("02_load_data", "02_load_data")
+    print_banner(
+        "02_load_data — Raw Data Audit & Schema Loader",
+        [f"[cyan]Seasons:[/cyan] {', '.join(PHASE_1_SEASONS)}"],
+        border_style="cyan",
+    )
 
-    for name, df, cols in (
-        ("OpenFootball", of_df, ("home_team_raw", "away_team_raw")),
-        ("Football-Data E0", fd_e0, ("home_team_raw", "away_team_raw")),
-        ("ClubElo", elo_df, ("club_raw",)),
-        ("Understat", us_df, ("home_team_raw", "away_team_raw")),
-    ):
+    sources = [
+        ("OpenFootball", "cyan", lambda: load_openfootball_matches(logger), ("home_team_raw", "away_team_raw")),
+        ("Football-Data E0", "blue", lambda: load_football_data_matches("E0", logger=logger), ("home_team_raw", "away_team_raw")),
+        ("Football-Data E1", "bright_blue", lambda: load_football_data_matches("E1", logger=logger), None),
+        ("ClubElo", "magenta", lambda: load_clubelo_ratings(logger), ("club_raw",)),
+        ("Understat", "yellow", lambda: load_understat_matches(logger), ("home_team_raw", "away_team_raw")),
+    ]
+
+    loaded = []
+    with make_progress() as progress:
+        task = progress.add_task("[bold white]Loading Raw Sources[/bold white]", total=len(sources))
+        for name, color, fn, team_cols in sources:
+            df = fn()
+            loaded.append((name, color, df, team_cols))
+            progress.advance(task)
+
+    table = make_table(
+        f"Raw Data Load Summary ({time.monotonic() - started:.2f}s)",
+        [
+            ("Source", "left", "bold"),
+            ("Status", "center", "bold"),
+            ("Rows", "right", "white"),
+            ("Cols", "right", "white"),
+            ("Date Range", "center", "dim"),
+            ("Null Cells", "right", "yellow"),
+            ("Unmapped Teams", "right", "white"),
+        ],
+    )
+
+    for name, color, df, team_cols in loaded:
         if df.empty:
+            table.add_row(f"[{color}]{name}[/{color}]", "[yellow]EMPTY[/yellow]", "0", "0", "-", "0", "-")
             continue
-        unmapped = find_unmapped_teams(df, cols)
-        if unmapped:
-            logger.warning("%s unmapped team names (%d): %s", name, len(unmapped), unmapped)
+        date_col = "date" if "date" in df.columns else ("from_date" if "from_date" in df.columns else None)
+        date_range = (
+            f"{df[date_col].min().date()} → {df[date_col].max().date()}"
+            if date_col and df[date_col].notna().any()
+            else "-"
+        )
+        nulls = int(df.isna().sum().sum())
+        if team_cols is None:
+            unmapped_str = "[dim]n/a (E1)[/dim]"
         else:
-            logger.info("%s: all team names mapped in config.TEAM_NAME_MAP", name)
+            unmapped = find_unmapped_teams(df, team_cols)
+            unmapped_str = "[green]0[/green]" if not unmapped else f"[bold red]{len(unmapped)}[/bold red]"
+            if unmapped:
+                logger.warning("%s unmapped teams: %s", name, unmapped)
+        table.add_row(
+            f"[{color}]{name}[/{color}]",
+            "[bold green]OK[/bold green]",
+            f"{len(df):,}",
+            str(df.shape[1]),
+            date_range,
+            str(nulls),
+            unmapped_str,
+        )
+
+    console.print()
+    console.print(table)
+    console.print(f"[dim]Full detailed log -> {LOGS_DIR / '02_load_data.log'}[/dim]\n")
 
 
 if __name__ == "__main__":

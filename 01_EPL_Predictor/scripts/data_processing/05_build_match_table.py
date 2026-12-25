@@ -5,6 +5,7 @@
 
 import importlib.util
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -16,12 +17,9 @@ for path in (PROJECT_ROOT, SCRIPTS_DIR):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from scripts.config import DATA_PROCESSED_DIR
-from scripts.utils.logging_setup import (
-    get_logger,
-    log_dataframe_summary,
-    log_row_count_diff,
-)
+from scripts.config import DATA_PROCESSED_DIR, LOGS_DIR
+from scripts.utils.logging_setup import get_logger, log_dataframe_summary, log_row_count_diff
+from scripts.utils.terminal_ui import console, get_file_logger, make_progress, make_table, print_banner
 
 
 def _import_sibling(module_filename: str):
@@ -53,12 +51,10 @@ def _lookup_prematch_clubelo(
         grp = elo_by_team.get(team)
         if grp is None or pd.isna(match_date):
             return np.nan
-        # Use match_date - 1 day to strictly guarantee pre-match Elo (zero leakage).
         pre_date = match_date - pd.Timedelta(days=1)
         hit = grp[(grp["from_date"] <= pre_date) & (grp["to_date"] >= pre_date)]
         if not hit.empty:
             return float(hit.iloc[-1]["elo"])
-        # Fallback: latest rating strictly before match_date
         prior = grp[grp["from_date"] < match_date]
         if not prior.empty:
             return float(prior.iloc[-1]["elo"])
@@ -77,112 +73,175 @@ def _lookup_prematch_clubelo(
     return out
 
 
-def build_match_table(logger=None) -> pd.DataFrame:
-    logger = logger or get_logger("05_build_match_table", "05_build_match_table")
+def build_match_table(logger=None, show_ui: bool = False) -> pd.DataFrame:
+    started = time.monotonic()
+    logger = logger or (
+        get_file_logger("05_build_match_table", "05_build_match_table")
+        if show_ui
+        else get_logger("05_build_match_table", "05_build_match_table")
+    )
     loader = _import_sibling("02_load_data.py")
     cleaner = _import_sibling("04_clean_matches.py")
 
-    # 1. Load & clean all sources
-    of_clean = cleaner.clean_openfootball(loader.load_openfootball_matches(logger), logger)
-    fd_e0_clean = cleaner.clean_football_data_e0(
-        loader.load_football_data_matches("E0", logger=logger), logger
-    )
-    cleaner.clean_championship_priors(
-        loader.load_football_data_matches("E1", logger=logger), logger
-    )
-    elo_clean = cleaner.clean_clubelo(loader.load_clubelo_ratings(logger), logger)
-    us_clean = cleaner.clean_understat(loader.load_understat_matches(logger), logger)
+    if show_ui:
+        print_banner(
+            "05_build_match_table — Unified Phase 1 Match Table Builder",
+            ["[cyan]Merging OpenFootball + Football-Data (E0/E1) + ClubElo + Understat[/cyan]"],
+            border_style="bright_green",
+        )
 
-    if of_clean.empty:
-        raise RuntimeError("OpenFootball backbone is empty — run 01_download_data.py first.")
+    merge_summary = []
 
-    # Start from OpenFootball canonical backbone
-    df = of_clean[[
-        "match_id", "season", "matchday", "date",
-        "home_team", "away_team",
-        "home_goals", "away_goals", "ht_home_goals", "ht_away_goals",
-        "result", "target",
-    ]].copy()
-    assert df["match_id"].is_unique, "Backbone match_id is not unique!"
-    logger.info("Backbone initialized from OpenFootball | rows=%d", len(df))
+    def _run(progress=None, task=None):
+        # Step 1: Load & clean all sources
+        of_clean = cleaner.clean_openfootball(loader.load_openfootball_matches(logger), logger)
+        fd_e0_clean = cleaner.clean_football_data_e0(
+            loader.load_football_data_matches("E0", logger=logger), logger
+        )
+        priors_df = cleaner.clean_championship_priors(
+            loader.load_football_data_matches("E1", logger=logger), logger
+        )
+        elo_clean = cleaner.clean_clubelo(loader.load_clubelo_ratings(logger), logger)
+        us_clean = cleaner.clean_understat(loader.load_understat_matches(logger), logger)
+        if progress:
+            progress.advance(task)
 
-    # 2. Merge Football-Data E0 match stats (1-to-1)
-    if not fd_e0_clean.empty:
-        fd_cols = [
-            c for c in (
-                "match_id", "date", "referee",
-                "fd_home_goals", "fd_away_goals",
-                "home_shots", "away_shots", "home_sot", "away_sot",
-                "home_corners", "away_corners", "home_fouls", "away_fouls",
-                "home_yellow", "away_yellow", "home_red", "away_red",
-                "odds_avg_h", "odds_avg_d", "odds_avg_a",
+        if of_clean.empty:
+            raise RuntimeError("OpenFootball backbone is empty — run 01_download_data.py first.")
+
+        # Step 2: Initialize canonical backbone
+        df = of_clean[[
+            "match_id", "season", "matchday", "date",
+            "home_team", "away_team",
+            "home_goals", "away_goals", "ht_home_goals", "ht_away_goals",
+            "result", "target",
+        ]].copy()
+        assert df["match_id"].is_unique, "Backbone match_id is not unique!"
+        logger.info("Backbone initialized from OpenFootball | rows=%d", len(df))
+        merge_summary.append(("OpenFootball Backbone", "cyan", f"{len(df):,} / {len(df):,}", "100.0%", "[bold green]✔ OK[/bold green]"))
+        if progress:
+            progress.advance(task)
+
+        # Step 3: Merge Football-Data E0 match stats (1-to-1)
+        if not fd_e0_clean.empty:
+            fd_cols = [
+                c for c in (
+                    "match_id", "date", "referee",
+                    "fd_home_goals", "fd_away_goals",
+                    "home_shots", "away_shots", "home_sot", "away_sot",
+                    "home_corners", "away_corners", "home_fouls", "away_fouls",
+                    "home_yellow", "away_yellow", "home_red", "away_red",
+                    "odds_avg_h", "odds_avg_d", "odds_avg_a",
+                )
+                if c in fd_e0_clean.columns
+            ]
+            before = len(df)
+            df = df.merge(
+                fd_e0_clean[fd_cols].rename(columns={"date": "fd_date"}),
+                on="match_id",
+                how="left",
+                validate="one_to_one",
             )
-            if c in fd_e0_clean.columns
-        ]
-        before = len(df)
-        df = df.merge(
-            fd_e0_clean[fd_cols].rename(columns={"date": "fd_date"}),
-            on="match_id",
-            how="left",
-            validate="one_to_one",
-        )
-        log_row_count_diff(logger, before, len(df), "merge_football_data_e0")
+            log_row_count_diff(logger, before, len(df), "merge_football_data_e0")
 
-        matched = df["fd_home_goals"].notna().sum()
-        logger.info("Football-Data E0 matched: %d / %d matches", matched, len(df))
+            matched = int(df["fd_home_goals"].notna().sum())
+            pct = matched / len(df) * 100
+            both = df["fd_home_goals"].notna() & df["home_goals"].notna()
+            disagree = int(
+                ((df.loc[both, "home_goals"] != df.loc[both, "fd_home_goals"])
+                 | (df.loc[both, "away_goals"] != df.loc[both, "fd_away_goals"])).sum()
+            )
+            if disagree > 0:
+                logger.error("Score disagreements OpenFootball <-> Football-Data: %d", disagree)
+            else:
+                logger.info("Score agreement OpenFootball <-> Football-Data: 100%% (%d matches)", int(both.sum()))
 
-        # Check score agreement where both exist
-        both = df["fd_home_goals"].notna() & df["home_goals"].notna()
-        disagree = int(
-            (
-                (df.loc[both, "home_goals"] != df.loc[both, "fd_home_goals"])
-                | (df.loc[both, "away_goals"] != df.loc[both, "fd_away_goals"])
-            ).sum()
-        )
-        if disagree > 0:
-            logger.error("Score disagreements between OpenFootball and Football-Data: %d", disagree)
+            df["date"] = df["fd_date"].fillna(df["date"])
+            df = df.drop(columns=["fd_date", "fd_home_goals", "fd_away_goals"])
+            merge_summary.append((
+                "Football-Data E0", "blue", f"{matched:,} / {len(df):,}", f"{pct:.1f}%",
+                "[bold green]✔ OK[/bold green]" if disagree == 0 and matched == len(df) else "[yellow]⚠ PARTIAL[/yellow]",
+            ))
         else:
-            logger.info("Score agreement OpenFootball <-> Football-Data: 100%% (%d matches)", int(both.sum()))
+            logger.warning("Football-Data E0 is empty — match stats & odds will be missing.")
+            merge_summary.append(("Football-Data E0", "blue", "0 / 1,900", "0.0%", "[yellow]⚠ EMPTY[/yellow]"))
+        if progress:
+            progress.advance(task)
 
-        # Prefer Football-Data kickoff date when available (handles rescheduled dates accurately)
-        date_diffs = int((df["fd_date"].notna() & (df["date"] != df["fd_date"])).sum())
-        if date_diffs > 0:
-            logger.info("Updated %d match dates using Football-Data official kickoff dates", date_diffs)
-        df["date"] = df["fd_date"].fillna(df["date"])
-        df = df.drop(columns=["fd_date", "fd_home_goals", "fd_away_goals"])
+        # Step 4: Merge Understat xG stats (1-to-1)
+        xg_cols = ["home_xg", "away_xg", "home_npxg", "away_npxg", "home_ppda", "away_ppda", "home_deep", "away_deep"]
+        if not us_clean.empty:
+            keep_us = ["match_id"] + [c for c in xg_cols if c in us_clean.columns]
+            before = len(df)
+            df = df.merge(us_clean[keep_us], on="match_id", how="left", validate="one_to_one")
+            log_row_count_diff(logger, before, len(df), "merge_understat")
+            matched_us = int(df["home_xg"].notna().sum()) if "home_xg" in df.columns else 0
+            merge_summary.append(("Understat xG", "yellow", f"{matched_us:,} / {len(df):,}", f"{matched_us / len(df) * 100:.1f}%", "[bold green]✔ OK[/bold green]"))
+        else:
+            logger.warning("Understat DataFrame is empty — setting xG columns to NaN.")
+            for col in xg_cols:
+                df[col] = np.nan
+            merge_summary.append(("Understat xG", "yellow", f"0 / {len(df):,}", "0.0%", "[dim yellow]↷ OPTIONAL[/dim yellow]"))
+        if progress:
+            progress.advance(task)
+
+        # Step 5: Attach pre-match ClubElo ratings
+        df = _lookup_prematch_clubelo(df, elo_clean, logger)
+        matched_elo = int(df[["home_clubelo_pre", "away_clubelo_pre"]].notna().all(axis=1).sum())
+        merge_summary.append((
+            "ClubElo (pre-match)", "magenta", f"{matched_elo:,} / {len(df):,}", f"{matched_elo / len(df) * 100:.1f}%",
+            "[bold green]✔ OK[/bold green]" if matched_elo > 0 else "[dim yellow]↷ OPTIONAL[/dim yellow]",
+        ))
+        if not priors_df.empty:
+            merge_summary.append(("Championship Priors (E1)", "bright_blue", f"{len(priors_df):,} team-seasons", "100.0%", "[bold green]✔ SAVED[/bold green]"))
+        if progress:
+            progress.advance(task)
+
+        # Step 6: Sort & export
+        df = df.sort_values(["date", "season", "home_team"], kind="mergesort").reset_index(drop=True)
+        DATA_PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
+        parquet_path = DATA_PROCESSED_DIR / "matches_clean.parquet"
+        csv_path = DATA_PROCESSED_DIR / "matches_clean.csv"
+        df.to_parquet(parquet_path, index=False)
+        df.to_csv(csv_path, index=False)
+
+        logger.info("Saved unified match table -> %s (and %s)", parquet_path, csv_path)
+        log_dataframe_summary(logger, df, "matches_clean")
+        if progress:
+            progress.advance(task)
+        return df, parquet_path, csv_path
+
+    if show_ui:
+        with make_progress() as progress:
+            task = progress.add_task("[bold green]Building Unified Table[/bold green]", total=6)
+            df, parquet_path, csv_path = _run(progress, task)
     else:
-        logger.warning("Football-Data E0 is empty — match stats & odds will be missing.")
+        df, parquet_path, csv_path = _run()
 
-    # 3. Merge Understat xG stats (1-to-1)
-    xg_cols = ["home_xg", "away_xg", "home_npxg", "away_npxg", "home_ppda", "away_ppda", "home_deep", "away_deep"]
-    if not us_clean.empty:
-        keep_us = ["match_id"] + [c for c in xg_cols if c in us_clean.columns]
-        before = len(df)
-        df = df.merge(us_clean[keep_us], on="match_id", how="left", validate="one_to_one")
-        log_row_count_diff(logger, before, len(df), "merge_understat")
-        if "home_xg" in df.columns:
-            logger.info("Understat xG matched: %d / %d matches", int(df["home_xg"].notna().sum()), len(df))
-    else:
-        logger.warning("Understat DataFrame is empty — setting xG columns to NaN.")
-        for col in xg_cols:
-            df[col] = np.nan
+    if show_ui:
+        table = make_table(
+            f"Unified Match Table Build Summary ({time.monotonic() - started:.2f}s)",
+            [
+                ("Source / Join", "left", "bold"),
+                ("Matched", "right", "white"),
+                ("Coverage", "right", "cyan"),
+                ("Status", "center", "bold"),
+            ],
+        )
+        for name, color, matched_str, cov_str, status in merge_summary:
+            table.add_row(f"[{color}]{name}[/{color}]", matched_str, cov_str, status)
 
-    # 4. Attach pre-match ClubElo ratings
-    df = _lookup_prematch_clubelo(df, elo_clean, logger)
+        console.print()
+        console.print(table)
+        console.print(
+            f"[bold green]✔ Exported:[/bold green] {parquet_path} "
+            f"[dim]({len(df):,} rows × {df.shape[1]} cols | {df['date'].min().date()} → {df['date'].max().date()})[/dim]"
+        )
+        console.print(f"[dim]CSV copy -> {csv_path}[/dim]")
+        console.print(f"[dim]Full log -> {LOGS_DIR / '05_build_match_table.log'}[/dim]\n")
 
-    # 5. Final chronological sort & export
-    df = df.sort_values(["date", "season", "home_team"], kind="mergesort").reset_index(drop=True)
-
-    DATA_PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
-    parquet_path = DATA_PROCESSED_DIR / "matches_clean.parquet"
-    csv_path = DATA_PROCESSED_DIR / "matches_clean.csv"
-    df.to_parquet(parquet_path, index=False)
-    df.to_csv(csv_path, index=False)
-
-    logger.info("Saved unified match table -> %s (and %s)", parquet_path, csv_path)
-    log_dataframe_summary(logger, df, "matches_clean")
     return df
 
 
 if __name__ == "__main__":
-    build_match_table()
+    build_match_table(show_ui=True)

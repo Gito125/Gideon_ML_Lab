@@ -81,3 +81,41 @@
 2026-12-25 14:47:12 | WARNING  | 03_validate_data | [WARN] Understat — No Understat xG files present yet (optional)
 2026-12-25 14:47:12 | INFO     | 03_validate_data | Validation summary | PASS=21 | WARN=3 | FAIL=0
 2026-12-25 14:47:12 | INFO     | 03_validate_data | Saved validation report -> /home/gideon/Documents/CODE/Projects/Gideon_ML_Lab/01_EPL_Predictor/reports/generated/data_validation_report.md
+2026-12-25 14:53:35 | INFO     | 03_validate_data | OpenFootball loaded | files=5 | rows=1900
+2026-12-25 14:53:35 | INFO     | 03_validate_data | stage=raw_openfootball | shape=1900 rows x 11 cols | memory=0.27 MB | missing_cells=198
+2026-12-25 14:53:35 | INFO     | 03_validate_data | stage=raw_openfootball | date_ranges=date=2021-08-13 00:00:00..2026-05-24 00:00:00
+2026-12-25 14:53:35 | WARNING  | 03_validate_data | stage=raw_openfootball | missing_values=ht_home_goals=99, ht_away_goals=99
+2026-12-25 14:53:35 | INFO     | 03_validate_data | Football-Data (E0) loaded | files=5 | rows=1900
+2026-12-25 14:53:35 | INFO     | 03_validate_data | stage=raw_football_data_E0 | shape=1900 rows x 31 cols | memory=0.55 MB | missing_cells=0
+2026-12-25 14:53:35 | INFO     | 03_validate_data | stage=raw_football_data_E0 | date_ranges=date=2021-08-13 00:00:00..2026-05-24 00:00:00
+2026-12-25 14:53:35 | INFO     | 03_validate_data | Football-Data (E1) loaded | files=6 | rows=3312
+2026-12-25 14:53:35 | INFO     | 03_validate_data | stage=raw_football_data_E1 | shape=3312 rows x 31 cols | memory=0.96 MB | missing_cells=0
+2026-12-25 14:53:35 | INFO     | 03_validate_data | stage=raw_football_data_E1 | date_ranges=date=2020-09-11 00:00:00..2026-05-02 00:00:00
+2026-12-25 14:53:35 | WARNING  | 03_validate_data | No ClubElo CSV files found in /home/gideon/Documents/CODE/Projects/Gideon_ML_Lab/01_EPL_Predictor/data/raw/clubelo (returning empty DataFrame).
+2026-12-25 14:53:35 | WARNING  | 03_validate_data | No Understat CSV files found in /home/gideon/Documents/CODE/Projects/Gideon_ML_Lab/01_EPL_Predictor/data/raw/understat (returning empty DataFrame).
+2026-12-25 14:53:35 | INFO     | 03_validate_data | [PASS] OpenFootball: team mapping — All 27 raw team names map cleanly
+2026-12-25 14:53:35 | INFO     | 03_validate_data | [PASS] OpenFootball: completeness (2021-22) — 380 matches, 20 teams, 19H/19A each
+2026-12-25 14:53:35 | INFO     | 03_validate_data | [PASS] OpenFootball: completeness (2022-23) — 380 matches, 20 teams, 19H/19A each
+2026-12-25 14:53:35 | INFO     | 03_validate_data | [PASS] OpenFootball: completeness (2023-24) — 380 matches, 20 teams, 19H/19A each
+2026-12-25 14:53:35 | INFO     | 03_validate_data | [PASS] OpenFootball: completeness (2024-25) — 380 matches, 20 teams, 19H/19A each
+2026-12-25 14:53:35 | INFO     | 03_validate_data | [PASS] OpenFootball: completeness (2025-26) — 380 matches, 20 teams, 19H/19A each
+2026-12-25 14:53:35 | INFO     | 03_validate_data | [PASS] OpenFootball: duplicates — duplicates=0, self_matches=0
+2026-12-25 14:53:35 | INFO     | 03_validate_data | [PASS] OpenFootball: dates — Valid (2021-08-13..2026-05-24)
+2026-12-25 14:53:35 | INFO     | 03_validate_data | [PASS] OpenFootball: scores — All scores present and non-negative
+2026-12-25 14:53:35 | INFO     | 03_validate_data | [PASS] Football-Data E0: team mapping — All 27 raw team names map cleanly
+2026-12-25 14:53:35 | INFO     | 03_validate_data | [PASS] Football-Data E0: completeness (2021-22) — 380 matches, 20 teams, 19H/19A each
+2026-12-25 14:53:35 | INFO     | 03_validate_data | [PASS] Football-Data E0: completeness (2022-23) — 380 matches, 20 teams, 19H/19A each
+2026-12-25 14:53:35 | INFO     | 03_validate_data | [PASS] Football-Data E0: completeness (2023-24) — 380 matches, 20 teams, 19H/19A each
+2026-12-25 14:53:35 | INFO     | 03_validate_data | [PASS] Football-Data E0: completeness (2024-25) — 380 matches, 20 teams, 19H/19A each
+2026-12-25 14:53:35 | INFO     | 03_validate_data | [PASS] Football-Data E0: completeness (2025-26) — 380 matches, 20 teams, 19H/19A each
+2026-12-25 14:53:35 | INFO     | 03_validate_data | [PASS] Football-Data E0: duplicates — duplicates=0, self_matches=0
+2026-12-25 14:53:35 | INFO     | 03_validate_data | [PASS] Football-Data E0: dates — Valid (2021-08-13..2026-05-24)
+2026-12-25 14:53:35 | INFO     | 03_validate_data | [PASS] Football-Data E0: scores — All scores present and non-negative
+2026-12-25 14:53:35 | INFO     | 03_validate_data | [PASS] Football-Data E0: FTR consistency — mismatches=0
+2026-12-25 14:53:35 | WARNING  | 03_validate_data | [WARN] Football-Data E0: SOT <= Shots — violations=1
+2026-12-25 14:53:35 | INFO     | 03_validate_data | [PASS] Football-Data E1: division check — rows=3312, non_E1_rows=0
+2026-12-25 14:53:35 | INFO     | 03_validate_data | [PASS] Cross-source score agreement (OpenFootball vs Football-Data) — matched=1900, score_disagreements=0
+2026-12-25 14:53:35 | WARNING  | 03_validate_data | [WARN] ClubElo — No ClubElo files present yet (optional)
+2026-12-25 14:53:35 | WARNING  | 03_validate_data | [WARN] Understat — No Understat xG files present yet (optional)
+2026-12-25 14:53:35 | INFO     | 03_validate_data | Validation summary | PASS=21 | WARN=3 | FAIL=0
+2026-12-25 14:53:35 | INFO     | 03_validate_data | Saved validation report -> /home/gideon/Documents/CODE/Projects/Gideon_ML_Lab/01_EPL_Predictor/reports/generated/data_validation_report.md
