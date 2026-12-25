@@ -8,6 +8,7 @@ import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import pandas as pd
 
@@ -50,6 +51,21 @@ class Phase1Split:
     feature_cols: list[str]
 
 
+def _slice_df(frame: pd.DataFrame, cols: list[str]) -> pd.DataFrame:
+    return pd.DataFrame(frame.loc[:, cols]).reset_index(drop=True)
+
+
+def _date_bounds(frame: pd.DataFrame) -> tuple[pd.Timestamp, pd.Timestamp]:
+    vals = pd.to_datetime(frame["date"]).tolist()
+    low, high = pd.Timestamp(min(vals)), pd.Timestamp(max(vals))
+    assert isinstance(low, pd.Timestamp) and isinstance(high, pd.Timestamp)
+    return low, high
+
+
+def _slice_target(frame: pd.DataFrame) -> pd.Series:
+    return pd.Series(frame["target"].to_numpy(dtype=int), name="target")
+
+
 def load_feature_dataset() -> tuple[pd.DataFrame, list[str]]:
     """Load matches_features.parquet and its verified FEATURE_COLS list."""
     parquet_path = DATA_PROCESSED_DIR / "matches_features.parquet"
@@ -64,10 +80,10 @@ def load_feature_dataset() -> tuple[pd.DataFrame, list[str]]:
     schema_path = REPORTS_DIR / "feature_schema_summary.json"
     if schema_path.exists():
         schema = json.loads(schema_path.read_text(encoding="utf-8"))
-        feature_cols = [c for c in schema.get("feature_cols", []) if c in df.columns]
+        feature_cols = [str(c) for c in schema.get("feature_cols", []) if c in df.columns]
     else:
         non_feature = set(META_COLS)
-        feature_cols = [c for c in df.columns if c not in non_feature]
+        feature_cols = [str(c) for c in df.columns if c not in non_feature]
 
     return df, feature_cols
 
@@ -85,54 +101,62 @@ def get_phase1_splits(
         df = loaded_df if df is None else df
         feature_cols = loaded_cols if feature_cols is None else feature_cols
 
-    train_df = df[df["season"].isin(TRAIN_SEASONS)].copy()
-    val_df = df[df["season"].isin(VAL_SEASONS)].copy()
-    test_df = df[df["season"].isin(TEST_SEASONS)].copy()
+    train_df = pd.DataFrame(df.loc[df["season"].isin(TRAIN_SEASONS)]).copy()
+    val_df = pd.DataFrame(df.loc[df["season"].isin(VAL_SEASONS)]).copy()
+    test_df = pd.DataFrame(df.loc[df["season"].isin(TEST_SEASONS)]).copy()
 
-    # Mandatory temporal integrity assertions
+    tr_min, tr_max = _date_bounds(train_df)
+    va_min, va_max = _date_bounds(val_df)
+    te_min, _ = _date_bounds(test_df)
+
     assert not train_df.empty and not val_df.empty and not test_df.empty, "One or more splits is empty!"
-    assert train_df["date"].max() < val_df["date"].min(), "Temporal leakage: Train overlaps Validation!"
-    assert val_df["date"].max() < test_df["date"].min(), "Temporal leakage: Validation overlaps Test!"
+    assert tr_max < va_min, "Temporal leakage: Train overlaps Validation!"
+    assert va_max < te_min, "Temporal leakage: Validation overlaps Test!"
     assert len(train_df) + len(val_df) + len(test_df) == len(df), "Row count mismatch across splits!"
 
-    train_ids = set(train_df["match_id"])
-    val_ids = set(val_df["match_id"])
-    test_ids = set(test_df["match_id"])
+    train_ids = set(train_df["match_id"].tolist())
+    val_ids = set(val_df["match_id"].tolist())
+    test_ids = set(test_df["match_id"].tolist())
     assert train_ids.isdisjoint(val_ids) and val_ids.isdisjoint(test_ids) and train_ids.isdisjoint(test_ids), (
         "Duplicate match_id detected across splits!"
     )
-    assert df["target"].notna().all(), "Null targets found in dataset!"
+    assert bool(df["target"].notna().all()), "Null targets found in dataset!"
 
     meta_keep = [c for c in META_COLS if c in df.columns]
 
     for name, sub in (("train", train_df), ("val", val_df), ("test", test_df)):
-        dist = (sub["result"].value_counts(normalize=True).reindex(["H", "D", "A"], fill_value=0) * 100).to_dict()
+        s_min, s_max = _date_bounds(sub)
+        res_vals = [str(v) for v in sub["result"].tolist()]
+        n_sub = max(len(res_vals), 1)
+        h_pct = sum(1 for v in res_vals if v == "H") / n_sub * 100.0
+        d_pct = sum(1 for v in res_vals if v == "D") / n_sub * 100.0
+        a_pct = sum(1 for v in res_vals if v == "A") / n_sub * 100.0
         logger.info(
             "split=%s | rows=%d | dates=%s..%s | H=%.1f%% D=%.1f%% A=%.1f%%",
-            name, len(sub), sub["date"].min().date(), sub["date"].max().date(),
-            dist["H"], dist["D"], dist["A"],
+            name, len(sub), s_min.date(), s_max.date(), h_pct, d_pct, a_pct,
         )
 
+    X_test: pd.DataFrame | None = None
+    y_test: pd.Series | None = None
+    meta_test: pd.DataFrame | None = None
     if allow_test:
         logger.warning(
             "TEST SPLIT UNLOCKED (%s) — only use for final evaluation after all tuning is locked!",
             ", ".join(TEST_SEASONS),
         )
-        X_test = test_df[feature_cols].reset_index(drop=True)
-        y_test = test_df["target"].astype(int).reset_index(drop=True)
-        meta_test = test_df[meta_keep].reset_index(drop=True)
-    else:
-        X_test = y_test = meta_test = None
+        X_test = _slice_df(test_df, feature_cols)
+        y_test = _slice_target(test_df)
+        meta_test = _slice_df(test_df, meta_keep)
 
     return Phase1Split(
-        X_train=train_df[feature_cols].reset_index(drop=True),
-        y_train=train_df["target"].astype(int).reset_index(drop=True),
-        X_val=val_df[feature_cols].reset_index(drop=True),
-        y_val=val_df["target"].astype(int).reset_index(drop=True),
+        X_train=_slice_df(train_df, feature_cols),
+        y_train=_slice_target(train_df),
+        X_val=_slice_df(val_df, feature_cols),
+        y_val=_slice_target(val_df),
         X_test=X_test,
         y_test=y_test,
-        meta_train=train_df[meta_keep].reset_index(drop=True),
-        meta_val=val_df[meta_keep].reset_index(drop=True),
+        meta_train=_slice_df(train_df, meta_keep),
+        meta_val=_slice_df(val_df, meta_keep),
         meta_test=meta_test,
         feature_cols=list(feature_cols),
     )
@@ -142,7 +166,7 @@ def get_expanding_season_folds(
     df: pd.DataFrame | None = None,
     feature_cols: list[str] | None = None,
     include_val_as_last_fold: bool = True,
-) -> list[dict]:
+) -> list[dict[str, Any]]:
     """Generate strictly chronological expanding-window season folds (NEVER includes Test 2025-26)."""
     if df is None or feature_cols is None:
         loaded_df, loaded_cols = load_feature_dataset()
@@ -150,26 +174,28 @@ def get_expanding_season_folds(
         feature_cols = loaded_cols if feature_cols is None else feature_cols
 
     dev_seasons = list(TRAIN_SEASONS) + (list(VAL_SEASONS) if include_val_as_last_fold else [])
-    folds = []
+    folds: list[dict[str, Any]] = []
     for i in range(1, len(dev_seasons)):
         tr_seasons = dev_seasons[:i]
         va_season = dev_seasons[i]
-        tr = df[df["season"].isin(tr_seasons)]
-        va = df[df["season"] == va_season]
-        assert tr["date"].max() < va["date"].min(), f"Temporal leak in fold {i}!"
+        tr = pd.DataFrame(df.loc[df["season"].isin(tr_seasons)])
+        va = pd.DataFrame(df.loc[df["season"] == va_season])
+        _, tr_max_f = _date_bounds(tr)
+        va_min_f, _ = _date_bounds(va)
+        assert tr_max_f < va_min_f, f"Temporal leak in fold {i}!"
         folds.append({
             "fold": i,
             "train_seasons": tr_seasons,
             "val_season": va_season,
-            "X_train": tr[feature_cols].reset_index(drop=True),
-            "y_train": tr["target"].astype(int).reset_index(drop=True),
-            "X_val": va[feature_cols].reset_index(drop=True),
-            "y_val": va["target"].astype(int).reset_index(drop=True),
+            "X_train": _slice_df(tr, feature_cols),
+            "y_train": _slice_target(tr),
+            "X_val": _slice_df(va, feature_cols),
+            "y_val": _slice_target(va),
         })
     return folds
 
 
-def main():
+def main() -> None:
     started = time.monotonic()
     logger = get_file_logger("splits", "splits")
     print_banner(
@@ -181,6 +207,7 @@ def main():
     df, feature_cols = load_feature_dataset()
     split = get_phase1_splits(df, feature_cols, allow_test=True, logger=logger)
     folds = get_expanding_season_folds(df, feature_cols, include_val_as_last_fold=True)
+    assert split.meta_test is not None
 
     table = make_table(
         f"Phase 1 Chronological Splits — {len(feature_cols)} Features ({time.monotonic() - started:.2f}s)",
@@ -199,15 +226,17 @@ def main():
         ("VAL", ", ".join(VAL_SEASONS), split.meta_val),
         ("TEST (locked)", ", ".join(TEST_SEASONS), split.meta_test),
     ):
-        dist = meta["result"].value_counts(normalize=True).reindex(["H", "D", "A"], fill_value=0) * 100
+        m_min, m_max = _date_bounds(meta)
+        res_vals = [str(v) for v in meta["result"].tolist()]
+        n_m = max(len(res_vals), 1)
         table.add_row(
             name,
             seasons,
             f"{len(meta):,}",
-            f"{meta['date'].min().date()} → {meta['date'].max().date()}",
-            f"{dist['H']:.1f}%",
-            f"{dist['D']:.1f}%",
-            f"{dist['A']:.1f}%",
+            f"{m_min.date()} → {m_max.date()}",
+            f"{sum(1 for v in res_vals if v == 'H') / n_m * 100.0:.1f}%",
+            f"{sum(1 for v in res_vals if v == 'D') / n_m * 100.0:.1f}%",
+            f"{sum(1 for v in res_vals if v == 'A') / n_m * 100.0:.1f}%",
         )
 
     fold_table = make_table(
@@ -218,7 +247,7 @@ def main():
         fold_table.add_row(
             str(f["fold"]),
             ", ".join(f["train_seasons"]),
-            f["val_season"],
+            str(f["val_season"]),
             f"{len(f['X_train']):,} / {len(f['X_val']):,}",
         )
 

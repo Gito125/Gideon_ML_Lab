@@ -8,8 +8,10 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from typing import Any
 
 import numpy as np
+import numpy.typing as npt
 import pandas as pd
 from sklearn.metrics import (
     accuracy_score,
@@ -31,9 +33,10 @@ from scripts.utils.logging_setup import get_logger, log_experiment_metrics
 from scripts.utils.terminal_ui import console, get_file_logger, make_table, print_banner
 
 LEADERBOARD_PATH = REPORTS_DIR / "experiment_leaderboard.csv"
+ArrayLike = npt.ArrayLike
 
 
-def validate_probabilities(y_proba: np.ndarray) -> np.ndarray:
+def validate_probabilities(y_proba: ArrayLike) -> npt.NDArray[np.float64]:
     """Ensure probability matrix has shape (n, 3), finite values in [0, 1], and rows summing to 1."""
     probs = np.asarray(y_proba, dtype=np.float64)
     if probs.ndim != 2 or probs.shape[1] != 3:
@@ -46,10 +49,10 @@ def validate_probabilities(y_proba: np.ndarray) -> np.ndarray:
     row_sums = probs.sum(axis=1, keepdims=True)
     if not np.allclose(row_sums, 1.0, atol=1e-3):
         raise ValueError("y_proba rows do not sum to 1.0!")
-    return probs / row_sums
+    return np.asarray(probs / row_sums, dtype=np.float64)
 
 
-def multiclass_brier_score(y_true: np.ndarray, y_proba: np.ndarray) -> float:
+def multiclass_brier_score(y_true: ArrayLike, y_proba: ArrayLike) -> float:
     """Compute multiclass Brier score: mean over samples of sum_c (p_ic - y_ic)^2 (lower is better)."""
     y_arr = np.asarray(y_true, dtype=int)
     probs = validate_probabilities(y_proba)
@@ -57,27 +60,26 @@ def multiclass_brier_score(y_true: np.ndarray, y_proba: np.ndarray) -> float:
     return float(np.mean(np.sum((probs - one_hot) ** 2, axis=1)))
 
 
-def odds_to_implied_probs(meta_df: pd.DataFrame) -> np.ndarray:
+def odds_to_implied_probs(meta_df: pd.DataFrame) -> npt.NDArray[np.float64]:
     """Convert decimal bookmaker odds to normalized implied probabilities aligned to class order [A=0, D=1, H=2]."""
-    # Map column names to integer class index from config.STANDARDIZED_TARGET_ENCODING
     code_to_col = {"H": "odds_avg_h", "D": "odds_avg_d", "A": "odds_avg_a"}
-    ordered_cols = [None, None, None]
+    ordered_cols: list[str] = ["", "", ""]
     for code, idx in STANDARDIZED_TARGET_ENCODING.items():
         ordered_cols[idx] = code_to_col[code]
 
-    odds = meta_df[ordered_cols].to_numpy(dtype=np.float64)
+    odds = meta_df.loc[:, ordered_cols].to_numpy(dtype=np.float64)
     raw_p = 1.0 / odds
     implied = raw_p / raw_p.sum(axis=1, keepdims=True)
     return validate_probabilities(implied)
 
 
 def evaluate_predictions(
-    y_true,
-    y_proba,
+    y_true: ArrayLike,
+    y_proba: ArrayLike,
     class_names: list[str] | None = None,
-) -> dict:
+) -> dict[str, Any]:
     """Compute comprehensive probabilistic and classification metrics."""
-    class_names = class_names or list(CLASS_NAMES)
+    resolved_names = class_names or list(CLASS_NAMES)
     y_arr = np.asarray(y_true, dtype=int)
     probs = validate_probabilities(y_proba)
     y_pred = np.argmax(probs, axis=1)
@@ -85,21 +87,27 @@ def evaluate_predictions(
     ll = float(log_loss(y_arr, probs, labels=[0, 1, 2]))
     brier = multiclass_brier_score(y_arr, probs)
     acc = float(accuracy_score(y_arr, y_pred))
-    macro_f1 = float(f1_score(y_arr, y_pred, average="macro", zero_division=0))
-    weighted_f1 = float(f1_score(y_arr, y_pred, average="weighted", zero_division=0))
+    macro_f1 = float(f1_score(y_arr, y_pred, average="macro", zero_division=0.0))  # type: ignore[arg-type]
+    weighted_f1 = float(f1_score(y_arr, y_pred, average="weighted", zero_division=0.0))  # type: ignore[arg-type]
     try:
-        roc_auc = float(roc_auc_score(y_arr, probs, multi_class="ovr", average="macro", labels=[0, 1, 2]))
+        raw_auc = roc_auc_score(y_arr, probs, multi_class="ovr", average="macro", labels=[0, 1, 2])
+        roc_auc = float(np.asarray(raw_auc, dtype=np.float64).item())
     except ValueError:
         roc_auc = float("nan")
 
-    prec, rec, f1_per_cls, support = precision_recall_fscore_support(
-        y_arr, y_pred, labels=[0, 1, 2], average=None, zero_division=0
+    prf_raw: Any = precision_recall_fscore_support(
+        y_arr, y_pred, labels=[0, 1, 2], average=None, zero_division=0.0  # type: ignore[arg-type]
     )
+    prec = np.asarray(prf_raw[0], dtype=np.float64)
+    rec = np.asarray(prf_raw[1], dtype=np.float64)
+    f1_per_cls = np.asarray(prf_raw[2], dtype=np.float64)
+    support = np.asarray(prf_raw[3], dtype=int)
+
     cm_raw = confusion_matrix(y_arr, y_pred, labels=[0, 1, 2])
     cm_norm = cm_raw / np.maximum(cm_raw.sum(axis=1, keepdims=True), 1)
 
-    per_class = {}
-    for idx, name in enumerate(class_names):
+    per_class: dict[str, dict[str, float | int]] = {}
+    for idx, name in enumerate(resolved_names):
         per_class[name] = {
             "precision": float(prec[idx]),
             "recall": float(rec[idx]),
@@ -128,8 +136,8 @@ def evaluate_predictions(
 def record_experiment(
     model_name: str,
     split_name: str,
-    metrics_dict: dict,
-    params_dict: dict | None = None,
+    metrics_dict: dict[str, Any],
+    params_dict: dict[str, Any] | None = None,
     ece: float | None = None,
     feature_set_version: str = "phase1_v1",
     notes: str = "",
@@ -137,7 +145,7 @@ def record_experiment(
 ) -> Path:
     """Append an experiment row to reports/generated/experiment_leaderboard.csv and log it."""
     logger = logger or get_logger("metrics", "metrics")
-    params_dict = params_dict or {}
+    resolved_params = params_dict or {}
 
     row = {
         "timestamp_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
@@ -153,7 +161,7 @@ def record_experiment(
         "draw_recall": round(float(metrics_dict["draw_recall"]), 5),
         "draw_pred_share": round(float(metrics_dict["draw_pred_share"]), 5),
         "ece": round(float(ece), 5) if ece is not None else np.nan,
-        "hyperparameters_json": json.dumps(params_dict, sort_keys=True),
+        "hyperparameters_json": json.dumps(resolved_params, sort_keys=True),
         "notes": notes,
     }
 
@@ -177,12 +185,12 @@ def record_experiment(
             "macro_f1": row["macro_f1"],
             "roc_auc": row["roc_auc_ovr"],
         },
-        params_dict=params_dict,
+        params_dict=resolved_params,
     )
     return LEADERBOARD_PATH
 
 
-def main():
+def main() -> None:
     from scripts.evaluation.splits import get_phase1_splits
 
     started = time.monotonic()
@@ -194,14 +202,12 @@ def main():
     )
 
     split = get_phase1_splits(allow_test=False, logger=logger)
-    y_val = split.y_val.to_numpy()
+    y_val = split.y_val.to_numpy(dtype=int)
 
-    # 1. Train-prior probabilistic floor
-    prior_probs = np.bincount(split.y_train.to_numpy(), minlength=3) / len(split.y_train)
+    prior_probs = np.bincount(split.y_train.to_numpy(dtype=int), minlength=3) / len(split.y_train)
     val_prior_proba = np.tile(prior_probs, (len(y_val), 1))
     m_prior = evaluate_predictions(y_val, val_prior_proba)
 
-    # 2. Bookmaker implied probabilities ceiling
     val_odds_proba = odds_to_implied_probs(split.meta_val)
     m_odds = evaluate_predictions(y_val, val_odds_proba)
 

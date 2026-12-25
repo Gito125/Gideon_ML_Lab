@@ -7,6 +7,7 @@ from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
+from matplotlib.figure import Figure
 import matplotlib.pyplot as plt
 import seaborn as sns
 
@@ -66,7 +67,7 @@ def apply_pub_style() -> None:
 
 
 def add_header_and_footer(
-    fig: plt.Figure,
+    fig: Figure,
     title: str,
     subtitle: str,
     footer: str = "Source: OpenFootball & Football-Data.co.uk | Gideon ML Lab — 01_EPL_Predictor (Phase 1)",
@@ -78,7 +79,7 @@ def add_header_and_footer(
     fig.text(0.04, 0.012, footer, ha="left", fontsize=8.5, color="#8C96A0", style="italic")
 
 
-def save_fig(fig: plt.Figure, out_path: Path, logger=None) -> Path:
+def save_fig(fig: Figure, out_path: Path, logger=None) -> Path:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, dpi=300, bbox_inches="tight", facecolor="white")
     plt.close(fig)

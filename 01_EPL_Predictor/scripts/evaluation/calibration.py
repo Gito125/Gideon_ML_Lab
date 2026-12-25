@@ -6,8 +6,10 @@
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 import numpy as np
+import numpy.typing as npt
 from scipy.optimize import minimize_scalar
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import log_loss
@@ -19,38 +21,38 @@ for path in (PROJECT_ROOT, SCRIPTS_DIR):
         sys.path.insert(0, str(path))
 
 from scripts.config import CLASS_NAMES, LOGS_DIR
-from scripts.evaluation.metrics import validate_probabilities
+from scripts.evaluation.metrics import ArrayLike, validate_probabilities
 from scripts.utils.logging_setup import get_logger
 from scripts.utils.terminal_ui import console, get_file_logger, make_table, print_banner
 
 
 def compute_ece(
-    y_true,
-    y_proba,
+    y_true: ArrayLike,
+    y_proba: ArrayLike,
     n_bins: int = 10,
     class_names: list[str] | None = None,
-) -> dict:
+) -> dict[str, Any]:
     """Compute per-class and macro Expected Calibration Error (ECE) + reliability bin data."""
-    class_names = class_names or list(CLASS_NAMES)
+    resolved_names = class_names or list(CLASS_NAMES)
     y_arr = np.asarray(y_true, dtype=int)
     probs = validate_probabilities(y_proba)
     n_samples = len(y_arr)
     bin_edges = np.linspace(0.0, 1.0, n_bins + 1)
 
-    per_class = {}
-    ece_values = []
+    per_class: dict[str, dict[str, Any]] = {}
+    ece_values: list[float] = []
 
-    for cls_idx, cls_name in enumerate(class_names):
+    for cls_idx, cls_name in enumerate(resolved_names):
         p_c = probs[:, cls_idx]
         y_c = (y_arr == cls_idx).astype(np.float64)
 
-        bin_confs = []
-        bin_accs = []
-        bin_counts = []
+        bin_confs: list[float] = []
+        bin_accs: list[float] = []
+        bin_counts: list[int] = []
         ece_c = 0.0
 
         for b in range(n_bins):
-            low, high = bin_edges[b], bin_edges[b + 1]
+            low, high = float(bin_edges[b]), float(bin_edges[b + 1])
             mask = (p_c >= low) & (p_c <= high if b == n_bins - 1 else p_c < high)
             count = int(mask.sum())
             bin_counts.append(count)
@@ -61,8 +63,8 @@ def compute_ece(
                 bin_confs.append(conf)
                 bin_accs.append(acc)
             else:
-                bin_confs.append(np.nan)
-                bin_accs.append(np.nan)
+                bin_confs.append(float("nan"))
+                bin_accs.append(float("nan"))
 
         ece_values.append(ece_c)
         per_class[cls_name] = {
@@ -79,7 +81,7 @@ def compute_ece(
     }
 
 
-def apply_temperature_scaling(y_proba, temperature: float) -> np.ndarray:
+def apply_temperature_scaling(y_proba: ArrayLike, temperature: float) -> npt.NDArray[np.float64]:
     """Apply scalar temperature T to predicted probabilities via numerically stable log-softmax."""
     probs = validate_probabilities(y_proba)
     scaled_logits = np.log(probs) / max(float(temperature), 1e-4)
@@ -88,7 +90,7 @@ def apply_temperature_scaling(y_proba, temperature: float) -> np.ndarray:
     return validate_probabilities(exp_logits / exp_logits.sum(axis=1, keepdims=True))
 
 
-def fit_temperature_scaling(y_val, val_proba, logger=None) -> float:
+def fit_temperature_scaling(y_val: ArrayLike, val_proba: ArrayLike, logger=None) -> float:
     """Fit 1-parameter temperature scaling strictly on Validation probabilities to minimize log loss."""
     logger = logger or get_logger("calibration", "calibration")
     y_arr = np.asarray(y_val, dtype=int)
@@ -100,26 +102,27 @@ def fit_temperature_scaling(y_val, val_proba, logger=None) -> float:
         cal_p = apply_temperature_scaling(probs, temp)
         return float(log_loss(y_arr, cal_p, labels=[0, 1, 2]))
 
-    res = minimize_scalar(_objective, bounds=(0.25, 4.0), method="bounded")
+    res: Any = minimize_scalar(_objective, bounds=(0.25, 4.0), method="bounded")
     best_temp = float(res.x)
     after_ll = float(res.fun)
     logger.info(
         "Temperature scaling fit | T=%.4f | Val log_loss: %.5f -> %.5f (delta=%+.5f)",
         best_temp, before_ll, after_ll, after_ll - before_ll,
     )
-    return best_temp
+    # Guard against numerical jitter: if T does not strictly improve Val log loss, keep T=1.0
+    return best_temp if after_ll < before_ll - 1e-6 else 1.0
 
 
-def fit_platt_ovr_calibrator(y_val, val_proba, logger=None) -> list[LogisticRegression]:
+def fit_platt_ovr_calibrator(y_val: ArrayLike, val_proba: ArrayLike, logger=None) -> list[LogisticRegression]:
     """Fit one-vs-rest Platt sigmoid calibrators strictly on Validation probabilities."""
     logger = logger or get_logger("calibration", "calibration")
     y_arr = np.asarray(y_val, dtype=int)
     probs = validate_probabilities(val_proba)
     logits = np.log(probs / np.clip(1.0 - probs, 1e-15, 1.0))
 
-    calibrators = []
+    calibrators: list[LogisticRegression] = []
     for cls_idx in range(3):
-        lr = LogisticRegression(C=10.0, solver="lbfgs")
+        lr = LogisticRegression(alpha=0.1, solver="lbfgs")
         lr.fit(logits[:, [cls_idx]], (y_arr == cls_idx).astype(int))
         calibrators.append(lr)
 
@@ -133,18 +136,21 @@ def fit_platt_ovr_calibrator(y_val, val_proba, logger=None) -> list[LogisticRegr
     return calibrators
 
 
-def apply_platt_ovr_calibrator(y_proba, calibrators: list[LogisticRegression]) -> np.ndarray:
+def apply_platt_ovr_calibrator(
+    y_proba: ArrayLike,
+    calibrators: list[LogisticRegression],
+) -> npt.NDArray[np.float64]:
     """Apply fitted one-vs-rest Platt calibrators and re-normalize probabilities across 3 classes."""
     probs = validate_probabilities(y_proba)
     logits = np.log(probs / np.clip(1.0 - probs, 1e-15, 1.0))
     raw_cal = np.column_stack([
-        cal.predict_proba(logits[:, [idx]])[:, 1]
+        np.asarray(cal.predict_proba(logits[:, [idx]]), dtype=np.float64)[:, 1]
         for idx, cal in enumerate(calibrators)
     ])
     return validate_probabilities(raw_cal / raw_cal.sum(axis=1, keepdims=True))
 
 
-def main():
+def main() -> None:
     from scripts.evaluation.metrics import odds_to_implied_probs
     from scripts.evaluation.splits import get_phase1_splits
 
@@ -157,7 +163,7 @@ def main():
     )
 
     split = get_phase1_splits(allow_test=False, logger=logger)
-    y_val = split.y_val.to_numpy()
+    y_val = split.y_val.to_numpy(dtype=int)
     odds_proba = odds_to_implied_probs(split.meta_val)
 
     ece_before = compute_ece(y_val, odds_proba, n_bins=10)

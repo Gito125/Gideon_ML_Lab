@@ -24,10 +24,11 @@ env/
 # Data and model artefacts (review before committing)
 **/data/raw/*
 **/data/processed/*
-**/models/*
+*/models/*
 !**/data/raw/.gitkeep
 !**/data/processed/.gitkeep
-!**/models/.gitkeep
+!*/models/.gitkeep
+!**/scripts/models/**
 
 # Generated outputs
 **/visualizations/*
