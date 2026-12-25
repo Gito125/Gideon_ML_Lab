@@ -92,36 +92,24 @@ uv run python scripts/models/baselines/train.py --reset-leaderboard \
   && uv run python scripts/visualization/04_plot_model_comparison.py
 ```
 
-### Step 4 — Test Finalist Showdown, Champion Spotlight, Season Simulation & Cross-Phase Benchmark (`Charts 17–26` + CSVs)
+### Step 4 — Test Finalist Showdown, Champion Spotlight, Season Simulation & Cross-Phase Benchmark (`Charts 17–29` + CSVs)
 ```bash
 uv run python scripts/models/ensemble/train.py --evaluate-test \
   && uv run python scripts/visualization/05_plot_test_and_champion.py \
   && uv run python scripts/simulation/monte_carlo.py \
-  && uv run python scripts/visualization/06_plot_phase_comparison.py
+  && uv run python scripts/visualization/06_plot_phase_comparison.py \
+  && uv run python scripts/visualization/07_plot_prem_table_graphics.py --only-2025-26
 ```
 
-### Step 5 — Live `2026-27` Season Predictor, Broadcast Prem Table Graphics & Fixture CLI (Zero Retraining!)
+### Step 5 — Live `2026-27` Season Predictor & Broadcast Graphics (Zero Retraining!)
 ```bash
-# 1. Broadcast-style Prem table graphic for your completed 2025-26 simulation (no retraining)
-uv run python scripts/visualization/07_plot_prem_table_graphics.py --only-2025-26
-
-# 2. Live 2026-27 Auto-Updater (auto-picks best saved Phase Champion, zero retraining!):
-#    - Creates frozen Day-0 Pre-Season predictions for ALL 380 matches on first run
-#    - Downloads latest 2026-27 scores/stats, locks in played points, simulates remaining fixtures 10,000x
-#    - Exports broadcast Prem tables (preseason + live), Title/Relegation odds chart & week-by-week history CSV
-uv run python scripts/simulation/live_season_updater.py --phase auto
-
-# Optional flags:
-#   --phase auto|1|2|3     (override which saved phase's Champion powers predictions)
-#   --no-download          (run offline using cached 2026-27 raw files)
-#   --rebuild-preseason    (regenerate the frozen Day-0 380-match Pre-Season baseline)
-
-# 3. Standalone Head-to-Head & Matchday Predictor CLI
-uv run python scripts/simulation/predict_fixtures.py --home "Liverpool" --away "Arsenal"
-uv run python scripts/simulation/predict_fixtures.py --matchday 38
+# Run once to lock Day-0 Pre-Season 380-match predictions + live mid-season forecast,
+# then re-run every matchweek to refresh scores, projected table & all correlating PNGs:
+uv run python scripts/simulation/live_season_updater.py --phase auto \
+  && uv run python scripts/visualization/07_plot_prem_table_graphics.py
 ```
 
-> **Moving to Phase 2 (10 seasons) or Phase 3 (20 seasons) later:** prefix Steps 1–4 with `EPL_PHASE=2` (or `EPL_PHASE=3`). `--reset-leaderboard` resets only the active phase's rows in `experiment_leaderboard.csv`, so `06_plot_phase_comparison.py` automatically benchmarks Phase 1 vs. Phase 2 vs. Phase 3 side-by-side!
+> **Switching between Phases (`1` = 5s, `2` = 10s, `3` = 20s):** either edit `ACTIVE_PHASE` in `scripts/config.py` (line 60) or prefix commands with `EPL_PHASE=2` / `EPL_PHASE=3`. `--reset-leaderboard` resets only the active phase's rows and `*_phase{N}.joblib` models, keeping earlier phases intact so `06_plot_phase_comparison.py` compares all three phases automatically!
 
 ---
 
@@ -173,35 +161,105 @@ uv run python scripts/simulation/predict_fixtures.py --matchday 38
 └── reports/generated/              # Validation report, leaderboard, fixture ledger & simulated table CSVs
 ```
 
-## 6. Entire Pipeline in One Go
+## 6. Entire Historical Pipeline in One Go (With All 29 Correlating Charts)
 
-Run the complete pipeline from data download through cross-phase comparison:
+Run the complete training, evaluation, simulation, cross-phase comparison, and broadcast table graphic pipeline for the active `ACTIVE_PHASE` in `scripts/config.py`:
 
 ```bash
 cd 01_EPL_Predictor
 
 uv run python scripts/data_processing/01_download_data.py --skip-clubelo --skip-understat \
-    && uv run python scripts/data_processing/02_load_data.py \
-    && uv run python scripts/data_processing/03_validate_data.py \
-    && uv run python scripts/data_processing/04_clean_matches.py \
-    && uv run python scripts/data_processing/05_build_match_table.py \
-    && uv run python scripts/feature_engineering/04_build_features.py \
-    && uv run python scripts/visualization/01_plot_eda.py \
-    && uv run python scripts/visualization/02_plot_team_strength.py \
-    && uv run python scripts/visualization/03_plot_features.py \
-    && uv run python scripts/models/baselines/train.py --reset-leaderboard \
-    && uv run python scripts/models/logistic_regression/train.py \
-    && uv run python scripts/models/knn/train.py \
-    && uv run python scripts/models/svm/train.py \
-    && uv run python scripts/models/decision_tree/train.py \
-    && uv run python scripts/models/random_forest/train.py \
-    && uv run python scripts/models/gradient_boosting/train.py \
-    && uv run python scripts/models/xgboost/train.py \
-    && uv run python scripts/models/ensemble/train.py \
-    && uv run python scripts/visualization/04_plot_model_comparison.py \
-    && uv run python scripts/models/ensemble/train.py --evaluate-test \
-    && uv run python scripts/visualization/05_plot_test_and_champion.py \
-    && uv run python scripts/simulation/monte_carlo.py \
-    && uv run python scripts/visualization/06_plot_phase_comparison.py
-
+  && uv run python scripts/data_processing/02_load_data.py \
+  && uv run python scripts/data_processing/03_validate_data.py \
+  && uv run python scripts/data_processing/04_clean_matches.py \
+  && uv run python scripts/data_processing/05_build_match_table.py \
+  && uv run python scripts/feature_engineering/04_build_features.py \
+  && uv run python scripts/visualization/01_plot_eda.py \
+  && uv run python scripts/visualization/02_plot_team_strength.py \
+  && uv run python scripts/visualization/03_plot_features.py \
+  && uv run python scripts/models/baselines/train.py --reset-leaderboard \
+  && uv run python scripts/models/logistic_regression/train.py \
+  && uv run python scripts/models/knn/train.py \
+  && uv run python scripts/models/svm/train.py \
+  && uv run python scripts/models/decision_tree/train.py \
+  && uv run python scripts/models/random_forest/train.py \
+  && uv run python scripts/models/gradient_boosting/train.py \
+  && uv run python scripts/models/xgboost/train.py \
+  && uv run python scripts/models/ensemble/train.py \
+  && uv run python scripts/visualization/04_plot_model_comparison.py \
+  && uv run python scripts/models/ensemble/train.py --evaluate-test \
+  && uv run python scripts/visualization/05_plot_test_and_champion.py \
+  && uv run python scripts/simulation/monte_carlo.py \
+  && uv run python scripts/visualization/06_plot_phase_comparison.py \
+  && uv run python scripts/visualization/07_plot_prem_table_graphics.py --only-2025-26
 ```
+
+---
+
+## 7. Everyday Live Season & Fixture Use Cases (Zero Retraining)
+
+Once your models are saved in `models/`, you never need to retrain to forecast live seasons or individual fixtures:
+
+### Use Case A — Weekly `2026-27` Auto-Update + Correlating Prem Table & Odds Graphics
+Run after any Premier League matchweek to pull new scores/stats, lock in actual points, re-simulate the remaining fixtures 10,000 times, append a snapshot to `live_2026_27_history.csv`, and regenerate all broadcast visuals:
+```bash
+cd 01_EPL_Predictor
+
+uv run python scripts/simulation/live_season_updater.py \
+  && uv run python scripts/visualization/07_plot_prem_table_graphics.py
+```
+**Outputs generated:**
+- `reports/generated/live_2026_27_projected_table.csv` & `live_2026_27_remaining_fixtures.csv` & `live_2026_27_history.csv`
+- `visualizations/live_2026_27_prem_table.png` (TV-style standings with `Now Pts`, `Proj Final Pts`, `Δ Pre-Szn`, `Title %`, `Top-4 %`, `Releg %`)
+- `visualizations/live_2026_27_title_and_relegation.png` (Title/UCL contenders & Relegation battle bar chart)
+
+### Use Case B — Fresh Predetermined Full-Season Prediction (All 380 Matches From Day 0) + Graphics
+Use `--rebuild-preseason` when starting a new season (after updating `LIVE_SEASON` in `scripts/config.py`) or if you want to overwrite the frozen Day-0 baseline with a specific phase (`--phase 1`, `2`, `3`, or `auto`):
+```bash
+cd 01_EPL_Predictor
+
+uv run python scripts/simulation/live_season_updater.py --phase auto --rebuild-preseason \
+  && uv run python scripts/visualization/07_plot_prem_table_graphics.py
+```
+**Outputs generated:**
+- `reports/generated/preseason_2026_27_all_380_fixtures.csv` (predetermined predictions for all 380 matches before Matchday 1)
+- `reports/generated/preseason_2026_27_table.csv`
+- `visualizations/preseason_2026_27_prem_table.png`
+
+### Use Case C — Offline Re-Run or Compare Different Saved Phase Champions (`1` vs `2` vs `3`)
+```bash
+cd 01_EPL_Predictor
+
+# Run offline from cached 2026-27 raw files using Phase 1, Phase 2, or Phase 3 models:
+uv run python scripts/simulation/live_season_updater.py --phase 3 --no-download \
+  && uv run python scripts/visualization/07_plot_prem_table_graphics.py
+```
+
+### Use Case D — Broadcast Table Graphic Only (No Simulation Re-Run)
+```bash
+cd 01_EPL_Predictor
+
+# Refresh only the completed 2025-26 Broadcast Prem Table (29_prem_table_broadcast_2025_26.png):
+uv run python scripts/visualization/07_plot_prem_table_graphics.py --only-2025-26
+
+# Refresh ALL available Broadcast Prem Table & Odds graphics (2025-26 + Pre-Season + Live 2026-27):
+uv run python scripts/visualization/07_plot_prem_table_graphics.py
+```
+
+### Use Case E — On-Demand Head-to-Head, Matchday, or Custom CSV Fixture Predictions
+```bash
+cd 01_EPL_Predictor
+
+# Single head-to-head matchup (Top-5 exact scorelines, Over 2.5 %, BTTS %, Upset Risk %, 5 parallel samples):
+uv run python scripts/simulation/predict_fixtures.py --home "Liverpool" --away "Arsenal"
+
+# Full matchday slate (1..38):
+uv run python scripts/simulation/predict_fixtures.py --matchday 38 --season 2025-26
+
+# Batch upcoming CSV (columns: home_team,away_team):
+uv run python scripts/simulation/predict_fixtures.py --fixtures-csv upcoming.csv --output-csv reports/generated/custom_preds.csv
+```
+
+### Use Case F — Rolling Forward to a Future Season (e.g., `2027-28`)
+1. Open `scripts/config.py` and update `LIVE_SEASON = "2027-28"` (and add any brand-new promoted club to `TEAM_NAME_MAP` if not already among the 51 mapped clubs).
+2. Run **Use Case B** (`live_season_updater.py --rebuild-preseason && 07_plot_prem_table_graphics.py`) before Matchday 1 to freeze your Day-0 380-match prediction, then run **Use Case A** after every matchweek!
