@@ -26,7 +26,9 @@ for path in (PROJECT_ROOT, SCRIPTS_DIR):
         sys.path.insert(0, str(path))
 
 from scripts.config import (
+    ACTIVE_PHASE,
     DATA_PROCESSED_DIR,
+    FEATURE_SET_VERSION,
     LOGS_DIR,
     MODELS_DIR,
     PHASE,
@@ -589,6 +591,9 @@ def execute_monte_carlo_pipeline(
     table_csv = reports_dir / "simulated_league_table_2025_26.csv"
     ledger_df.to_csv(fixtures_csv, index=False)
     table_df.to_csv(table_csv, index=False)
+    # Archive per-phase snapshots so Phase 1, Phase 2, and Phase 3 simulations can be compared side-by-side!
+    ledger_df.to_csv(reports_dir / f"predicted_fixtures_2025_26_{FEATURE_SET_VERSION}.csv", index=False)
+    table_df.to_csv(reports_dir / f"simulated_league_table_2025_26_{FEATURE_SET_VERSION}.csv", index=False)
 
     chart_table = plot_simulated_league_table(table_df, champ_name, n_sims, viz_dir, logger)
     chart_heatmap = plot_position_probability_heatmap(pos_matrix, sorted_clubs, champ_name, n_sims, viz_dir, logger)
@@ -608,6 +613,25 @@ def execute_monte_carlo_pipeline(
     act_high_draws = int(((act_hg == act_ag) & (act_hg >= 2)).sum())
     sim_upsets = int(ledger_df["sampled_upset"].to_numpy(dtype=bool).sum())
     act_upsets = int((~ledger_df["outcome_hit"].to_numpy(dtype=bool)).sum())
+
+    mc_summary = {
+        "active_phase": ACTIVE_PHASE,
+        "phase_name": PHASE,
+        "feature_set_version": FEATURE_SET_VERSION,
+        "champion_name": champ_name,
+        "n_sims": int(n_sims),
+        "points_mae": round(pts_mae, 4),
+        "rank_spearman": round(rank_rho, 4),
+        "sim_favorite_team": str(table_df.iloc[0]["team"]),
+        "sim_favorite_title_pct": float(table_df.iloc[0]["title_pct"]),
+        "outcome_hit_rate": round(float(ledger_df["outcome_hit"].to_numpy(dtype=bool).mean()), 4),
+        "exact_score_hit_rate": round(float(ledger_df["exact_score_hit"].to_numpy(dtype=bool).mean()), 4),
+        "sampled_4plus_goal_matches": sim_thrillers,
+        "actual_4plus_goal_matches": act_thrillers,
+    }
+    (reports_dir / f"monte_carlo_summary_{FEATURE_SET_VERSION}.json").write_text(
+        json.dumps(mc_summary, indent=2), encoding="utf-8"
+    )
 
     logger.info(
         "Monte Carlo complete | model=%s | sims=%d | points_MAE=%.2f | spearman_rho=%.4f | "
