@@ -43,8 +43,9 @@ from scripts.visualization.viz_style import (
 
 
 def plot_outcomes_by_season(df: pd.DataFrame, logger) -> Path:
-    n_s = len(PHASE_1_SEASONS)
-    ct = pd.crosstab(df["season"], df["result"], normalize="index").reindex(index=PHASE_1_SEASONS, columns=["H", "D", "A"]) * 100
+    present_seasons = [s for s in PHASE_1_SEASONS if s in set(df["season"].astype(str).unique())]
+    n_s = len(present_seasons)
+    ct = pd.crosstab(df["season"], df["result"], normalize="index").reindex(index=present_seasons, columns=["H", "D", "A"]).fillna(0.0) * 100
 
     fig_w = max(11.5, 0.72 * n_s + 3.5)
     fig, ax = plt.subplots(figsize=(fig_w, 6.2))
@@ -70,20 +71,24 @@ def plot_outcomes_by_season(df: pd.DataFrame, logger) -> Path:
 
     avg_home = float((df["result"].to_numpy() == "H").mean() * 100.0)
     ax.axhline(avg_home, color=CHARCOAL, linestyle="--", linewidth=1.3, alpha=0.85)
-    ax.text(n_s - 0.52, avg_home + 1.5, f"{n_s}-Season Home Avg: {avg_home:.1f}%",
-            ha="right", va="bottom", fontsize=9.5, fontweight="bold", color=CHARCOAL,
-            bbox=dict(boxstyle="round,pad=0.25", facecolor="white", edgecolor="#CCCCCC", alpha=0.9))
+    ax.text(
+        n_s - 0.52,
+        101.6,
+        f"{n_s}-Season Home Win Avg: {avg_home:.1f}% (dashed line)",
+        ha="right", va="bottom", fontsize=9.2, fontweight="bold", color=CHARCOAL,
+        bbox=dict(boxstyle="round,pad=0.25", facecolor="white", edgecolor="#CCCCCC", alpha=0.95),
+    )
 
     split_tags = [
         "Test" if s in TEST_SEASONS else ("Val" if s in VAL_SEASONS else "Train")
-        for s in PHASE_1_SEASONS
+        for s in present_seasons
     ]
     ax.set_xticks(x)
     if n_s <= 7:
-        ax.set_xticklabels([f"{s}\n({tag})" for s, tag in zip(PHASE_1_SEASONS, split_tags)], fontsize=10)
+        ax.set_xticklabels([f"{s}\n({tag})" for s, tag in zip(present_seasons, split_tags)], fontsize=10)
     else:
         ax.set_xticklabels(
-            [f"{s} [{tag[0] if tag != 'Test' else 'T*'}]" for s, tag in zip(PHASE_1_SEASONS, split_tags)],
+            [f"{s} [{tag[0] if tag != 'Test' else 'T*'}]" for s, tag in zip(present_seasons, split_tags)],
             fontsize=8.8, rotation=32, ha="right",
         )
     ax.set_ylim(0, 108)
@@ -186,7 +191,7 @@ def plot_home_advantage_metrics(df: pd.DataFrame, logger) -> Path:
 
 def plot_data_completeness_audit(df: pd.DataFrame, logger) -> Path:
     groups = {
-        "Fixtures & Scores (OpenFootball)": ["season", "date", "home_team", "away_team", "home_goals", "away_goals"],
+        "Fixtures & Scores (OF + FD)": ["season", "date", "home_team", "away_team", "home_goals", "away_goals"],
         "Half-Time Goals (OF + FD)": ["ht_home_goals", "ht_away_goals"],
         "Shots & Shots on Target (FD E0)": ["home_shots", "away_shots", "home_sot", "away_sot"],
         "Corners, Fouls & Cards (FD E0)": ["home_corners", "away_corners", "home_fouls", "away_fouls", "home_yellow", "away_yellow"],

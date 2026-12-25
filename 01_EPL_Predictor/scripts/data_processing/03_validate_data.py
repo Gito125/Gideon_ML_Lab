@@ -16,7 +16,9 @@ for path in (PROJECT_ROOT, SCRIPTS_DIR):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from scripts.config import LOGS_DIR, PHASE_1_SEASONS, REPORTS_DIR, TEAM_NAME_MAP
+from scripts.config import ACTIVE_PHASE, LOGS_DIR, PHASE_1_SEASONS, REPORTS_DIR, TEAM_NAME_MAP
+
+OPENFOOTBALL_MIN_SEASON = "2010-11"
 from scripts.utils.logging_setup import get_logger
 from scripts.utils.terminal_ui import console, get_file_logger, make_progress, make_table, print_banner
 
@@ -41,7 +43,9 @@ def _map_team(series: pd.Series) -> pd.Series:
 
 def _season_year_bounds(season: str) -> tuple[pd.Timestamp, pd.Timestamp]:
     start_year = int(season.split("-")[0])
-    return pd.Timestamp(f"{start_year}-07-15"), pd.Timestamp(f"{start_year + 1}-06-15")
+    # 2019-20 Premier League Project Restart (COVID-19) played official fixtures through July 26, 2020
+    end_cutoff = f"{start_year + 1}-08-05" if season == "2019-20" else f"{start_year + 1}-06-15"
+    return pd.Timestamp(f"{start_year}-07-15"), pd.Timestamp(end_cutoff)
 
 
 def validate_match_source(
@@ -71,7 +75,20 @@ def validate_match_source(
     work["home_team"] = _map_team(work["home_team_raw"])
     work["away_team"] = _map_team(work["away_team_raw"])
 
-    for season in PHASE_1_SEASONS:
+    expected_seasons = (
+        [s for s in PHASE_1_SEASONS if s >= OPENFOOTBALL_MIN_SEASON]
+        if source_name == "OpenFootball"
+        else list(PHASE_1_SEASONS)
+    )
+    skipped_pre2010 = [s for s in PHASE_1_SEASONS if s not in expected_seasons]
+    if skipped_pre2010:
+        _record(
+            results, logger, "PASS",
+            f"{source_name}: pre-2010 coverage handoff",
+            f"Seasons {skipped_pre2010[0]}..{skipped_pre2010[-1]} covered by Football-Data E0 (OpenFootball repo starts 2010-11)",
+        )
+
+    for season in expected_seasons:
         sub = work[work["season"] == season]
         n_matches = len(sub)
         n_home = sub["home_team"].nunique(dropna=True)
@@ -133,7 +150,7 @@ def validate_all(logger=None, show_ui: bool = False) -> list[dict]:
 
     if show_ui:
         print_banner(
-            "03_validate_data — Phase 1 Data Quality Gatekeeper",
+            f"03_validate_data — Phase {ACTIVE_PHASE} Data Quality Gatekeeper",
             [f"[cyan]Auditing seasons:[/cyan] {', '.join(PHASE_1_SEASONS)}"],
             border_style="green",
         )
@@ -259,7 +276,7 @@ def validate_all(logger=None, show_ui: bool = False) -> list[dict]:
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     report_path = REPORTS_DIR / "data_validation_report.md"
     lines = [
-        "# Phase 1 Data Validation Report",
+        f"# Phase {ACTIVE_PHASE} Data Validation Report",
         "",
         f"- **PASS:** {counts['PASS']}",
         f"- **WARN:** {counts['WARN']}",

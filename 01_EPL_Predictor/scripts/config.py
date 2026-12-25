@@ -55,7 +55,7 @@ PHASE_DEFINITIONS: dict[int, dict[str, object]] = {
     },
 }
 
-ACTIVE_PHASE: int = int(os.environ.get("EPL_PHASE", "2"))
+ACTIVE_PHASE: int = int(os.environ.get("EPL_PHASE", "3"))
 if ACTIVE_PHASE not in PHASE_DEFINITIONS:
     raise ValueError(f"Unsupported EPL_PHASE={ACTIVE_PHASE}. Choose 1 (5s), 2 (10s), or 3 (20s).")
 

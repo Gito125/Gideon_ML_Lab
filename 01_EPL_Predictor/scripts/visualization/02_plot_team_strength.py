@@ -46,8 +46,31 @@ def _team_elo_series(feat_df: pd.DataFrame) -> pd.DataFrame:
     return pd.concat([home, away], ignore_index=True).sort_values(by=["team", "date"]).reset_index(drop=True)
 
 
+def _plot_contiguous_spells(
+    ax: Any,
+    dates: pd.Series,
+    elos: pd.Series,
+    smooth_window: int = 1,
+    **plot_kwargs: Any,
+) -> None:
+    """Plot a club's Elo trajectory broken cleanly across relegations (gaps > 150 days)."""
+    dt_s = pd.to_datetime(dates).reset_index(drop=True)
+    el_s = pd.Series(elos, dtype=float).reset_index(drop=True)
+    if dt_s.empty:
+        return
+    spell_id = (dt_s.diff() > pd.Timedelta(days=150)).cumsum()
+    for _, idx in spell_id.groupby(spell_id).groups.items():
+        seg_d = dt_s.loc[idx]
+        seg_e = el_s.loc[idx]
+        if smooth_window > 1 and len(seg_e) >= smooth_window:
+            seg_e = seg_e.rolling(smooth_window, min_periods=1).mean()
+        ax.plot(seg_d, seg_e, **plot_kwargs)
+
+
 def plot_elo_trajectories(feat_df: pd.DataFrame, logger) -> Path:
     long_elo = _team_elo_series(feat_df)
+    present_seasons = [s for s in PHASE_1_SEASONS if s in set(feat_df["season"].astype(str).unique())]
+    n_s = len(present_seasons)
 
     spotlight = {
         "Manchester City": ("#0072B2", "Man City"),
@@ -58,12 +81,23 @@ def plot_elo_trajectories(feat_df: pd.DataFrame, logger) -> Path:
         "Manchester United": ("#E69F00", "Man Utd"),
     }
 
-    fig, ax = plt.subplots(figsize=(14.0, 6.6))
+    fig, ax = plt.subplots(figsize=(15.0 if n_s > 8 else 14.0, 6.8))
+    smooth_w = 4 if n_s >= 15 else (2 if n_s >= 9 else 1)
 
-    # Background context lines ("spaghetti-to-spotlight")
+    # Background context lines broken cleanly across relegated years (zero diagonal bridge lines!)
     for team, grp in long_elo.groupby("team"):
         if team not in spotlight:
-            ax.plot(grp["date"], grp["elo"], color=LIGHT_GRAY, linewidth=0.9, alpha=0.85, zorder=1)
+            g_df = pd.DataFrame(grp)
+            _plot_contiguous_spells(
+                ax,
+                pd.Series(g_df["date"]),
+                pd.Series(g_df["elo"]),
+                smooth_window=smooth_w,
+                color=LIGHT_GRAY,
+                linewidth=0.75 if n_s > 8 else 0.9,
+                alpha=0.45 if n_s > 8 else 0.80,
+                zorder=1,
+            )
 
     # Shaded Val and Test regions
     val_dates = pd.Series(feat_df.loc[feat_df["season"] == "2024-25", "date"])
@@ -73,75 +107,121 @@ def plot_elo_trajectories(feat_df: pd.DataFrame, logger) -> Path:
     min_date: Any = pd.to_datetime(feat_df["date"]).min()
     max_date: Any = pd.to_datetime(feat_df["date"]).max()
     span_days = max(365, int((max_date - min_date).days))
-    pad_right_days = max(210, int(span_days * 0.13))
-    label_offset_days = max(20, int(span_days * 0.012))
+    pad_right_days = max(215, int(span_days * 0.145))
+    label_offset_days = max(18, int(span_days * 0.012))
 
-    ax.axvspan(val_start, test_start, color="#FFF8E1", alpha=0.55, zorder=0)
-    ax.axvspan(test_start, max_date + pd.Timedelta(days=15), color="#E8F5E9", alpha=0.55, zorder=0)
+    ax.axvspan(val_start, test_start, color="#FEF3C7", alpha=0.62, zorder=0)
+    ax.axvspan(test_start, max_date + pd.Timedelta(days=15), color="#DCFCE7", alpha=0.62, zorder=0)
 
-    ax.text(val_start + pd.Timedelta(days=12), 1835, "Validation\n(2024-25)", fontsize=8.8, fontweight="bold", color="#B26A00", va="top")
-    ax.text(test_start + pd.Timedelta(days=12), 1835, "Test\n(2025-26)", fontsize=8.8, fontweight="bold", color="#1B5E20", va="top")
+    val_mid: Any = val_start + (test_start - val_start) / 2
+    test_mid: Any = test_start + (max_date - test_start) / 2
+    if n_s <= 8:
+        ax.text(val_mid, 1862, "Validation\n(2024-25)", fontsize=8.8, fontweight="bold",
+                color="#B45309", ha="center", va="top")
+        ax.text(test_mid, 1862, "Test\n(2025-26)", fontsize=8.8, fontweight="bold",
+                color="#15803D", ha="center", va="top")
+    else:
+        # Compact centered staggered pills so narrow 1-year bands on 10-20yr axes never collide!
+        ax.text(
+            val_mid, 1872, "Val\n24-25",
+            fontsize=7.8, fontweight="bold", color="#B45309", ha="center", va="top",
+            bbox=dict(boxstyle="round,pad=0.20", facecolor="#FFFBEB", edgecolor="#F59E0B", linewidth=0.8, alpha=0.96),
+            zorder=5,
+        )
+        ax.text(
+            test_mid, 1820, "Test\n25-26",
+            fontsize=7.8, fontweight="bold", color="#15803D", ha="center", va="top",
+            bbox=dict(boxstyle="round,pad=0.20", facecolor="#F0FDF4", edgecolor="#22C55E", linewidth=0.8, alpha=0.96),
+            zorder=5,
+        )
 
-    # Summer off-season vertical dividers
-    for s in PHASE_1_SEASONS[1:]:
-        s_start: Any = pd.to_datetime(pd.Series(feat_df.loc[feat_df["season"] == s, "date"])).min()
-        ax.axvline(s_start, color="#B0BEC5", linestyle=":", linewidth=1.0, zorder=1)
+    # Subtle summer off-season vertical dividers (guarded against empty/missing seasons)
+    for s in present_seasons[1:]:
+        s_dates = pd.Series(feat_df.loc[feat_df["season"] == s, "date"]).dropna()
+        if not s_dates.empty:
+            s_start: Any = pd.to_datetime(s_dates).min()
+            if pd.notna(s_start):
+                ax.axvline(s_start, color="#CBD5E1", linestyle=":", linewidth=0.85, alpha=0.75, zorder=1)
 
-    ax.axhline(1500.0, color=MUTED_GRAY, linestyle="--", linewidth=1.0, alpha=0.7)
+    ax.axhline(1500.0, color=MUTED_GRAY, linestyle="--", linewidth=1.0, alpha=0.75)
 
-    # Highlighted focal clubs with non-overlapping direct right-edge labels
+    # Highlighted focal clubs with contiguous spells + non-overlapping direct right-edge labels
     end_points: list[tuple[float, Any, str, str]] = []
+    lw_spot = 1.95 if n_s >= 15 else 2.25
     for team, (color, short) in spotlight.items():
         grp = pd.DataFrame(long_elo.loc[long_elo["team"] == team])
         if grp.empty:
             continue
-        ax.plot(grp["date"], grp["elo"], color=color, linewidth=2.3, zorder=3)
+        _plot_contiguous_spells(
+            ax,
+            pd.Series(grp["date"]),
+            pd.Series(grp["elo"]),
+            smooth_window=smooth_w,
+            color=color,
+            linewidth=lw_spot,
+            zorder=3,
+        )
         end_points.append((float(grp["elo"].to_numpy(dtype=float)[-1]), grp["date"].iloc[-1], short, color))
 
-    # Spread right-edge labels vertically if closer than 18 Elo pts
+    # Spread right-edge labels vertically with generous 26-Elo separation so adjacent clubs never crowd
     end_points.sort(key=lambda x: x[0])
     adjusted_y: list[float] = []
+    min_sep = 26.0
     for val, dt, short, color in end_points:
         y_pos = val
-        if adjusted_y and (y_pos - adjusted_y[-1]) < 18.0:
-            y_pos = adjusted_y[-1] + 18.0
+        if adjusted_y and (y_pos - adjusted_y[-1]) < min_sep:
+            y_pos = adjusted_y[-1] + min_sep
         adjusted_y.append(y_pos)
         ax.text(max_date + pd.Timedelta(days=label_offset_days), y_pos, f"{short} ({val:.0f})",  # type: ignore[arg-type]
-                color=color, fontsize=9.5, fontweight="bold", va="center")
+                color=color, fontsize=9.4, fontweight="bold", va="center")
 
-    ax.set_xlim(min_date - pd.Timedelta(days=15), max_date + pd.Timedelta(days=pad_right_days))  # type: ignore[arg-type]
-    ax.set_ylim(1280, 1860)
-    if len(PHASE_1_SEASONS) <= 8:
-        ax.xaxis.set_major_locator(mdates.MonthLocator(bymonth=[8]))
+    ax.set_xlim(min_date - pd.Timedelta(days=20), max_date + pd.Timedelta(days=pad_right_days))  # type: ignore[arg-type]
+    ax.set_ylim(1280, 1888)
+    ax.grid(axis="x", visible=False)
+
+    # Explicit x-ticks strictly within actual match years (prevents phantom '2028' tick in label margin!)
+    start_yr = int(min_date.year)
+    end_yr = int(max_date.year)
+    if n_s <= 8:
+        tick_dates: list[Any] = [pd.Timestamp(f"{yr}-08-15") for yr in range(start_yr, end_yr)]
+        ax.set_xticks(mdates.date2num(tick_dates))
         ax.xaxis.set_major_formatter(mdates.DateFormatter("%b %Y"))
-    elif len(PHASE_1_SEASONS) <= 12:
-        ax.xaxis.set_major_locator(mdates.YearLocator(1, month=8))
-        ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
     else:
-        ax.xaxis.set_major_locator(mdates.YearLocator(2, month=8))
+        step_yr = 1 if n_s <= 12 else 2
+        tick_dates = [
+            pd.Timestamp(f"{yr}-08-15")
+            for yr in range(start_yr, end_yr + 1, step_yr)
+            if pd.Timestamp(f"{yr}-08-15") <= max_date + pd.Timedelta(days=30)
+        ]
+        ax.set_xticks(mdates.date2num(tick_dates))
         ax.xaxis.set_major_formatter(mdates.DateFormatter("%Y"))
+
     ax.set_ylabel("Pre-Match Custom EPL Elo Rating")
     ax.set_xlabel("")
 
+    smooth_note = f" | {smooth_w}-match smoothing for multi-decade clarity" if smooth_w > 1 else ""
     add_header_and_footer(
         fig,
-        f"{len(PHASE_1_SEASONS)}-Season Elo Strength Trajectories Across the Premier League",
-        f"{PHASE} | Custom pre-match EPL Elo (K=24, HomeAdv=+60, 25% summer reversion, Championship priors)",
+        f"{len(present_seasons)}-Season Elo Strength Trajectories Across the Premier League",
+        f"{PHASE} | Custom pre-match EPL Elo (K=24, HomeAdv=+60, Championship priors{smooth_note})",
     )
-    fig.subplots_adjust(top=0.84, bottom=0.12, left=0.07, right=0.98)
+    fig.subplots_adjust(top=0.84, bottom=0.11, left=0.06, right=0.98)
     return save_fig(fig, VISUALIZATIONS_DIR / "05_elo_trajectories_top_clubs.png", logger)
 
 
 def plot_elo_distribution_by_season(feat_df: pd.DataFrame, logger) -> Path:
-    n_s = len(PHASE_1_SEASONS)
+    present_seasons = [s for s in PHASE_1_SEASONS if s in set(feat_df["season"].astype(str).unique())]
+    n_s = len(present_seasons)
     long_elo = _team_elo_series(feat_df)
     end_elo = long_elo.groupby(["season", "team"], as_index=False)["elo"].last()
 
     fig_w = max(11.0, 0.68 * n_s + 3.4)
     fig, ax = plt.subplots(figsize=(fig_w, 5.8))
     max_fs = 8.5 if n_s <= 8 else (7.6 if n_s <= 12 else 6.8)
-    for i, season in enumerate(PHASE_1_SEASONS):
-        vals = end_elo.loc[end_elo["season"] == season, "elo"].to_numpy()
+    for i, season in enumerate(present_seasons):
+        vals = end_elo.loc[end_elo["season"] == season, "elo"].to_numpy(dtype=float)
+        if len(vals) == 0:
+            continue
         ax.boxplot(
             vals,
             positions=[i],
@@ -161,9 +241,9 @@ def plot_elo_distribution_by_season(feat_df: pd.DataFrame, logger) -> Path:
     ax.axhline(1500.0, color=MUTED_GRAY, linestyle="--", linewidth=1.0)
     ax.set_xticks(range(n_s))
     if n_s <= 7:
-        ax.set_xticklabels(PHASE_1_SEASONS, fontsize=10.5)
+        ax.set_xticklabels(present_seasons, fontsize=10.5)
     else:
-        ax.set_xticklabels(PHASE_1_SEASONS, fontsize=8.8, rotation=32, ha="right")
+        ax.set_xticklabels(present_seasons, fontsize=8.8, rotation=32, ha="right")
     ax.set_ylabel("End-of-Season Pre-Match Elo Rating")
     ax.set_ylim(1250, 1885)
     ax.grid(axis="x", visible=False)

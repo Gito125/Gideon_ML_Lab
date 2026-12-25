@@ -271,12 +271,14 @@ def main() -> None:
     oof_scores = {s: float(log_loss(y_oof, validate_probabilities(oof_by_slug[s]), labels=[0, 1, 2])) for s in all_slugs}
     logger.info("Base model Train-OOF log_loss: %s", {s: round(v, 4) for s, v in oof_scores.items()})
 
-    kept_slugs = [s for s in all_slugs if oof_scores[s] < OOF_PRUNE_THRESHOLD]
+    best_oof = min(oof_scores.values())
+    adaptive_cutoff = max(OOF_PRUNE_THRESHOLD, best_oof + 0.025)
+    kept_slugs = [s for s in all_slugs if oof_scores[s] < adaptive_cutoff]
     if len(kept_slugs) < 2:
         kept_slugs = sorted(all_slugs, key=lambda s: oof_scores[s])[:max(2, min(4, len(all_slugs)))]
     pruned = [s for s in all_slugs if s not in kept_slugs]
     if pruned:
-        console.print(f"[dim yellow]ℹ Pruned weak OOF base models (>={OOF_PRUNE_THRESHOLD:.3f}): {pruned}[/dim yellow]")
+        console.print(f"[dim yellow]ℹ Pruned weak OOF base models (>={adaptive_cutoff:.3f}): {pruned}[/dim yellow]")
 
     oof_proba_list: list[FloatArray] = [oof_by_slug[s] for s in kept_slugs]
     val_proba_list: list[FloatArray] = [loaded[s]["proba"] for s in kept_slugs]

@@ -17,7 +17,7 @@ for path in (PROJECT_ROOT, SCRIPTS_DIR):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from scripts.config import DATA_PROCESSED_DIR, LOGS_DIR
+from scripts.config import ACTIVE_PHASE, DATA_PROCESSED_DIR, LOGS_DIR
 from scripts.utils.logging_setup import get_logger, log_dataframe_summary, log_row_count_diff
 from scripts.utils.terminal_ui import console, get_file_logger, make_progress, make_table, print_banner
 
@@ -85,7 +85,7 @@ def build_match_table(logger=None, show_ui: bool = False) -> pd.DataFrame:
 
     if show_ui:
         print_banner(
-            "05_build_match_table — Unified Phase 1 Match Table Builder",
+            f"05_build_match_table — Unified Phase {ACTIVE_PHASE} Match Table Builder",
             ["[cyan]Merging OpenFootball + Football-Data (E0/E1) + ClubElo + Understat[/cyan]"],
             border_style="bright_green",
         )
@@ -106,19 +106,47 @@ def build_match_table(logger=None, show_ui: bool = False) -> pd.DataFrame:
         if progress:
             progress.advance(task)
 
-        if of_clean.empty:
-            raise RuntimeError("OpenFootball backbone is empty — run 01_download_data.py first.")
+        if of_clean.empty and fd_e0_clean.empty:
+            raise RuntimeError("Both OpenFootball and Football-Data E0 are empty — run 01_download_data.py first.")
 
-        # Step 2: Initialize canonical backbone
-        df = of_clean[[
+        # Step 2: Initialize canonical backbone (OpenFootball 2010-11+ backfilled by Football-Data E0 for 2006-07..2009-10)
+        backbone_cols = [
             "match_id", "season", "matchday", "date",
             "home_team", "away_team",
             "home_goals", "away_goals", "ht_home_goals", "ht_away_goals",
             "result", "target",
-        ]].copy()
+        ]
+        of_part = of_clean[backbone_cols].copy() if not of_clean.empty else pd.DataFrame(columns=backbone_cols)
+        of_seasons = set(of_part["season"].unique())
+
+        backfill_rows = 0
+        if not fd_e0_clean.empty:
+            missing_fd = fd_e0_clean[~fd_e0_clean["season"].isin(of_seasons)].copy()
+            if not missing_fd.empty:
+                missing_fd = missing_fd.sort_values(["season", "date", "home_team"], kind="mergesort").reset_index(drop=True)
+                missing_fd["matchday"] = missing_fd.groupby("season").cumcount() // 10 + 1
+                missing_fd["home_goals"] = missing_fd["fd_home_goals"]
+                missing_fd["away_goals"] = missing_fd["fd_away_goals"]
+                missing_fd["ht_home_goals"] = missing_fd["fd_ht_home_goals"] if "fd_ht_home_goals" in missing_fd.columns else np.nan
+                missing_fd["ht_away_goals"] = missing_fd["fd_ht_away_goals"] if "fd_ht_away_goals" in missing_fd.columns else np.nan
+                missing_fd = cleaner.add_target_columns(missing_fd, "home_goals", "away_goals")
+                backfill_df = missing_fd[backbone_cols].copy()
+                backfill_rows = len(backfill_df)
+                df = pd.concat([backfill_df, of_part], ignore_index=True)
+                logger.info(
+                    "Backfilled %d pre-2010 matches (%s) from Football-Data E0 into backbone",
+                    backfill_rows, sorted(missing_fd["season"].unique().tolist()),
+                )
+            else:
+                df = of_part
+        else:
+            df = of_part
+
         assert df["match_id"].is_unique, "Backbone match_id is not unique!"
-        logger.info("Backbone initialized from OpenFootball | rows=%d", len(df))
-        merge_summary.append(("OpenFootball Backbone", "cyan", f"{len(df):,} / {len(df):,}", "100.0%", "[bold green]✔ OK[/bold green]"))
+        logger.info("Backbone initialized | total_rows=%d (OpenFootball=%d, FD_backfill=%d)", len(df), len(of_part), backfill_rows)
+        of_cov = len(of_part) / len(df) * 100.0
+        of_note = "[bold green]✔ OK[/bold green]" if backfill_rows == 0 else "[bold green]✔ 2010+ (+FD 06-10)[/bold green]"
+        merge_summary.append(("OpenFootball Backbone", "cyan", f"{len(of_part):,} / {len(df):,}", f"{of_cov:.1f}%", of_note))
         if progress:
             progress.advance(task)
 

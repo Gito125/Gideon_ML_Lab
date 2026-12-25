@@ -149,12 +149,12 @@ uv run python scripts/simulation/predict_fixtures.py --matchday 38
 │   │   ├── 03_plot_features.py     # Charts 09–12
 │   │   ├── 04_plot_model_comparison.py # Charts 13–16 (Validation 2024-25)
 │   │   ├── 05_plot_test_and_champion.py # Charts 17–23 (Test 2025-26 Showdown & Champion Spotlight)
-│   │   └── 06_plot_phase_comparison.py  # Chart 26 (5s vs. 10s vs. 20s Cross-Phase Horizon Benchmark)
+│   │   └── 06_plot_phase_comparison.py  # Charts 26–28 (Cross-Phase Benchmark, Model Matrix & Hybrid Test Scaling)
 │   └── simulation/
 │       ├── monte_carlo.py          # Level B: Gamma-Poisson + Dixon-Coles 10,000-run table, ledger + Charts 24–25
 │       └── predict_fixtures.py     # Standalone head-to-head, matchday & CSV fixture predictor CLI
 ├── notebooks/                      # Optional interactive scratchpad notebooks
 ├── models/                         # Git-ignored fitted .joblib models & prediction CSVs
-├── visualizations/                 # Git-ignored exported 300-DPI PNG charts (01..26)
+├── visualizations/                 # Git-ignored exported 300-DPI PNG charts (01..28)
 └── reports/generated/              # Validation report, leaderboard, fixture ledger & simulated table CSVs
 ```

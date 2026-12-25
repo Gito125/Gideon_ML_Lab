@@ -1,12 +1,13 @@
 # ==============================================================================
 # FILE: scripts/visualization/06_plot_phase_comparison.py
-# PURPOSE: Cross-Phase Historical Horizon Suite (Charts 26-27 + Markdown Report & CSV)
+# PURPOSE: Cross-Phase Historical Horizon Suite (Charts 26-28 + Markdown Report & CSV)
 #          Automatically compares Phase 1 (5s) vs. Phase 2 (10s) vs. Phase 3 (20s)
-#          on locked Validation (2024-25), Test (2025-26), All Model Families,
-#          and Level B Monte Carlo Season Simulation accuracy!
+#          on locked Validation (2024-25), Locked Test (2025-26) Hybrid Scaling,
+#          All Model Families, and Level B Monte Carlo Season Simulation!
 # ==============================================================================
 
 import json
+import re
 import sys
 import time
 from datetime import datetime, timezone
@@ -53,8 +54,37 @@ MODEL_FAMILY_ORDER = [
 ]
 
 
+def _short_model_name(name: str) -> str:
+    return (
+        name.replace("Ensemble: ", "")
+        .replace("Soft-Vote (Equal)", "Soft-Vote")
+        .replace("Soft-Vote (OOF-Weighted)", "OOF-Vote")
+        .replace("Stacking (Time-OOF)", "Stacking")
+        .replace("Logistic Regression", "LogReg")
+        .replace("Gradient Boosting", "GradBoost")
+        .replace("Random Forest", "RandForest")
+    )
+
+
+def _recover_mc_from_log(champ_name: str) -> tuple[float, float] | None:
+    """Fallback lookup in logs/monte_carlo.log for 10,000-sim runs made before per-phase JSON archiving."""
+    log_path = LOGS_DIR / "monte_carlo.log"
+    if not log_path.exists() or not champ_name or champ_name == "-":
+        return None
+    pattern = re.compile(
+        r"Monte Carlo complete \| model="
+        + re.escape(champ_name)
+        + r" \| sims=10000 \| points_MAE=([0-9.]+) \| spearman_rho=([0-9.]+)"
+    )
+    matches = pattern.findall(log_path.read_text(encoding="utf-8", errors="ignore"))
+    if matches:
+        mae_s, rho_s = matches[-1]
+        return float(mae_s), float(rho_s)
+    return None
+
+
 def collect_cross_phase_records(reports_dir: Path = REPORTS_DIR) -> tuple[list[dict[str, Any]], pd.DataFrame]:
-    """Aggregate Validation, Test, Model-Family Matrix, and Monte Carlo Simulation stats across Phases 1, 2, 3."""
+    """Aggregate Validation, Dual-Finalist Test, Model-Family Matrix, and Monte Carlo stats across Phases 1, 2, 3."""
     lb_path = reports_dir / "experiment_leaderboard.csv"
     lb_df = pd.read_csv(lb_path) if lb_path.exists() else pd.DataFrame()
 
@@ -91,12 +121,32 @@ def collect_cross_phase_records(reports_dir: Path = REPORTS_DIR) -> tuple[list[d
             "best_ens_name": "-",
             "best_ens_val_ll": np.nan,
             "val_market_ll": np.nan,
+            # Crowned Test Champion
             "test_champ_name": "-",
+            "test_champ_role": "-",
             "test_champ_ll": np.nan,
             "test_champ_brier": np.nan,
             "test_champ_acc": np.nan,
+            "test_champ_roc_auc": np.nan,
             "test_champ_ece": np.nan,
+            # Both Locked 2025-26 Test Finalists (Single vs. Ensemble) for Chart 28 Hybrid Scaling!
+            "test_single_name": "-",
+            "test_single_ll": np.nan,
+            "test_single_brier": np.nan,
+            "test_single_acc": np.nan,
+            "test_single_roc_auc": np.nan,
+            "test_single_ece": np.nan,
+            "test_ens_name": "-",
+            "test_ens_ll": np.nan,
+            "test_ens_brier": np.nan,
+            "test_ens_acc": np.nan,
+            "test_ens_roc_auc": np.nan,
+            "test_ens_ece": np.nan,
+            # Test Reference Bounds
             "test_market_ll": np.nan,
+            "test_market_ece": 0.04001,
+            "test_prior_ll": 1.08450,
+            # Simulation
             "sim_points_mae": np.nan,
             "sim_rank_spearman": np.nan,
         }
@@ -147,16 +197,36 @@ def collect_cross_phase_records(reports_dir: Path = REPORTS_DIR) -> tuple[list[d
                     .last()
                     .sort_values(by="log_loss")
                 )
+                for tr in test_sub.to_dict(orient="records"):
+                    m_raw = str(tr["model_name"])
+                    clean_n = m_raw.split(": ", 1)[-1] if ": " in m_raw else m_raw
+                    if "Best Single Model" in m_raw:
+                        rec["test_single_name"] = clean_n
+                        rec["test_single_ll"] = float(tr["log_loss"])
+                        rec["test_single_brier"] = float(tr["brier_score"])
+                        rec["test_single_acc"] = float(tr["accuracy"])
+                        rec["test_single_roc_auc"] = float(tr["roc_auc_ovr"])
+                        rec["test_single_ece"] = float(tr["ece"]) if pd.notna(tr.get("ece", np.nan)) else np.nan
+                    elif "Best Ensemble" in m_raw:
+                        rec["test_ens_name"] = clean_n
+                        rec["test_ens_ll"] = float(tr["log_loss"])
+                        rec["test_ens_brier"] = float(tr["brier_score"])
+                        rec["test_ens_acc"] = float(tr["accuracy"])
+                        rec["test_ens_roc_auc"] = float(tr["roc_auc_ovr"])
+                        rec["test_ens_ece"] = float(tr["ece"]) if pd.notna(tr.get("ece", np.nan)) else np.nan
+
                 best_t = test_sub.iloc[0]
                 raw_name = str(best_t["model_name"])
                 rec["test_champ_name"] = raw_name.split(": ", 1)[-1] if ": " in raw_name else raw_name
+                rec["test_champ_role"] = "Best Ensemble" if "Best Ensemble" in raw_name else "Best Single Model"
                 rec["test_champ_ll"] = float(best_t["log_loss"])
                 rec["test_champ_brier"] = float(best_t["brier_score"])
                 rec["test_champ_acc"] = float(best_t["accuracy"])
+                rec["test_champ_roc_auc"] = float(best_t["roc_auc_ovr"])
                 rec["test_champ_ece"] = float(best_t["ece"]) if pd.notna(best_t.get("ece", np.nan)) else np.nan
                 rec["completed_test"] = True
 
-        # Check phase-specific Test summary JSON
+        # Check phase-specific Test summary JSON (authoritative dual-finalist record)
         phase_json = reports_dir / f"test_finalists_summary_{tag}.json"
         fallback_json = reports_dir / "test_finalists_summary.json"
         chosen_json: Path | None = None
@@ -170,34 +240,45 @@ def collect_cross_phase_records(reports_dir: Path = REPORTS_DIR) -> tuple[list[d
         if chosen_json is not None:
             payload = json.loads(chosen_json.read_text(encoding="utf-8"))
             finalists = sorted(payload.get("finalists", []), key=lambda r: float(r["test_log_loss"]))
+            for f_item in finalists:
+                role = str(f_item.get("role", ""))
+                prefix = "test_single" if "Single" in role else "test_ens"
+                rec[f"{prefix}_name"] = str(f_item["name"])
+                rec[f"{prefix}_ll"] = float(f_item["test_log_loss"])
+                rec[f"{prefix}_brier"] = float(f_item["test_brier"])
+                rec[f"{prefix}_acc"] = float(f_item["test_accuracy"])
+                rec[f"{prefix}_roc_auc"] = float(f_item["test_roc_auc"])
+                rec[f"{prefix}_ece"] = float(f_item["test_ece"])
             if finalists:
                 champ_f = finalists[0]
                 rec["test_champ_name"] = str(champ_f["name"])
+                rec["test_champ_role"] = str(champ_f["role"])
                 rec["test_champ_ll"] = float(champ_f["test_log_loss"])
                 rec["test_champ_brier"] = float(champ_f["test_brier"])
                 rec["test_champ_acc"] = float(champ_f["test_accuracy"])
+                rec["test_champ_roc_auc"] = float(champ_f["test_roc_auc"])
                 rec["test_champ_ece"] = float(champ_f["test_ece"])
                 rec["completed_test"] = True
             refs = payload.get("references", {})
             if "bookmaker_odds" in refs:
                 rec["test_market_ll"] = float(refs["bookmaker_odds"].get("test_log_loss", np.nan))
+                rec["test_market_ece"] = float(refs["bookmaker_odds"].get("test_ece", 0.04001))
                 if np.isnan(rec["val_market_ll"]):
                     rec["val_market_ll"] = float(refs["bookmaker_odds"].get("val_log_loss", np.nan))
+            if "dev_prior_floor" in refs:
+                rec["test_prior_ll"] = float(refs["dev_prior_floor"].get("test_log_loss", 1.08450))
 
-        # Check phase-specific Monte Carlo Simulation summary JSON (or phase-1 simulated table fallback)
+        # Check phase-specific Monte Carlo Simulation summary JSON (with log fallback for earlier Phase 1 run)
         mc_json = reports_dir / f"monte_carlo_summary_{tag}.json"
         if mc_json.exists():
             mc_data = json.loads(mc_json.read_text(encoding="utf-8"))
             rec["sim_points_mae"] = float(mc_data["points_mae"])
             rec["sim_rank_spearman"] = float(mc_data["rank_spearman"])
             rec["completed_sim"] = True
-        elif phase_id == 1 and (reports_dir / "simulated_league_table_2025_26.csv").exists() and not (reports_dir / "monte_carlo_summary_phase2_v1.json").exists():
-            sim_tbl = pd.read_csv(reports_dir / "simulated_league_table_2025_26.csv")
-            if {"exp_points", "actual_points", "sim_rank", "actual_rank"}.issubset(sim_tbl.columns):
-                from scipy.stats import spearmanr
-                rec["sim_points_mae"] = float(np.mean(np.abs(sim_tbl["exp_points"] - sim_tbl["actual_points"])))
-                rho_r: Any = spearmanr(sim_tbl["sim_rank"].to_numpy(), sim_tbl["actual_rank"].to_numpy())
-                rec["sim_rank_spearman"] = float(rho_r.statistic)
+        else:
+            recovered = _recover_mc_from_log(str(rec["test_champ_name"]))
+            if recovered is not None:
+                rec["sim_points_mae"], rec["sim_rank_spearman"] = recovered
                 rec["completed_sim"] = True
 
         records.append(rec)
@@ -307,7 +388,6 @@ def plot_cross_phase_models_and_sim(
     """Chart 27: All 10 Model Families Validation Heatmap across Phases 1-3 + Monte Carlo Table Accuracy."""
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.8, 6.8), gridspec_kw={"width_ratios": [1.28, 1.0]})
 
-    # Left Panel: Model-family x Phase heatmap (shows how each algorithm scales from 5 -> 10 -> 20 seasons)
     disp_idx = [m.replace("Ensemble: ", "Ens: ") for m in family_matrix.index]
     mat_vals = family_matrix.to_numpy(dtype=float)
     annot = np.where(
@@ -315,7 +395,6 @@ def plot_cross_phase_models_and_sim(
         "Pending",
         np.vectorize(lambda v: f"{v:.4f}" if not np.isnan(v) else "Pending")(mat_vals),
     )
-    # Fill NaNs with neutral value only for background shading while masking pending cells cleanly
     finite_vals = mat_vals[~np.isnan(mat_vals)]
     vmin = float(finite_vals.min()) - 0.003 if len(finite_vals) > 0 else 0.965
     vmax = min(1.015, float(finite_vals.max()) + 0.005) if len(finite_vals) > 0 else 1.010
@@ -338,7 +417,6 @@ def plot_cross_phase_models_and_sim(
     ax1.set_title("Model-Family Scaling Matrix Across Phases (Val 2024-25)", pad=10, fontweight="bold")
     ax1.tick_params(axis="y", rotation=0)
 
-    # Right Panel: Level B Monte Carlo 2025-26 Season Table Accuracy (Points MAE & Spearman Rank rho)
     x = np.arange(len(records))
     labels = [str(r["short_label"]) for r in records]
     for i, r in enumerate(records):
@@ -371,6 +449,91 @@ def plot_cross_phase_models_and_sim(
     )
     fig.subplots_adjust(top=0.82, bottom=0.12, left=0.16, right=0.98, wspace=0.25)
     return save_fig(fig, out_dir / "27_cross_phase_models_and_simulation.png", logger)
+
+
+def plot_cross_phase_test_hybrid(
+    records: list[dict[str, Any]],
+    out_dir: Path,
+    logger,
+) -> Path:
+    """Chart 28: Single, clean Hybrid (Bars + Connected Trend Line) chart of 2025-26 Test performance across phases."""
+    fig, ax = plt.subplots(figsize=(10.6, 5.8))
+
+    x = np.arange(len(records), dtype=float)
+    x_labels = [
+        f"Phase {r['phase_id']} ({len(PHASE_DEFINITIONS[int(r['phase_id'])]['seasons'])} Seasons)"  # type: ignore[arg-type]
+        for r in records
+    ]
+    w = 0.28
+    off = w / 2.0
+
+    xs_s: list[float] = []
+    ys_s: list[float] = []
+    xs_e: list[float] = []
+    ys_e: list[float] = []
+
+    t_mkt_vals = [float(r["test_market_ll"]) for r in records if not np.isnan(r["test_market_ll"])]
+    mkt_ll = t_mkt_vals[0] if t_mkt_vals else 1.01525
+
+    for i, r in enumerate(records):
+        if r["completed_test"]:
+            s_ll = float(r["test_single_ll"])
+            e_ll = float(r["test_ens_ll"])
+
+            if not np.isnan(s_ll):
+                xs_s.append(float(i) - off)
+                ys_s.append(s_ll)
+                ax.bar(i - off, s_ll, w, color=HOME_COLOR, alpha=0.28, edgecolor=HOME_COLOR, linewidth=1.5, zorder=2)
+                ax.text(
+                    i - off, s_ll + 0.0020, f"{s_ll:.4f}",
+                    ha="center", va="bottom", fontsize=9.5, fontweight="bold", color=HOME_COLOR,
+                )
+
+            if not np.isnan(e_ll):
+                xs_e.append(float(i) + off)
+                ys_e.append(e_ll)
+                ax.bar(i + off, e_ll, w, color=ACCENT_GREEN, alpha=0.28, edgecolor=ACCENT_GREEN, linewidth=1.5, zorder=2)
+                ax.text(
+                    i + off, e_ll + 0.0020, f"{e_ll:.4f}",
+                    ha="center", va="bottom", fontsize=9.5, fontweight="bold", color=ACCENT_GREEN,
+                )
+        else:
+            ax.bar(i, 1.052, w * 1.7, color="#F1F5F9", edgecolor="#CBD5E1", linestyle="--", zorder=1)
+            ax.text(
+                i, 1.026, f"Pending\n(Phase {r['phase_id']})",
+                ha="center", va="center", fontsize=9.2, fontweight="bold", color=MUTED_GRAY,
+            )
+
+    if xs_s:
+        ax.plot(
+            xs_s, ys_s, color=HOME_COLOR, marker="o", markersize=8.5, linewidth=2.4,
+            label="Best Single Model", zorder=4,
+        )
+    if xs_e:
+        ax.plot(
+            xs_e, ys_e, color=ACCENT_GREEN, marker="o", markersize=8.5, linewidth=2.4,
+            label="Best Ensemble", zorder=4,
+        )
+
+    ax.axhline(
+        mkt_ll, color=ACCENT_AMBER, linestyle="--", linewidth=1.6,
+        label=f"Bookmaker Odds Benchmark ({mkt_ll:.4f})", zorder=3,
+    )
+
+    ax.set_xticks(x)
+    ax.set_xticklabels(x_labels, fontsize=10.5, fontweight="bold")
+    ax.set_ylim(1.000, 1.065)
+    ax.set_ylabel("2025-26 Test Log Loss (↓ Lower is Better)", fontsize=10.5)
+    ax.legend(loc="upper right", frameon=True, fontsize=9.5)
+    ax.grid(axis="x", visible=False)
+
+    add_header_and_footer(
+        fig,
+        "2025-26 Test-Set Performance Across Phases",
+        "Comparing Best Single Model vs. Best Ensemble across 5, 10, and 20 Premier League seasons",
+    )
+    fig.subplots_adjust(top=0.83, bottom=0.13, left=0.09, right=0.97)
+    return save_fig(fig, out_dir / "28_cross_phase_test_scaling.png", logger)
 
 
 def write_cross_phase_documents(
@@ -416,7 +579,30 @@ def write_cross_phase_documents(
 
     lines.extend([
         "",
-        "## 2. Phase-to-Phase Findings & Horizon Verdict",
+        "## 2. Locked `2025-26` Test-Set Finalist Scaling (Single vs. Ensemble Across Phases)",
+        "",
+        "| Phase | Best Single on Test (`LL` / `Acc` / `ECE`) | Best Ensemble on Test (`LL` / `Acc` / `ECE`) | Market Edge Captured (Champion) |",
+        "|---|---|---|---|",
+    ])
+    for r in records:
+        if r["completed_test"]:
+            s_str = (
+                f"{r['test_single_name']}: `{r['test_single_ll']:.4f}` / `{r['test_single_acc']*100:.1f}%` / `{r['test_single_ece']:.4f}`"
+                if not np.isnan(r["test_single_ll"]) else "-"
+            )
+            e_str = (
+                f"{r['test_ens_name'].replace('Ensemble: ', '')}: `{r['test_ens_ll']:.4f}` / `{r['test_ens_acc']*100:.1f}%` / `{r['test_ens_ece']:.4f}`"
+                if not np.isnan(r["test_ens_ll"]) else "-"
+            )
+            denom = max(1e-6, float(r["test_prior_ll"]) - float(r["test_market_ll"]))
+            edge_pct = max(0.0, (float(r["test_prior_ll"]) - float(r["test_champ_ll"])) / denom * 100.0)
+            lines.append(f"| **{r['short_label']}** | {s_str} | {e_str} | `{edge_pct:.1f}%` of Bookmaker Edge |")
+        else:
+            lines.append(f"| **{r['short_label']}** | _Pending_ | _Pending_ | - |")
+
+    lines.extend([
+        "",
+        "## 3. Phase-to-Phase Findings & Horizon Verdict",
         "",
     ])
     if len(done_tests) >= 2:
@@ -428,24 +614,25 @@ def write_cross_phase_documents(
         )
         for r in done_tests:
             if r["phase_id"] != p1["phase_id"]:
-                delta_ll = float(r["test_champ_ll"]) - float(p1["test_champ_ll"])
-                direction = "improved (lowered)" if delta_ll < 0 else "increased"
+                delta_champ = float(r["test_champ_ll"]) - float(p1["test_champ_ll"])
+                delta_single = float(r["test_single_ll"]) - float(p1["test_single_ll"])
                 decay_note = (
                     f" (optimal recency decay = `{r['best_single_recency_decay']:.2f}` per season)"
                     if not np.isnan(r["best_single_recency_decay"])
                     else ""
                 )
                 lines.append(
-                    f"- **{r['short_label']} vs. {p1['short_label']}:** Test Log Loss {direction} by `{delta_ll:+.4f}`{decay_note}."
+                    f"- **{r['short_label']} vs. {p1['short_label']}:** Best Single Model Test Log Loss changed by `{delta_single:+.4f}` "
+                    f"(ECE `{p1['test_single_ece']:.4f}` → `{r['test_single_ece']:.4f}`), while Test Champion Log Loss changed by `{delta_champ:+.4f}`{decay_note}."
                 )
     else:
         lines.append(
-            "- **Phase 1 Baseline Established:** Once you switch `ACTIVE_PHASE` to `2` (10 seasons) or `3` (20 seasons) in `scripts/config.py` and re-run the pipeline, this section automatically computes exact Phase 1 vs. Phase 2 vs. Phase 3 Log-Loss, ECE, Recency-Decay, and Monte Carlo Points-MAE deltas!"
+            "- **Phase 1 Baseline Established:** Switch `ACTIVE_PHASE` to `2` or `3` in `scripts/config.py` and re-run to populate multi-phase Test deltas."
         )
 
     lines.extend([
         "",
-        "## 3. Model-Family Validation (`2024-25`) Log-Loss Matrix Across Phases",
+        "## 4. Model-Family Validation (`2024-25`) Log-Loss Matrix Across Phases",
         "",
         "| Model / Ensemble Family | Phase 1 (5s) | Phase 2 (10s) | Phase 3 (20s) |",
         "|---|---:|---:|---:|",
@@ -474,49 +661,53 @@ def generate_phase_comparison(
     records, family_matrix = collect_cross_phase_records(reports_dir)
     chart26 = plot_cross_phase_benchmark(records, out_dir, logger)
     chart27 = plot_cross_phase_models_and_sim(records, family_matrix, out_dir, logger)
+    chart28 = plot_cross_phase_test_hybrid(records, out_dir, logger)
     md_path, csv_path = write_cross_phase_documents(records, family_matrix, reports_dir)
 
     if show_ui:
         print_banner(
-            "06_plot_phase_comparison — Cross-Phase Charts (26-27) & Executive Report",
-            [f"[cyan]Comparing Phase 1 (5s) vs. Phase 2 (10s) vs. Phase 3 (20s) -> Charts 26 & 27 + Report MD/CSV[/cyan]"],
+            "06_plot_phase_comparison — Cross-Phase Charts (26-28) & Executive Report",
+            [f"[cyan]Comparing Phase 1 (5s) vs. Phase 2 (10s) vs. Phase 3 (20s) -> Charts 26, 27, 28 + Report MD/CSV[/cyan]"],
             border_style="bright_yellow",
         )
         tbl = make_table(
-            f"Cross-Phase Premier League Horizon Scoreboard ({time.monotonic() - started:.2f}s)",
+            f"Cross-Phase Premier League Test & Horizon Scoreboard ({time.monotonic() - started:.2f}s)",
             [
                 ("Phase", "left", "bold"),
-                ("Train Matches", "right", "dim"),
-                ("Best Val Single", "left", "cyan"),
-                ("Best Val Ensemble", "left", "green"),
+                ("Train", "right", "dim"),
+                ("Test Single (LL / ECE)", "left", "cyan"),
+                ("Test Ensemble (LL / ECE)", "left", "green"),
                 ("2025-26 Test Champion", "left", "bold magenta"),
-                ("Test LL ↓", "right", "bold green"),
                 ("Sim MAE ↓", "right", "yellow"),
             ],
         )
         for r in records:
-            s_str = f"{r['best_single_name']} ({r['best_single_val_ll']:.4f})" if r["completed_val"] else f"Pending (EPL_PHASE={r['phase_id']})"
-            e_str = f"{r['best_ens_name'].replace('Ensemble: ', '')} ({r['best_ens_val_ll']:.4f})" if not np.isnan(r["best_ens_val_ll"]) else "-"
-            tc_str = str(r["test_champ_name"]) if r["completed_test"] else "-"
-            tl_str = f"{r['test_champ_ll']:.4f}" if r["completed_test"] else "-"
+            ts_str = (
+                f"{_short_model_name(str(r['test_single_name']))} ({r['test_single_ll']:.4f} / {r['test_single_ece']:.3f})"
+                if not np.isnan(r["test_single_ll"]) else f"Pending (EPL_PHASE={r['phase_id']})"
+            )
+            te_str = (
+                f"{_short_model_name(str(r['test_ens_name']))} ({r['test_ens_ll']:.4f} / {r['test_ens_ece']:.3f})"
+                if not np.isnan(r["test_ens_ll"]) else "-"
+            )
+            tc_str = f"{r['test_champ_name']} ({r['test_champ_ll']:.4f})" if r["completed_test"] else "-"
             mae_str = f"{r['sim_points_mae']:.2f} pts" if r["completed_sim"] else "-"
             tbl.add_row(
                 str(r["short_label"]),
                 f"{int(r['train_matches']):,}",
-                s_str,
-                e_str,
+                ts_str,
+                te_str,
                 tc_str,
-                tl_str,
                 mae_str,
             )
         console.print()
         console.print(tbl)
-        console.print(f"[bold green]✔ Exported cross-phase charts  ->[/bold green] {chart26.name}, {chart27.name}")
+        console.print(f"[bold green]✔ Exported cross-phase charts  ->[/bold green] {chart26.name}, {chart27.name}, {chart28.name}")
         console.print(f"[bold green]✔ Exported cross-phase report  ->[/bold green] {md_path}")
         console.print(f"[bold green]✔ Exported cross-phase CSV     ->[/bold green] {csv_path}")
         console.print(f"[dim]Full log -> {LOGS_DIR / '06_plot_phase_comparison.log'}[/dim]\n")
 
-    return {"chart26": chart26, "chart27": chart27, "report_md": md_path, "report_csv": csv_path}
+    return {"chart26": chart26, "chart27": chart27, "chart28": chart28, "report_md": md_path, "report_csv": csv_path}
 
 
 def main() -> None:
