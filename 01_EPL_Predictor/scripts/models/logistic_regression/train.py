@@ -20,10 +20,10 @@ for path in (PROJECT_ROOT, SCRIPTS_DIR):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from scripts.config import RANDOM_SEED
+from scripts.config import ACTIVE_PHASE, RANDOM_SEED
 from scripts.evaluation.calibration import compute_ece
 from scripts.evaluation.metrics import evaluate_predictions, record_experiment
-from scripts.evaluation.splits import get_phase1_splits
+from scripts.evaluation.splits import compute_recency_weights, get_phase1_splits
 from scripts.models.common import (
     get_compact_features,
     get_top_signal_features,
@@ -60,29 +60,32 @@ def main() -> None:
         ("compact22", compact_cols),
     ]
     alpha_grid = [80.0, 120.0, 140.0, 160.0, 180.0, 220.0, 260.0, 320.0, 400.0]
-    trials = [(fs_name, cols, a) for fs_name, cols in feature_sets for a in alpha_grid]
+    decay_grid = (0.0,) if ACTIVE_PHASE == 1 else (0.0, 0.08, 0.16)
+    trials = [(fs_name, cols, a, dec) for fs_name, cols in feature_sets for a in alpha_grid for dec in decay_grid]
 
     best: dict[str, Any] | None = None
     with make_progress() as progress:
         task = progress.add_task("[bold cyan]Fine-Tuning Logistic Regression[/bold cyan]", total=len(trials))
-        for fs_name, cols, alpha_val in trials:
+        for fs_name, cols, alpha_val, decay in trials:
+            sample_w = compute_recency_weights(split.meta_train, decay)
             pipe = Pipeline([
                 ("imputer", SimpleImputer(strategy="median")),
                 ("scaler", StandardScaler()),
                 ("clf", LogisticRegression(alpha=alpha_val, solver="lbfgs", max_iter=1000, random_state=RANDOM_SEED)),
             ])
-            pipe.fit(split.X_train.loc[:, cols], y_train)
+            pipe.fit(split.X_train.loc[:, cols], y_train, clf__sample_weight=sample_w)
             val_proba = np.asarray(pipe.predict_proba(split.X_val.loc[:, cols]), dtype=np.float64)
             val_m = evaluate_predictions(y_val, val_proba)
-            logger.info("Trial | features=%s(%d) alpha=%s | val_log_loss=%.5f val_acc=%.4f",
-                        fs_name, len(cols), alpha_val, val_m["log_loss"], val_m["accuracy"])
+            logger.info("Trial | features=%s(%d) alpha=%s decay=%.2f | val_log_loss=%.5f val_acc=%.4f",
+                        fs_name, len(cols), alpha_val, decay, val_m["log_loss"], val_m["accuracy"])
 
             if best is None or val_m["log_loss"] < best["val_metrics"]["log_loss"]:
                 tr_proba = np.asarray(pipe.predict_proba(split.X_train.loc[:, cols]), dtype=np.float64)
                 best = {
                     "pipe": pipe,
                     "cols": cols,
-                    "params": {"feature_set": fs_name, "n_features": len(cols), "alpha": alpha_val},
+                    "recency_decay": decay,
+                    "params": {"feature_set": fs_name, "n_features": len(cols), "alpha": alpha_val, "recency_decay": decay},
                     "train_metrics": evaluate_predictions(y_train, tr_proba),
                     "val_metrics": val_m,
                     "val_proba": val_proba,
@@ -97,7 +100,10 @@ def main() -> None:
     logger.info("Top Home-Win standardized coefficients: %s", top_str)
 
     ece_val = float(compute_ece(y_val, best["val_proba"])["macro_ece"])
-    model_path = save_model_artifact("logistic_regression", {"pipeline": best["pipe"], "features": best["cols"]})
+    model_path = save_model_artifact(
+        "logistic_regression",
+        {"pipeline": best["pipe"], "features": best["cols"], "recency_decay": best["recency_decay"]},
+    )
     preds_path = save_val_predictions("logistic_regression", split.meta_val, y_val, best["val_proba"])
     record_experiment("Logistic Regression", "val", best["val_metrics"], best["params"], ece=ece_val, logger=logger)
 

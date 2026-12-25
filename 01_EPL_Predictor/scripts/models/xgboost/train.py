@@ -16,10 +16,10 @@ for path in (PROJECT_ROOT, SCRIPTS_DIR):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from scripts.config import RANDOM_SEED
+from scripts.config import ACTIVE_PHASE, RANDOM_SEED
 from scripts.evaluation.calibration import compute_ece
 from scripts.evaluation.metrics import evaluate_predictions, record_experiment
-from scripts.evaluation.splits import get_phase1_splits
+from scripts.evaluation.splits import compute_recency_weights, get_phase1_splits
 from scripts.models.common import (
     get_compact_features,
     get_top_signal_features,
@@ -68,20 +68,23 @@ def main() -> None:
     compact_cols = get_compact_features(split.feature_cols)
     feature_sets: list[tuple[str, list[str]]] = [("top15", top15_cols), ("compact22", compact_cols)]
 
+    decay_grid = (0.0,) if ACTIVE_PHASE == 1 else (0.0, 0.08, 0.16)
     trials = [
-        (fs_name, cols, depth, lr, n_est, mcw, lam)
+        (fs_name, cols, depth, lr, n_est, mcw, lam, dec)
         for fs_name, cols in feature_sets
         for depth in (2, 3)
         for lr in (0.025, 0.035)
         for n_est in (220, 280, 340)
         for mcw in (12, 15, 22)
         for lam in (5.0, 8.0, 14.0)
+        for dec in decay_grid
     ]
 
     best: dict[str, Any] | None = None
     with make_progress() as progress:
         task = progress.add_task("[bold yellow]Fine-Tuning XGBoost[/bold yellow]", total=len(trials))
-        for fs_name, cols, depth, lr, n_est, mcw, lam in trials:
+        for fs_name, cols, depth, lr, n_est, mcw, lam, decay in trials:
+            sample_w = compute_recency_weights(split.meta_train, decay)
             clf: Any = XGBClassifier(
                 objective="multi:softprob",
                 num_class=3,
@@ -96,7 +99,7 @@ def main() -> None:
                 random_state=RANDOM_SEED,
                 n_jobs=-1,
             )
-            clf.fit(split.X_train.loc[:, cols], y_train)
+            clf.fit(split.X_train.loc[:, cols], y_train, sample_weight=sample_w)
             val_proba = np.asarray(clf.predict_proba(split.X_val.loc[:, cols]), dtype=np.float64)
             val_m = evaluate_predictions(y_val, val_proba)
 
@@ -105,6 +108,7 @@ def main() -> None:
                 best = {
                     "model": clf,
                     "cols": cols,
+                    "recency_decay": decay,
                     "params": {
                         "feature_set": fs_name,
                         "n_features": len(cols),
@@ -113,6 +117,7 @@ def main() -> None:
                         "n_estimators": n_est,
                         "min_child_weight": mcw,
                         "reg_lambda": lam,
+                        "recency_decay": decay,
                     },
                     "train_metrics": evaluate_predictions(y_train, tr_proba),
                     "val_metrics": val_m,
@@ -122,7 +127,10 @@ def main() -> None:
 
     assert best is not None
     ece_val = float(compute_ece(y_val, best["val_proba"])["macro_ece"])
-    model_path = save_model_artifact("xgboost", {"pipeline": best["model"], "features": best["cols"]})
+    model_path = save_model_artifact(
+        "xgboost",
+        {"pipeline": best["model"], "features": best["cols"], "recency_decay": best["recency_decay"]},
+    )
     preds_path = save_val_predictions("xgboost", split.meta_val, y_val, best["val_proba"])
     record_experiment("XGBoost", "val", best["val_metrics"], best["params"], ece=ece_val, logger=logger)
 

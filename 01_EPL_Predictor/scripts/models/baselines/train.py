@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import pandas as pd
 from sklearn.dummy import DummyClassifier
 from sklearn.linear_model import LogisticRegression
 from sklearn.pipeline import Pipeline
@@ -21,7 +22,7 @@ for path in (PROJECT_ROOT, SCRIPTS_DIR):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from scripts.config import LOGS_DIR, RANDOM_SEED
+from scripts.config import FEATURE_SET_VERSION, LOGS_DIR, PHASE, RANDOM_SEED
 from scripts.evaluation.calibration import compute_ece
 from scripts.evaluation.metrics import (
     LEADERBOARD_PATH,
@@ -39,23 +40,37 @@ def main() -> None:
     parser.add_argument(
         "--reset-leaderboard",
         action="store_true",
-        help="Clear existing experiment_leaderboard.csv and stale models/ artifacts before starting",
+        help="Clear current phase rows in experiment_leaderboard.csv and stale models/ artifacts",
+    )
+    parser.add_argument(
+        "--reset-all-phases",
+        action="store_true",
+        help="Delete experiment_leaderboard.csv completely across all phases",
     )
     args = parser.parse_args()
 
     started = time.monotonic()
     logger = get_file_logger("train_baselines", "train_baselines")
     print_banner(
-        "baselines/train.py — Phase 1 Reference Floor & Ceiling Baselines",
-        ["[cyan]Train (2021-22..2023-24) -> Evaluate on Validation (2024-25)[/cyan]"],
+        f"baselines/train.py — Reference Floor & Ceiling Baselines ({FEATURE_SET_VERSION})",
+        [f"[cyan]{PHASE} -> Evaluate on Validation (2024-25)[/cyan]"],
         border_style="bright_black",
     )
 
-    if args.reset_leaderboard:
-        if LEADERBOARD_PATH.exists():
-            LEADERBOARD_PATH.unlink()
+    if args.reset_all_phases and LEADERBOARD_PATH.exists():
+        LEADERBOARD_PATH.unlink()
         removed = clean_stale_model_artifacts()
-        logger.info("Reset leaderboard & removed %d stale model/prediction artifacts", removed)
+        logger.info("Deleted full leaderboard across all phases & removed %d artifacts", removed)
+    elif args.reset_leaderboard:
+        if LEADERBOARD_PATH.exists():
+            existing = pd.read_csv(LEADERBOARD_PATH)
+            kept = existing[existing["feature_set_version"] != FEATURE_SET_VERSION]
+            if kept.empty:
+                LEADERBOARD_PATH.unlink()
+            else:
+                kept.to_csv(LEADERBOARD_PATH, index=False)
+        removed = clean_stale_model_artifacts()
+        logger.info("Reset leaderboard for %s & removed %d stale model/prediction artifacts", FEATURE_SET_VERSION, removed)
 
     split = get_phase1_splits(allow_test=False, logger=logger)
     X_train, y_train = split.X_train, split.y_train.to_numpy(dtype=int)

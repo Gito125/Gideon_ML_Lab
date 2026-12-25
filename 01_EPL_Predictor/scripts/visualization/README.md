@@ -1,22 +1,13 @@
-# Visualization Scripts (Primary Plotting Suite)
+# Visualization Suite (`Charts 01–26`, 300 DPI)
 
-All charts are generated via reusable Python scripts here and exported to `visualizations/` at **300 DPI**.
+All charts share the colorblind-safe Okabe-Ito publication theme in `viz_style.py`, scale adaptively across **5 seasons (Phase 1)**, **10 seasons (Phase 2)**, and **20 seasons (Phase 3)**, and export at **300 DPI** into `visualizations/`:
 
-## Visual Quality Standards (Follow in Every Script)
-
-1. **Consistent theme & typography:** Set a clean global style (`sns.set_theme(style="whitegrid", context="talk")` or a custom `matplotlib.rcParams` dict) with readable font sizes (title 14–16pt bold, subtitle 10–11pt muted gray, axis labels 11pt, tick labels 9.5–10pt).
-2. **Colorblind-safe palette:** Use a consistent semantic palette across ALL charts:
-   - Home Win (`H`): Deep Blue (`#0072B2`)
-   - Draw (`D`): Warm Amber/Gray (`#E69F00` or `#7F8C8D`)
-   - Away Win (`A`): Vermilion/Coral (`#D55E00`)
-   - Reference / Baseline lines: Charcoal dashed (`#333333`)
-3. **Remove chartjunk:** Despine top and right axes (`sns.despine()`), use subtle light-gray gridlines (`alpha=0.3`), and avoid 3D effects or cluttered legends—prefer **direct labels** on lines/bars where clean.
-4. **Tell a story on every chart:** Include a **takeaway title** (not just "Plot 1"), a **subtitle** stating the season window (`Phase 1: EPL 2021-22 to 2025-26, n=1,900`), and a **footer caption** citing the data source.
-5. **Export cleanly:** Always save with `bbox_inches="tight"`, `dpi=300`, `facecolor="white"`, and call `plt.close(fig)` to prevent memory leaks.
-
-## Script Execution Order
-
-1. `01_plot_eda.py` — Outcome rates by season, home-advantage shift, goal & xG distributions, missing-data audit.
-2. `02_plot_team_strength.py` — Multi-season ClubElo/Custom Elo trajectories, xG vs. actual goals quadrant scatter, promoted-club Elo paths.
-3. `03_plot_features.py` — Clustered feature correlation heatmap, top feature class-separation plots, Train/Val/Test distribution drift checks.
-4. `04_plot_model_comparison.py` — Model leaderboard vs. baselines & bookmaker benchmark, normalized confusion matrices, calibration reliability curves, permutation feature importance.
+1. **`01_plot_eda.py` (`Charts 01–04`):** Adaptive multi-season outcome mix, Home vs. Away goals & SOT distributions, Home-advantage dumbbell breakdown, data completeness audit.
+2. **`02_plot_team_strength.py` (`Charts 05–08`):** Multi-season custom Elo spotlight trajectories, Elo spread by season, Attack vs. Defense quadrant map, newly promoted clubs cold-start curve.
+3. **`03_plot_features.py` (`Charts 09–12`):** Lower-triangle Spearman correlation heatmap (Train), outcome class separation across top 6 features, empirical Elo-diff win probability curves, Train/Val/Test temporal drift audit.
+4. **`04_plot_model_comparison.py` (`Charts 13–16` — Validation `2024-25`):** Phase-filtered model leaderboard vs. Train-Prior floor & Bookmaker ceiling, top-3 normalized confusion matrices, calibration reliability diagrams, Validation log-loss permutation feature importance.
+5. **`05_plot_test_and_champion.py` (`Charts 17–23` — Test `2025-26` Showdown & Champion Spotlight):**
+   - *Finalist Showdown (`17–20`):* Multi-metric Test scorecard, Matchday `1→38` cumulative Log-Loss race, side-by-side Test confusion matrices & probability KDEs, finalist disagreement scatter.
+   - *Solo Champion Spotlight (`21–23`):* Champion calibration vs. Bookmaker Odds, club-by-club Expected vs. Actual `2025-26` points dumbbell, Top 8 High-Confidence Hits vs. Top 8 Shock Upsets.
+6. **`../simulation/monte_carlo.py` (`Charts 24–25` — Level B Season Simulation):** 10,000-run Gamma-Poisson + Dixon-Coles simulated `2025-26` Premier League table with 90% point intervals & UCL/Relegation zones (`24`), and `20×20` finish-position probability matrix (`25`).
+7. **`06_plot_phase_comparison.py` (`Chart 26` — Cross-Phase Historical Horizon Benchmark):** Side-by-side comparison of Phase 1 (`5s`), Phase 2 (`10s`), and Phase 3 (`20s`) on locked `2024-25` Validation and `2025-26` Test.

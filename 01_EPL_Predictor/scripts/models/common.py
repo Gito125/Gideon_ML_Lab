@@ -17,7 +17,7 @@ for path in (PROJECT_ROOT, SCRIPTS_DIR):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from scripts.config import LOGS_DIR, MODELS_DIR
+from scripts.config import LOGS_DIR, MODELS_DIR, TRAIN_SEASONS, VAL_SEASONS
 from scripts.evaluation.metrics import ArrayLike, validate_probabilities
 from scripts.utils.terminal_ui import console, make_table
 
@@ -127,12 +127,18 @@ def render_train_val_report(
     preds_path: Path,
     log_name: str,
 ) -> None:
+    train_lbl = (
+        f"Train ({TRAIN_SEASONS[0][:4]}-{TRAIN_SEASONS[-1][-2:]})"
+        if TRAIN_SEASONS
+        else "Train"
+    )
+    val_lbl = f"Validation ({VAL_SEASONS[0]})" if VAL_SEASONS else "Validation"
     table = make_table(
         f"{title} ({elapsed:.2f}s)",
         [
             ("Metric", "left", "bold"),
-            ("Train (2021-24)", "right", "dim"),
-            ("Validation (2024-25)", "right", "bold cyan"),
+            (train_lbl, "right", "dim"),
+            (val_lbl, "right", "bold cyan"),
         ],
     )
     rows = [

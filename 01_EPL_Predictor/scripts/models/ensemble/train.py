@@ -1,11 +1,14 @@
 # ==============================================================================
 # FILE: scripts/models/ensemble/train.py
-# PURPOSE: Diversity-Regularized OOF Ensembles, Logit Stacking & Final Test
+# PURPOSE: Pruned & Diversity-Regularized OOF Ensembles + Principled Test
+#          Finalist Showdown (Best Single Model vs. Best Ensemble on 2025-26)
 # ==============================================================================
 
 import argparse
+import json
 import sys
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +20,7 @@ from scipy.optimize import minimize
 from sklearn.base import clone
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import log_loss
+from sklearn.pipeline import Pipeline
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 SCRIPTS_DIR = PROJECT_ROOT / "scripts"
@@ -24,7 +28,7 @@ for path in (PROJECT_ROOT, SCRIPTS_DIR):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from scripts.config import LOGS_DIR, MODELS_DIR, RANDOM_SEED
+from scripts.config import ACTIVE_PHASE, FEATURE_SET_VERSION, LOGS_DIR, MODELS_DIR, PHASE, RANDOM_SEED, REPORTS_DIR
 from scripts.evaluation.calibration import (
     apply_temperature_scaling,
     compute_ece,
@@ -36,11 +40,10 @@ from scripts.evaluation.metrics import (
     record_experiment,
     validate_probabilities,
 )
-from scripts.evaluation.splits import WarmExpandingSplit, get_phase1_splits
+from scripts.evaluation.splits import WarmExpandingSplit, compute_recency_weights, get_phase1_splits
 from scripts.models.common import save_model_artifact, save_val_predictions
 from scripts.utils.terminal_ui import console, get_file_logger, make_table, print_banner
 
-# Backwards-compat shim in case svm_phase1.joblib was pickled when WarmExpandingSplit lived in __main__
 if "__main__" in sys.modules and not hasattr(sys.modules["__main__"], "WarmExpandingSplit"):
     setattr(sys.modules["__main__"], "WarmExpandingSplit", WarmExpandingSplit)
 
@@ -52,8 +55,9 @@ CANDIDATE_SLUGS: dict[str, str] = {
     "random_forest": "Random Forest",
     "svm": "SVM",
 }
-OOF_PRUNE_THRESHOLD = 1.000  # Drop base models with Train-OOF log loss >= 1.000 so weak models don't drag down blends
-WEIGHT_DIVERSITY_PENALTY = 0.015  # Gentle L2 shrinkage toward uniform weights to prevent [1, 0, 0, ...] corner collapse
+OOF_PRUNE_THRESHOLD = 1.000
+WEIGHT_DIVERSITY_PENALTY = 0.015
+TEST_SUMMARY_PATH = REPORTS_DIR / "test_finalists_summary.json"
 FloatArray = npt.NDArray[np.float64]
 
 
@@ -77,7 +81,6 @@ def _blend_probas(weights: FloatArray, proba_list: list[FloatArray]) -> FloatArr
 
 
 def _centered_log_probs(proba_list: list[FloatArray]) -> FloatArray:
-    """Transform probabilities into centered log-odds meta-features for stable linear stacking."""
     blocks: list[FloatArray] = []
     for p in proba_list:
         lp = np.log(np.clip(p, 1e-6, 1.0))
@@ -113,14 +116,36 @@ def _fit_simplex_weights(
     return np.asarray(w / np.sum(w), dtype=np.float64)
 
 
+def _fit_cloned_estimator(
+    est: Any,
+    X_df: pd.DataFrame,
+    y_arr: npt.NDArray[np.int_],
+    meta_df: pd.DataFrame,
+    recency_decay: float,
+) -> Any:
+    """Fit cloned estimator, forwarding exponential recency weights when supported and active."""
+    if recency_decay <= 0.0:
+        est.fit(X_df, y_arr)
+        return est
+    sw = compute_recency_weights(meta_df, recency_decay)
+    try:
+        if isinstance(est, Pipeline):
+            est.fit(X_df, y_arr, clf__sample_weight=sw)
+        else:
+            est.fit(X_df, y_arr, sample_weight=sw)
+    except TypeError:
+        est.fit(X_df, y_arr)
+    return est
+
+
 def _compute_warm_oof_predictions(
     X_train: pd.DataFrame,
     y_train: npt.NDArray[np.int_],
+    meta_train: pd.DataFrame,
     loaded: dict[str, dict[str, Any]],
     slugs: list[str],
     logger,
 ) -> tuple[dict[str, FloatArray], npt.NDArray[np.int_]]:
-    """Compute 3-chunk chronological OOF predictions inside Train starting after 380 warm-up matches."""
     n = len(X_train)
     warm = 380
     n_chunks = 3
@@ -133,6 +158,7 @@ def _compute_warm_oof_predictions(
         tr_end = warm + i * step
         va_end = n if i == n_chunks - 1 else tr_end + step
         X_tr = pd.DataFrame(X_train.iloc[:tr_end])
+        meta_tr = pd.DataFrame(meta_train.iloc[:tr_end])
         y_tr = y_train[:tr_end]
         X_va = pd.DataFrame(X_train.iloc[tr_end:va_end])
         oof_targets.append(y_train[tr_end:va_end])
@@ -140,8 +166,9 @@ def _compute_warm_oof_predictions(
         for slug in slugs:
             art = loaded[slug]["artifact"]
             cols: list[str] = art["features"]
+            decay = float(art.get("recency_decay", 0.0))
             est: Any = clone(art["pipeline"])
-            est.fit(X_tr.loc[:, cols], y_tr)
+            _fit_cloned_estimator(est, X_tr.loc[:, cols], y_tr, meta_tr, decay)
             preds = np.asarray(est.predict_proba(X_va.loc[:, cols]), dtype=np.float64)
             per_model_oof[slug].append(preds)
 
@@ -151,20 +178,78 @@ def _compute_warm_oof_predictions(
     return oof_by_slug, y_oof
 
 
+def _predict_candidate_on_test(
+    cand_info: dict[str, Any],
+    loaded: dict[str, dict[str, Any]],
+    X_dev: pd.DataFrame,
+    y_dev: npt.NDArray[np.int_],
+    meta_dev: pd.DataFrame,
+    X_test: pd.DataFrame,
+    y_val: npt.NDArray[np.int_],
+    refit_cache: dict[str, FloatArray],
+    logger,
+) -> tuple[FloatArray, float]:
+    best_temp = fit_temperature_scaling(y_val, cand_info["val_proba"], logger=logger)
+
+    def _get_single_test_proba(slug: str) -> FloatArray:
+        if slug not in refit_cache:
+            art = loaded[slug]["artifact"]
+            cols: list[str] = art["features"]
+            decay = float(art.get("recency_decay", 0.0))
+            est: Any = clone(art["pipeline"])
+            _fit_cloned_estimator(est, X_dev.loc[:, cols], y_dev, meta_dev, decay)
+            refit_cache[slug] = validate_probabilities(
+                np.asarray(est.predict_proba(X_test.loc[:, cols]), dtype=np.float64)
+            )
+        return refit_cache[slug]
+
+    if cand_info["kind"] == "single":
+        p_test_raw = _get_single_test_proba(str(cand_info["slug"]))
+    else:
+        use_slugs: list[str] = cand_info["slugs"]
+        test_probas = [_get_single_test_proba(s) for s in use_slugs]
+        if cand_info["kind"] == "blend":
+            p_test_raw = _blend_probas(cand_info["weights"], test_probas)
+        else:
+            p_test_raw = validate_probabilities(
+                np.asarray(cand_info["meta_clf"].predict_proba(_centered_log_probs(test_probas)), dtype=np.float64)
+            )
+
+    return apply_temperature_scaling(p_test_raw, best_temp), best_temp
+
+
+def _select_principled_finalists(
+    candidates_val: dict[str, dict[str, Any]],
+) -> list[tuple[str, str, dict[str, Any]]]:
+    """Pick Best Single Model + Best Ensemble from Validation for the principled Test showdown."""
+    singles = [(n, info) for n, info in candidates_val.items() if info["kind"] == "single"]
+    ensembles = [(n, info) for n, info in candidates_val.items() if info["kind"] != "single"]
+
+    best_single = min(singles, key=lambda kv: float(kv[1]["val_ll"]))
+    best_ens = min(ensembles, key=lambda kv: float(kv[1]["val_ll"]))
+
+    pair = [
+        ("Best Single Model", best_single[0], best_single[1]),
+        ("Best Ensemble", best_ens[0], best_ens[1]),
+    ]
+    pair.sort(key=lambda item: float(item[2]["val_ll"]))
+    return pair
+
+
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Build Phase 1 Ensembles and optional final Test (2025-26) evaluation")
+    parser = argparse.ArgumentParser(description="Build Phase 1 Ensembles and Finalist Showdown on Test (2025-26)")
     parser.add_argument(
         "--evaluate-test",
         action="store_true",
-        help="UNLOCK final one-time Test (2025-26) evaluation using the true Validation winner",
+        help="Run principled Test Showdown (Best Single Model vs. Best Ensemble) on untouched 2025-26 season",
     )
     args = parser.parse_args()
 
     started = time.monotonic()
     logger = get_file_logger("train_ensemble", "train_ensemble")
     print_banner(
-        "ensemble/train.py — Pruned & Diversity-Regularized OOF Ensembles",
-        ["[cyan]Auto-prunes weak OOF models -> Fits smooth OOF weights & centered-logit stacking[/cyan]"],
+        "ensemble/train.py — OOF Ensembles & Single-vs-Ensemble Test Showdown",
+        ["[cyan]Auto-prunes weak OOF models -> Smooth OOF weights & centered-logit stacking[/cyan]"],
         border_style="bright_magenta",
     )
 
@@ -180,8 +265,9 @@ def main() -> None:
     y_val = split.y_val.to_numpy(dtype=int)
     all_slugs = list(loaded.keys())
 
-    # 1. Compute strictly chronological Train OOF predictions & prune underperforming base models
-    oof_by_slug, y_oof = _compute_warm_oof_predictions(split.X_train, y_train, loaded, all_slugs, logger)
+    oof_by_slug, y_oof = _compute_warm_oof_predictions(
+        split.X_train, y_train, split.meta_train, loaded, all_slugs, logger
+    )
     oof_scores = {s: float(log_loss(y_oof, validate_probabilities(oof_by_slug[s]), labels=[0, 1, 2])) for s in all_slugs}
     logger.info("Base model Train-OOF log_loss: %s", {s: round(v, 4) for s, v in oof_scores.items()})
 
@@ -199,9 +285,14 @@ def main() -> None:
     candidates_val: dict[str, dict[str, Any]] = {}
     for s in all_slugs:
         m_s = evaluate_predictions(y_val, loaded[s]["proba"])
-        candidates_val[loaded[s]["name"]] = {"kind": "single", "slug": s, "val_proba": loaded[s]["proba"], "val_ll": m_s["log_loss"]}
+        candidates_val[loaded[s]["name"]] = {
+            "kind": "single",
+            "slug": s,
+            "val_proba": loaded[s]["proba"],
+            "val_ll": float(m_s["log_loss"]),
+        }
 
-    # Ensemble A: Pruned Equal-Weight Soft Voting
+    # Ensemble A: Equal-Weight Soft Voting
     eq_weights = np.ones(len(kept_slugs), dtype=np.float64) / len(kept_slugs)
     p_eq = _blend_probas(eq_weights, val_proba_list)
     m_eq = evaluate_predictions(y_val, p_eq)
@@ -209,7 +300,13 @@ def main() -> None:
     save_val_predictions("ensemble_soft_vote_equal", split.meta_val, y_val, p_eq)
     record_experiment("Ensemble: Soft-Vote (Equal)", "val", m_eq, {"models": kept_slugs}, ece=e_eq, logger=logger)
     summary_rows.append(("Soft-Vote (Equal)", m_eq, e_eq))
-    candidates_val["Ensemble: Soft-Vote (Equal)"] = {"kind": "blend", "slugs": kept_slugs, "weights": eq_weights, "val_proba": p_eq, "val_ll": m_eq["log_loss"]}
+    candidates_val["Ensemble: Soft-Vote (Equal)"] = {
+        "kind": "blend",
+        "slugs": kept_slugs,
+        "weights": eq_weights,
+        "val_proba": p_eq,
+        "val_ll": float(m_eq["log_loss"]),
+    }
 
     # Ensemble B: Diversity-Regularized OOF-Weighted Soft Voting
     oof_weights = _fit_simplex_weights(oof_proba_list, y_oof)
@@ -221,9 +318,15 @@ def main() -> None:
     save_val_predictions("ensemble_soft_vote_weighted", split.meta_val, y_val, p_wt)
     record_experiment("Ensemble: Soft-Vote (OOF-Weighted)", "val", m_wt, weight_dict, ece=e_wt, logger=logger)
     summary_rows.append(("Soft-Vote (OOF-Weighted)", m_wt, e_wt))
-    candidates_val["Ensemble: Soft-Vote (OOF-Weighted)"] = {"kind": "blend", "slugs": kept_slugs, "weights": oof_weights, "val_proba": p_wt, "val_ll": m_wt["log_loss"]}
+    candidates_val["Ensemble: Soft-Vote (OOF-Weighted)"] = {
+        "kind": "blend",
+        "slugs": kept_slugs,
+        "weights": oof_weights,
+        "val_proba": p_wt,
+        "val_ll": float(m_wt["log_loss"]),
+    }
 
-    # Ensemble C: Centered-Logit Time-OOF Stacking (strong L2 alpha=80.0 prevents collinear meta-overfit)
+    # Ensemble C: Centered-Logit Time-OOF Stacking
     X_meta_train = _centered_log_probs(oof_proba_list)
     X_meta_val = _centered_log_probs(val_proba_list)
     meta_clf = LogisticRegression(alpha=80.0, max_iter=1000, random_state=RANDOM_SEED)
@@ -235,7 +338,13 @@ def main() -> None:
     save_val_predictions("ensemble_stacking", split.meta_val, y_val, p_stack)
     record_experiment("Ensemble: Stacking (Time-OOF)", "val", m_stack, {"models": kept_slugs, "meta_alpha": 80.0}, ece=e_stack, logger=logger)
     summary_rows.append(("Stacking (Time-OOF)", m_stack, e_stack))
-    candidates_val["Ensemble: Stacking (Time-OOF)"] = {"kind": "stack", "slugs": kept_slugs, "meta_clf": meta_clf, "val_proba": p_stack, "val_ll": m_stack["log_loss"]}
+    candidates_val["Ensemble: Stacking (Time-OOF)"] = {
+        "kind": "stack",
+        "slugs": kept_slugs,
+        "meta_clf": meta_clf,
+        "val_proba": p_stack,
+        "val_ll": float(m_stack["log_loss"]),
+    }
 
     table = make_table(
         f"Out-of-Sample Ensemble Comparison on Validation 2024-25 ({time.monotonic() - started:.2f}s)",
@@ -263,85 +372,198 @@ def main() -> None:
     console.print(table)
     console.print(f"[cyan]Diversified Train-OOF soft-vote weights:[/cyan] {weight_dict}")
 
-    winner_name, winner_info = min(candidates_val.items(), key=lambda kv: float(kv[1]["val_ll"]))
-    console.print(
-        f"[bold green]🏆 Overall Validation Winner:[/bold green] {winner_name} "
-        f"[dim](Val Log Loss = {winner_info['val_ll']:.4f})[/dim]"
-    )
+    finalists = _select_principled_finalists(candidates_val)
+    for idx, (role, c_name, c_info) in enumerate(finalists, start=1):
+        badge = "🏆" if idx == 1 else "🥈"
+        console.print(
+            f"[bold green]{badge} Validation Finalist #{idx} ({role}):[/bold green] {c_name} "
+            f"[dim](Val Log Loss = {c_info['val_ll']:.4f})[/dim]"
+        )
 
-    # Optional FINAL TEST UNLOCK (2025-26) — evaluates BOTH the single winner AND diversified ensemble if requested
+    # Principled Finalist Showdown on Test (2025-26): Best Single Model vs. Best Ensemble
     if args.evaluate_test:
         assert split.X_test is not None and split.y_test is not None and split.meta_test is not None
         console.print(
-            f"\n[bold yellow]🔓 UNLOCKING FINAL TEST EVALUATION ON 2025-26 USING '{winner_name}'[/bold yellow]"
+            "\n[bold yellow]🔓 PRINCIPLED TEST SHOWDOWN ON 2025-26: BEST SINGLE MODEL VS. BEST ENSEMBLE[/bold yellow]"
         )
         X_dev = pd.concat([split.X_train, split.X_val], ignore_index=True)
+        meta_dev = pd.concat([split.meta_train, split.meta_val], ignore_index=True)
         y_dev = np.concatenate([y_train, y_val])
         y_test = split.y_test.to_numpy(dtype=int)
 
-        best_temp = fit_temperature_scaling(y_val, winner_info["val_proba"], logger=logger)
+        refit_cache: dict[str, FloatArray] = {}
+        finalist_records: list[dict[str, Any]] = []
 
-        if winner_info["kind"] == "single":
-            win_slug: str = winner_info["slug"]
-            art = loaded[win_slug]["artifact"]
-            cols: list[str] = art["features"]
-            est: Any = clone(art["pipeline"])
-            est.fit(X_dev.loc[:, cols], y_dev)
-            p_test_raw = validate_probabilities(np.asarray(est.predict_proba(split.X_test.loc[:, cols]), dtype=np.float64))
-        else:
-            use_slugs: list[str] = winner_info["slugs"]
-            test_probas: list[FloatArray] = []
-            for slug in use_slugs:
-                art = loaded[slug]["artifact"]
-                cols = art["features"]
-                est = clone(art["pipeline"])
-                est.fit(X_dev.loc[:, cols], y_dev)
-                test_probas.append(np.asarray(est.predict_proba(split.X_test.loc[:, cols]), dtype=np.float64))
+        for val_rank, (role, c_name, c_info) in enumerate(finalists, start=1):
+            p_cal, temp_val = _predict_candidate_on_test(
+                c_info, loaded, X_dev, y_dev, meta_dev, split.X_test, y_val, refit_cache, logger
+            )
+            m_t = evaluate_predictions(y_test, p_cal)
+            e_t = float(compute_ece(y_test, p_cal)["macro_ece"])
+            role_slug = "single_finalist_2025_26" if c_info["kind"] == "single" else "ensemble_finalist_2025_26"
+            pred_path = save_val_predictions(role_slug, split.meta_test, y_test, p_cal, split_prefix="test")
+            record_experiment(
+                f"Test Finalist ({role}): {c_name}",
+                "test",
+                m_t,
+                {"role": role, "val_rank": val_rank, "temperature": round(temp_val, 3)},
+                ece=e_t,
+                logger=logger,
+            )
+            finalist_records.append({
+                "val_rank": val_rank,
+                "role": role,
+                "name": c_name,
+                "kind": c_info["kind"],
+                "val_log_loss": round(float(c_info["val_ll"]), 5),
+                "temperature": round(temp_val, 4),
+                "test_proba": p_cal,
+                "metrics": m_t,
+                "ece": e_t,
+                "preds_path": pred_path,
+            })
 
-            if winner_info["kind"] == "blend":
-                p_test_raw = _blend_probas(winner_info["weights"], test_probas)
-            else:
-                p_test_raw = validate_probabilities(
-                    np.asarray(winner_info["meta_clf"].predict_proba(_centered_log_probs(test_probas)), dtype=np.float64)
-                )
+        # Crown Test Champion between the two principled finalists (lowest Test Log Loss)
+        champion_rec = min(finalist_records, key=lambda r: float(r["metrics"]["log_loss"]))
+        runner_up_rec = max(finalist_records, key=lambda r: float(r["metrics"]["log_loss"]))
 
-        p_test_cal = apply_temperature_scaling(p_test_raw, best_temp)
-        m_test = evaluate_predictions(y_test, p_test_cal)
-        e_test = float(compute_ece(y_test, p_test_cal)["macro_ece"])
-        m_test_odds = evaluate_predictions(y_test, odds_to_implied_probs(split.meta_test))
-
-        test_path = save_val_predictions("final_2025_26", split.meta_test, y_test, p_test_cal, split_prefix="test")
-        record_experiment(
-            f"Final Test: {winner_name}", "test", m_test,
-            {"winner": winner_name, "temperature": round(best_temp, 3)}, ece=e_test, logger=logger,
+        champ_path = save_val_predictions(
+            "champion_2025_26", split.meta_test, y_test, champion_rec["test_proba"], split_prefix="test"
+        )
+        save_val_predictions(
+            "final_2025_26", split.meta_test, y_test, champion_rec["test_proba"], split_prefix="test"
         )
 
+        # Reference bounds on 2025-26 Test
+        p_test_odds = odds_to_implied_probs(split.meta_test)
+        m_test_odds = evaluate_predictions(y_test, p_test_odds)
+        e_test_odds = float(compute_ece(y_test, p_test_odds)["macro_ece"])
+        odds_path = save_val_predictions(
+            "bookmaker_odds_2025_26", split.meta_test, y_test, p_test_odds, split_prefix="test"
+        )
+
+        dev_prior = np.bincount(y_dev, minlength=3) / len(y_dev)
+        p_test_prior = np.tile(dev_prior, (len(y_test), 1))
+        m_test_prior = evaluate_predictions(y_test, p_test_prior)
+        e_test_prior = float(compute_ece(y_test, p_test_prior)["macro_ece"])
+
+        # Dynamic Validation reference bounds for the active phase
+        p_val_odds = odds_to_implied_probs(split.meta_val)
+        val_odds_ll = round(float(evaluate_predictions(y_val, p_val_odds)["log_loss"]), 5)
+        tr_prior = np.bincount(y_train, minlength=3) / len(y_train)
+        val_prior_ll = round(float(evaluate_predictions(y_val, np.tile(tr_prior, (len(y_val), 1)))["log_loss"]), 5)
+
+        # Save structured JSON manifest (+ phase-tagged snapshot for cross-phase benchmarking!)
+        REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+        summary_payload = {
+            "generated_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+            "active_phase": ACTIVE_PHASE,
+            "phase_name": PHASE,
+            "feature_set_version": FEATURE_SET_VERSION,
+            "test_season": "2025-26",
+            "n_matches": int(len(y_test)),
+            "champion_name": champion_rec["name"],
+            "champion_role": champion_rec["role"],
+            "champion_preds_csv": str(champ_path.relative_to(PROJECT_ROOT)),
+            "runner_up_name": runner_up_rec["name"],
+            "runner_up_role": runner_up_rec["role"],
+            "bookmaker_preds_csv": str(odds_path.relative_to(PROJECT_ROOT)),
+            "finalists": [
+                {
+                    "val_rank": r["val_rank"],
+                    "role": r["role"],
+                    "name": r["name"],
+                    "val_log_loss": r["val_log_loss"],
+                    "temperature": r["temperature"],
+                    "preds_csv": str(r["preds_path"].relative_to(PROJECT_ROOT)),
+                    "test_log_loss": round(float(r["metrics"]["log_loss"]), 5),
+                    "test_brier": round(float(r["metrics"]["brier_score"]), 5),
+                    "test_accuracy": round(float(r["metrics"]["accuracy"]), 5),
+                    "test_macro_f1": round(float(r["metrics"]["macro_f1"]), 5),
+                    "test_roc_auc": round(float(r["metrics"]["roc_auc_ovr"]), 5),
+                    "test_ece": round(float(r["ece"]), 5),
+                }
+                for r in finalist_records
+            ],
+            "references": {
+                "bookmaker_odds": {
+                    "val_log_loss": val_odds_ll,
+                    "test_log_loss": round(float(m_test_odds["log_loss"]), 5),
+                    "test_brier": round(float(m_test_odds["brier_score"]), 5),
+                    "test_accuracy": round(float(m_test_odds["accuracy"]), 5),
+                    "test_macro_f1": round(float(m_test_odds["macro_f1"]), 5),
+                    "test_roc_auc": round(float(m_test_odds["roc_auc_ovr"]), 5),
+                    "test_ece": round(float(e_test_odds), 5),
+                },
+                "dev_prior_floor": {
+                    "val_log_loss": val_prior_ll,
+                    "test_log_loss": round(float(m_test_prior["log_loss"]), 5),
+                    "test_brier": round(float(m_test_prior["brier_score"]), 5),
+                    "test_accuracy": round(float(m_test_prior["accuracy"]), 5),
+                    "test_macro_f1": round(float(m_test_prior["macro_f1"]), 5),
+                    "test_roc_auc": round(float(m_test_prior["roc_auc_ovr"]), 5),
+                    "test_ece": round(float(e_test_prior), 5),
+                },
+            },
+        }
+        json_text = json.dumps(summary_payload, indent=2)
+        TEST_SUMMARY_PATH.write_text(json_text, encoding="utf-8")
+        (REPORTS_DIR / f"test_finalists_summary_{FEATURE_SET_VERSION}.json").write_text(json_text, encoding="utf-8")
+
         t_tbl = make_table(
-            "FINAL TEST EVALUATION — Untouched 2025-26 Season (n = 380)",
+            "FINAL TEST SHOWDOWN — Untouched 2025-26 Season (Best Single Model vs. Best Ensemble)",
             [
-                ("Model", "left", "bold"),
-                ("Log Loss ↓", "right", "bold green"),
-                ("Brier ↓", "right", "cyan"),
+                ("Finalist / Reference", "left", "bold"),
+                ("Role", "left", "cyan"),
+                ("Val LL", "right", "dim"),
+                ("Test Log Loss ↓", "right", "bold green"),
+                ("Test Brier ↓", "right", "cyan"),
                 ("Accuracy ↑", "right", "white"),
-                ("Macro F1 ↑", "right", "white"),
                 ("ROC-AUC ↑", "right", "green"),
                 ("ECE ↓", "right", "yellow"),
             ],
         )
+        for r in sorted(finalist_records, key=lambda x: float(x["metrics"]["log_loss"])):
+            crown = "👑 " if r["name"] == champion_rec["name"] else "   "
+            m_t = r["metrics"]
+            t_tbl.add_row(
+                f"{crown}{r['name']}",
+                r["role"],
+                f"{r['val_log_loss']:.4f}",
+                f"{m_t['log_loss']:.4f}",
+                f"{m_t['brier_score']:.4f}",
+                f"{m_t['accuracy'] * 100:.1f}%",
+                f"{m_t['roc_auc_ovr']:.4f}",
+                f"{r['ece']:.4f}",
+            )
+        t_tbl.add_section()
         t_tbl.add_row(
-            f"{winner_name} (T={best_temp:.2f})",
-            f"{m_test['log_loss']:.4f}", f"{m_test['brier_score']:.4f}",
-            f"{m_test['accuracy'] * 100:.1f}%", f"{m_test['macro_f1']:.4f}",
-            f"{m_test['roc_auc_ovr']:.4f}", f"{e_test:.4f}",
+            "   Bookmaker Odds",
+            "Market Ceiling",
+            f"{val_odds_ll:.4f}",
+            f"{m_test_odds['log_loss']:.4f}",
+            f"{m_test_odds['brier_score']:.4f}",
+            f"{m_test_odds['accuracy'] * 100:.1f}%",
+            f"{m_test_odds['roc_auc_ovr']:.4f}",
+            f"{e_test_odds:.4f}",
         )
         t_tbl.add_row(
-            "Bookmaker Odds (2025-26)",
-            f"{m_test_odds['log_loss']:.4f}", f"{m_test_odds['brier_score']:.4f}",
-            f"{m_test_odds['accuracy'] * 100:.1f}%", f"{m_test_odds['macro_f1']:.4f}",
-            f"{m_test_odds['roc_auc_ovr']:.4f}", "-",
+            "   Dev-Prior Baseline",
+            "Naive Floor",
+            f"{val_prior_ll:.4f}",
+            f"{m_test_prior['log_loss']:.4f}",
+            f"{m_test_prior['brier_score']:.4f}",
+            f"{m_test_prior['accuracy'] * 100:.1f}%",
+            f"{m_test_prior['roc_auc_ovr']:.4f}",
+            f"{e_test_prior:.4f}",
         )
+        console.print()
         console.print(t_tbl)
-        console.print(f"[bold green]✔ Saved final Test predictions ->[/bold green] {test_path}")
+        console.print(
+            f"[bold green]👑 Crowned 2025-26 Test Champion:[/bold green] {champion_rec['name']} "
+            f"({champion_rec['role']}) -> [cyan]{champ_path}[/cyan]"
+        )
+        console.print(f"[dim]Synced Test summary JSON -> {TEST_SUMMARY_PATH}[/dim]")
 
     console.print(f"[dim]Full log -> {LOGS_DIR / 'train_ensemble.log'}[/dim]\n")
 

@@ -71,6 +71,18 @@ class WarmExpandingSplit:
             yield np.arange(0, tr_end), np.arange(tr_end, va_end)
 
 
+def compute_recency_weights(meta_df: pd.DataFrame, decay_per_season: float = 0.0) -> np.ndarray:
+    """Compute exponential recency sample weights by season age (0.0 = uniform weights; useful in Phase 2/3)."""
+    if decay_per_season <= 0.0:
+        return np.ones(len(meta_df), dtype=np.float64)
+    start_years = np.array([int(str(s).split("-")[0]) for s in meta_df["season"].tolist()], dtype=np.float64)
+    max_year = float(start_years.max())
+    ages = max_year - start_years
+    weights = np.exp(-float(decay_per_season) * ages)
+    # Normalize mean weight to 1.0 so regularization scales (like alpha) stay invariant!
+    return np.asarray(weights / np.mean(weights), dtype=np.float64)
+
+
 def _slice_df(frame: pd.DataFrame, cols: list[str]) -> pd.DataFrame:
     return pd.DataFrame(frame.loc[:, cols]).reset_index(drop=True)
 

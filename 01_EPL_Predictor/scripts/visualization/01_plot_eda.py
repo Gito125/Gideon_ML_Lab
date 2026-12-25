@@ -18,7 +18,16 @@ for path in (PROJECT_ROOT, SCRIPTS_DIR):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from scripts.config import DATA_PROCESSED_DIR, LOGS_DIR, PHASE_1_SEASONS, VISUALIZATIONS_DIR
+from scripts.config import (
+    ACTIVE_PHASE,
+    DATA_PROCESSED_DIR,
+    LOGS_DIR,
+    PHASE,
+    PHASE_1_SEASONS,
+    TEST_SEASONS,
+    VAL_SEASONS,
+    VISUALIZATIONS_DIR,
+)
 from scripts.utils.terminal_ui import console, get_file_logger, make_progress, make_table, print_banner
 from scripts.visualization.viz_style import (
     ACCENT_AMBER,
@@ -34,35 +43,49 @@ from scripts.visualization.viz_style import (
 
 
 def plot_outcomes_by_season(df: pd.DataFrame, logger) -> Path:
+    n_s = len(PHASE_1_SEASONS)
     ct = pd.crosstab(df["season"], df["result"], normalize="index").reindex(index=PHASE_1_SEASONS, columns=["H", "D", "A"]) * 100
 
-    fig, ax = plt.subplots(figsize=(11.5, 6.0))
-    x = np.arange(len(PHASE_1_SEASONS))
-    width = 0.58
+    fig_w = max(11.5, 0.72 * n_s + 3.5)
+    fig, ax = plt.subplots(figsize=(fig_w, 6.2))
+    x = np.arange(n_s)
+    width = 0.58 if n_s <= 7 else (0.64 if n_s <= 12 else 0.70)
+    lbl_fs = 10.0 if n_s <= 7 else (8.4 if n_s <= 12 else 7.2)
+    lbl_rot = 90 if n_s > 12 else 0
 
-    bottoms = np.zeros(len(PHASE_1_SEASONS))
+    bottoms = np.zeros(n_s)
     for code, label, color in (("H", "Home Win", HOME_COLOR), ("D", "Draw", DRAW_COLOR), ("A", "Away Win", AWAY_COLOR)):
         vals = ct[code].to_numpy()
-        bars = ax.bar(x, vals, width, bottom=bottoms, label=label, color=color, edgecolor="white", linewidth=1.2)
+        bars = ax.bar(x, vals, width, bottom=bottoms, label=label, color=color, edgecolor="white", linewidth=1.1)
         for bar, val, b in zip(bars, vals, bottoms):
-            ax.text(
-                bar.get_x() + bar.get_width() / 2,
-                b + val / 2,
-                f"{val:.1f}%",
-                ha="center", va="center", color="white", fontweight="bold", fontsize=10,
-            )
+            if val >= 10.0:
+                ax.text(
+                    bar.get_x() + bar.get_width() / 2,
+                    b + val / 2,
+                    f"{val:.1f}%" if n_s <= 12 else f"{val:.0f}%",
+                    ha="center", va="center", color="white", fontweight="bold",
+                    fontsize=lbl_fs, rotation=lbl_rot,
+                )
         bottoms += vals
 
-    avg_home = float((df["result"] == "H").mean() * 100)
+    avg_home = float((df["result"].to_numpy() == "H").mean() * 100.0)
     ax.axhline(avg_home, color=CHARCOAL, linestyle="--", linewidth=1.3, alpha=0.85)
-    ax.text(len(PHASE_1_SEASONS) - 0.52, avg_home + 1.5, f"5-Season Home Avg: {avg_home:.1f}%",
+    ax.text(n_s - 0.52, avg_home + 1.5, f"{n_s}-Season Home Avg: {avg_home:.1f}%",
             ha="right", va="bottom", fontsize=9.5, fontweight="bold", color=CHARCOAL,
             bbox=dict(boxstyle="round,pad=0.25", facecolor="white", edgecolor="#CCCCCC", alpha=0.9))
 
-    # Split labels beneath season ticks
-    split_tags = ["Train", "Train", "Train", "Val", "Test"]
+    split_tags = [
+        "Test" if s in TEST_SEASONS else ("Val" if s in VAL_SEASONS else "Train")
+        for s in PHASE_1_SEASONS
+    ]
     ax.set_xticks(x)
-    ax.set_xticklabels([f"{s}\n({tag})" for s, tag in zip(PHASE_1_SEASONS, split_tags)], fontsize=10)
+    if n_s <= 7:
+        ax.set_xticklabels([f"{s}\n({tag})" for s, tag in zip(PHASE_1_SEASONS, split_tags)], fontsize=10)
+    else:
+        ax.set_xticklabels(
+            [f"{s} [{tag[0] if tag != 'Test' else 'T*'}]" for s, tag in zip(PHASE_1_SEASONS, split_tags)],
+            fontsize=8.8, rotation=32, ha="right",
+        )
     ax.set_ylim(0, 108)
     ax.set_ylabel("Share of Matches (%)")
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.03), ncol=3, frameon=False)
@@ -70,10 +93,10 @@ def plot_outcomes_by_season(df: pd.DataFrame, logger) -> Path:
 
     add_header_and_footer(
         fig,
-        "Home Wins Consistently Lead Across All 5 Premier League Seasons",
-        "Phase 1: 2021-22 through 2025-26 | 380 matches per season (n = 1,900) | Chronological Train / Val / Test splits",
+        f"Home Wins Consistently Lead Across All {n_s} Premier League Seasons",
+        f"{PHASE} | 380 matches per season (n = {len(df):,}) | Chronological Train / Val (2024-25) / Test (2025-26) splits",
     )
-    fig.subplots_adjust(top=0.82, bottom=0.14, left=0.08, right=0.97)
+    fig.subplots_adjust(top=0.82, bottom=0.17 if n_s > 7 else 0.14, left=0.07, right=0.97)
     return save_fig(fig, VISUALIZATIONS_DIR / "01_outcomes_by_season.png", logger)
 
 
@@ -112,8 +135,8 @@ def plot_goals_and_sot_distributions(df: pd.DataFrame, logger) -> Path:
 
     add_header_and_footer(
         fig,
-        "Home Teams Generate More Goals and Shots on Target Across 1,900 Matches",
-        "Phase 1: EPL 2021-22 through 2025-26 | Clear positive home-venue shift in both scoring and shot quality",
+        f"Home Teams Generate More Goals and Shots on Target Across {len(df):,} Matches",
+        f"{PHASE} | Clear positive home-venue shift in both scoring and shot quality",
     )
     fig.subplots_adjust(top=0.80, bottom=0.14, left=0.06, right=0.97, wspace=0.22)
     return save_fig(fig, VISUALIZATIONS_DIR / "02_goals_and_sot_distributions.png", logger)
@@ -141,9 +164,9 @@ def plot_home_advantage_metrics(df: pd.DataFrame, logger) -> Path:
     ax.scatter(h_vals, y, color=HOME_COLOR, s=110, label="Home Average", zorder=3)
 
     for yi, hv, av in zip(y, h_vals, a_vals):
-        diff = hv - av
-        ax.text(av - 0.35, yi, f"{av:.2f}", ha="right", va="center", fontsize=9.5, color=AWAY_COLOR, fontweight="bold")
-        ax.text(hv + 0.35, yi, f"{hv:.2f}  (+{diff:.2f})", ha="left", va="center", fontsize=9.5, color=HOME_COLOR, fontweight="bold")
+        diff = float(hv - av)
+        ax.text(float(av) - 0.35, float(yi), f"{av:.2f}", ha="right", va="center", fontsize=9.5, color=AWAY_COLOR, fontweight="bold")
+        ax.text(float(hv) + 0.35, float(yi), f"{hv:.2f}  (+{diff:.2f})", ha="left", va="center", fontsize=9.5, color=HOME_COLOR, fontweight="bold")
 
     ax.set_yticks(y)
     ax.set_yticklabels(labels, fontsize=10.5)
@@ -155,7 +178,7 @@ def plot_home_advantage_metrics(df: pd.DataFrame, logger) -> Path:
     add_header_and_footer(
         fig,
         "Home Advantage Shows Up in Every Major Attacking Metric",
-        "Dumbbell comparison of Home vs. Away averages across 1,900 EPL matches (2021-22 to 2025-26)",
+        f"Dumbbell comparison of Home vs. Away averages across {len(df):,} EPL matches ({PHASE_1_SEASONS[0]} to {PHASE_1_SEASONS[-1]})",
     )
     fig.subplots_adjust(top=0.82, bottom=0.14, left=0.22, right=0.96)
     return save_fig(fig, VISUALIZATIONS_DIR / "03_home_advantage_metrics.png", logger)
@@ -188,8 +211,8 @@ def plot_data_completeness_audit(df: pd.DataFrame, logger) -> Path:
 
     add_header_and_footer(
         fig,
-        "Core Match, Shot, and Odds Data Are 100% Complete Across Phase 1",
-        "Field-group coverage audit across 1,900 matches (2021-22 to 2025-26) in data/processed/matches_clean.parquet",
+        f"Core Match, Shot, and Odds Data Are 100% Complete Across Phase {ACTIVE_PHASE}",
+        f"Field-group coverage audit across {len(df):,} matches ({PHASE_1_SEASONS[0]} to {PHASE_1_SEASONS[-1]}) in data/processed/matches_clean.parquet",
     )
     fig.subplots_adjust(top=0.82, bottom=0.14, left=0.31, right=0.96)
     return save_fig(fig, VISUALIZATIONS_DIR / "04_data_completeness_audit.png", logger)
@@ -200,7 +223,7 @@ def main():
     apply_pub_style()
     logger = get_file_logger("01_plot_eda", "01_plot_eda")
     print_banner(
-        "01_plot_eda — Publication-Grade Phase 1 EDA Charts",
+        f"01_plot_eda — Publication-Grade Phase {ACTIVE_PHASE} EDA Charts",
         [f"[cyan]Exporting 4 charts at 300 DPI -> {VISUALIZATIONS_DIR}[/cyan]"],
         border_style="cyan",
     )

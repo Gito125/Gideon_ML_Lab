@@ -28,7 +28,13 @@ for path in (PROJECT_ROOT, SCRIPTS_DIR):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from scripts.config import CLASS_NAMES, LOGS_DIR, REPORTS_DIR, STANDARDIZED_TARGET_ENCODING
+from scripts.config import (
+    CLASS_NAMES,
+    FEATURE_SET_VERSION,
+    LOGS_DIR,
+    REPORTS_DIR,
+    STANDARDIZED_TARGET_ENCODING,
+)
 from scripts.utils.logging_setup import get_logger, log_experiment_metrics
 from scripts.utils.terminal_ui import console, get_file_logger, make_table, print_banner
 
@@ -139,19 +145,20 @@ def record_experiment(
     metrics_dict: dict[str, Any],
     params_dict: dict[str, Any] | None = None,
     ece: float | None = None,
-    feature_set_version: str = "phase1_v1",
+    feature_set_version: str | None = None,
     notes: str = "",
     logger=None,
 ) -> Path:
     """Append an experiment row to reports/generated/experiment_leaderboard.csv and log it."""
     logger = logger or get_logger("metrics", "metrics")
     resolved_params = params_dict or {}
+    resolved_version = feature_set_version or FEATURE_SET_VERSION
 
     row = {
         "timestamp_utc": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "model_name": model_name,
         "split": split_name,
-        "feature_set_version": feature_set_version,
+        "feature_set_version": resolved_version,
         "log_loss": round(float(metrics_dict["log_loss"]), 5),
         "brier_score": round(float(metrics_dict["brier_score"]), 5),
         "accuracy": round(float(metrics_dict["accuracy"]), 5),

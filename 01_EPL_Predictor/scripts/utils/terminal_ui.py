@@ -4,6 +4,7 @@
 # ==============================================================================
 
 import logging
+from typing import Any, cast
 from rich.console import Console
 from rich.panel import Panel
 from rich.progress import (
@@ -57,5 +58,5 @@ def make_table(title: str, columns: list[tuple[str, str, str]]) -> Table:
         border_style="bright_black",
     )
     for header, justify, style in columns:
-        table.add_column(header, justify=justify, style=style)
+        table.add_column(header, justify=cast(Any, justify), style=style)
     return table

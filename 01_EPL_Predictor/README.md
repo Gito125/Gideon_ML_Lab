@@ -13,75 +13,47 @@ Using only information available **before kick-off**, predict calibrated probabi
 
 Predicting well-calibrated probabilities (not just class labels) is essential because the season simulator consumes those probabilities directly.
 
-**Level B — League-Season Simulation**
+**Level B — League-Season & Fixture Simulation**
 
-Use predicted match probabilities to run Monte Carlo simulations (e.g., 10,000 runs) of a 380-match Premier League season to estimate:
-- Title probability
-- Top-4 / European qualification probability
-- Expected points and final league position
-- Relegation probability
+Use the Test Champion's calibrated match probabilities to:
+- Generate an **exact 380-match fixture & scoreline ledger** (`predicted_fixtures_2025_26.csv`) powered by an **Overdispersed Gamma-Poisson (Negative Binomial) + Dixon-Coles** joint scoreline grid — pairing rational modal picks (`pred_scoreline`) with realistic sampled chaos scorelines (`sampled_sim_scoreline`: natural `5-1` blowouts, `3-3` draws, and `1-2` upsets), plus `Over 2.5 %`, `BTTS %`, and `Upset Risk %`.
+- Run **10,000 vectorized Monte Carlo simulations** of the 380-match Premier League season (with official `Points → Goal Difference → Goals For` tie-breakers) to estimate Title %, Top-4 %, Relegation %, Expected Points (with 90% confidence intervals), and finish-position matrices (`simulated_league_table_2025_26.csv`).
+- Predict custom head-to-head matchups, full matchdays, or upcoming CSV slates anytime via `scripts/simulation/predict_fixtures.py`.
 
 ---
 
-## 2. Project Phases & Season Windows
+## 2. Project Phases & Season Windows (`EPL_PHASE=1 | 2 | 3`)
 
-This project progresses through three structured phases so we can test whether recent football patterns generalize better than older eras.
+All three historical windows are built into `scripts/config.py` (with all 44 historical EPL clubs mapped back to `2005-06` and automatic recency sample-weight tuning in Phases 2–3) while locking **`2024-25` (Validation)** and **`2025-26` (Test)** for strict apples-to-apples cross-phase benchmarking:
 
-| Phase | Status | Historical Window | Seasons Covered | Matches | Purpose |
+| Phase | Env Switch | Historical Window | Seasons Covered | Matches | Purpose |
 |---|---|---|---|---:|---|
-| **Phase 1** | **Active (Current)** | **5 completed seasons** | **`2021-22` through `2025-26`** | **1,900** | Build end-to-end pipeline, rich team-strength features, baselines, models, visualizations, and honest evaluation on recent football |
-| **Phase 2** | Planned | 8–10 completed seasons | `2016-17` through `2025-26` | 3,800 | Test whether broader recent history improves calibration and generalization |
-| **Phase 3** | Planned | 15–20 completed seasons | `2006-07` through `2025-26` | 5,700–7,600 | Test long-horizon history vs. tactical/era drift (and experiment with recency weighting) |
+| **Phase 1** | `EPL_PHASE=1` *(default)* | **5 completed seasons** | **`2021-22` through `2025-26`** | **1,900** | Full end-to-end pipeline, pre-match Elo & form features, baselines, 7 tuned ML models + 3 OOF ensembles, principled Test Finalist Showdown, 26 publication-grade charts, fixture predictor CLI, and 10,000-run Gamma-Poisson + Dixon-Coles season simulation |
+| **Phase 2** | `EPL_PHASE=2` | 10 completed seasons | `2016-17` through `2025-26` | 3,800 | Test whether broader 10-year history + recency decay improves calibration and generalization |
+| **Phase 3** | `EPL_PHASE=3` | 20 completed seasons | `2006-07` through `2025-26` | 7,600 | Test 20-year long-horizon history vs. tactical/era drift with exponential recency weighting |
 
-### Phase 1 Chronological Split (`2021-22` through `2025-26`)
+### Phase 1 Chronological Split & Principled Test Showdown (`2021-22` through `2025-26`)
 
 Football is strictly time-ordered—**never randomly shuffle matches across time**.
 
 | Split | Seasons | Matches | Role |
 |---|---|---:|---|
-| **Train** | `2021-22`, `2022-23`, `2023-24` | 1,140 | Fit scalers, imputers, encoders, and model parameters |
-| **Validation** | `2024-25` | 380 | Tune hyperparameters, compare feature sets, calibrate probabilities, and select winning models |
-| **Test** | `2025-26` | 380 | **Locked until the end** — final unbiased evaluation on the newest completed season |
+| **Train** | `2021-22`, `2022-23`, `2023-24` | 1,140 | Fit scalers, imputers, encoders, base models, and chronological Train-OOF ensemble weights |
+| **Validation** | `2024-25` | 380 | Tune hyperparameters, compare feature sets, and select two principled finalists: **Best Single Model** and **Best Ensemble** |
+| **Test** | `2025-26` | 380 | **Finalist Showdown** — refit the two finalists on `2021-22`–`2024-25`, compare both side-by-side against Bookmaker Odds on `2025-26`, crown the Test Champion, and simulate the `2025-26` league table |
 
 ---
 
 ## 3. Data Sources & Provenance (Phase 1)
 
-OpenFootball JSON alone only provides dates, teams, and scorelines. To capture real team strength and match performance, Phase 1 combines four complementary sources:
-
-1. **OpenFootball JSON (Fixtures & Scoreline Backbone)**
-   - Repo: `https://github.com/openfootball/football.json`
-   - Raw per-season URL pattern:
-     `https://raw.githubusercontent.com/openfootball/football.json/master/{season}/en.1.json`
-     (e.g., `2021-22/en.1.json` … `2025-26/en.1.json`)
-   - Provides: Matchday round, date, home/away club names, half-time and full-time scores.
-2. **Football-Data.co.uk CSVs (Match Statistics & Championship Priors)**
-   - Premier League (`E0.csv`):
-     `https://www.football-data.co.uk/mmz4281/{YYMM}/E0.csv`
-     (`2122`, `2223`, `2324`, `2425`, `2526`)
-   - Championship (`E1.csv` — for newly promoted clubs' prior-season form):
-     `https://www.football-data.co.uk/mmz4281/{YYMM}/E1.csv`
-   - Provides: Shots (`HS`/`AS`), shots on target (`HST`/`AST`), corners (`HC`/`AC`), fouls (`HF`/`AF`), yellow/red cards (`HY`/`AY`/`HR`/`AR`), referee, and optional market odds for an external benchmark.
-3. **ClubElo API (Historical Pre-Match Team Strength)**
-   - Team history endpoint: `http://api.clubelo.com/{TeamName}`
-   - Date snapshot endpoint: `http://api.clubelo.com/{YYYY-MM-DD}`
-   - Provides: Continuous European + domestic Elo strength ratings for every English club, including newly promoted Championship sides.
-4. **Understat via `soccerdata` (Expected Goals & Pressing Quality)**
-   - Library: `soccerdata` (`sd.Understat(leagues="ENG-Premier League", seasons=...)`)
-   - Provides: Match-level Expected Goals (`xG`, `xGA`), non-penalty xG (`npxG`), pressing intensity (`PPDA`), and `deep` completions.
-
-### Provenance & Ethics Checklist
-Before using any downloaded file:
-1. Check each source's licence and terms of use for educational/ML research.
-2. Save raw downloads untouched inside `data/raw/<source>/`.
-3. Record exact URL, retrieval timestamp, season coverage, and schema notes in `data/raw/provenance_manifest.json`.
-4. Harmonize club names explicitly (e.g., `Man United` vs. `Manchester United FC` vs. `Man Utd`) and log every mapping.
+1. **OpenFootball JSON (Fixtures & Scoreline Backbone)** — `https://raw.githubusercontent.com/openfootball/football.json/master/{season}/en.1.json` (`2021-22` … `2025-26`)
+2. **Football-Data.co.uk CSVs (Match Statistics & Championship Priors)** — `https://www.football-data.co.uk/mmz4281/{code}/{division}.csv` (`E0` Premier League + `E1` Championship priors for newly promoted clubs: shots, shots on target, corners, fouls, yellow/red cards, referee, and external benchmark odds)
+3. **ClubElo API (Optional External Rating)** — `http://api.clubelo.com/{TeamName}` (gracefully optional; `feature_engineering/01_elo.py` computes our own transparent Championship-seeded EPL Elo)
+4. **Understat via `soccerdata` (Optional xG)** — gracefully optional when blocked; shot & shot-on-target dominance features cover chance creation cleanly.
 
 ---
 
-## 4. Environment Setup
-
-This project uses [uv](https://docs.astral.sh/uv/) for Python environment management:
+## 4. Environment Setup & End-to-End Execution Order
 
 ```bash
 cd 01_EPL_Predictor
@@ -89,52 +61,79 @@ uv venv
 uv pip install -r requirements.txt
 ```
 
-Run Python scripts through `uv run`:
-
+### Step 1 — Data Processing (`data/raw/` → `data/processed/matches_clean.parquet`)
 ```bash
-uv run python scripts/data_processing/01_download_data.py
+uv run python scripts/data_processing/01_download_data.py \
+  && uv run python scripts/data_processing/02_load_data.py \
+  && uv run python scripts/data_processing/03_validate_data.py \
+  && uv run python scripts/data_processing/04_clean_matches.py \
+  && uv run python scripts/data_processing/05_build_match_table.py
 ```
+
+### Step 2 — Feature Engineering & EDA/Feature Visuals (`Charts 01–12`)
+```bash
+uv run python scripts/feature_engineering/04_build_features.py \
+  && uv run python scripts/visualization/01_plot_eda.py \
+  && uv run python scripts/visualization/02_plot_team_strength.py \
+  && uv run python scripts/visualization/03_plot_features.py
+```
+
+### Step 3 — Baselines, Fine-Tuned Models & Validation Visuals (`Charts 13–16`)
+```bash
+uv run python scripts/models/baselines/train.py --reset-leaderboard \
+  && uv run python scripts/models/logistic_regression/train.py \
+  && uv run python scripts/models/knn/train.py \
+  && uv run python scripts/models/svm/train.py \
+  && uv run python scripts/models/decision_tree/train.py \
+  && uv run python scripts/models/random_forest/train.py \
+  && uv run python scripts/models/gradient_boosting/train.py \
+  && uv run python scripts/models/xgboost/train.py \
+  && uv run python scripts/models/ensemble/train.py \
+  && uv run python scripts/visualization/04_plot_model_comparison.py
+```
+
+### Step 4 — Test Finalist Showdown, Champion Spotlight, Season Simulation & Cross-Phase Benchmark (`Charts 17–26` + CSVs)
+```bash
+uv run python scripts/models/ensemble/train.py --evaluate-test \
+  && uv run python scripts/visualization/05_plot_test_and_champion.py \
+  && uv run python scripts/simulation/monte_carlo.py \
+  && uv run python scripts/visualization/06_plot_phase_comparison.py
+```
+
+### Step 5 — Standalone Pre-Match Fixture & Matchday Predictor CLI
+```bash
+# Custom head-to-head matchup (Top-5 exact scorelines, Over 2.5 %, BTTS %, Upset Risk %, 5 parallel samples)
+uv run python scripts/simulation/predict_fixtures.py --home "Liverpool" --away "Arsenal"
+
+# Predict an entire matchday slate (1..38)
+uv run python scripts/simulation/predict_fixtures.py --matchday 38
+```
+
+> **Moving to Phase 2 (10 seasons) or Phase 3 (20 seasons) later:** prefix Steps 1–4 with `EPL_PHASE=2` (or `EPL_PHASE=3`). `--reset-leaderboard` resets only the active phase's rows in `experiment_leaderboard.csv`, so `06_plot_phase_comparison.py` automatically benchmarks Phase 1 vs. Phase 2 vs. Phase 3 side-by-side!
 
 ---
 
-## 5. Directory Structure & Workflow Order
-
-Every Python script below is a **comment-only blueprint** containing step-by-step ML engineering guidelines, logging checklists, formulas, and pitfalls for you to implement.
+## 5. Directory Structure
 
 ```text
 01_EPL_Predictor/
 ├── README.md
 ├── requirements.txt
-├── logs/                           # Pipeline & experiment log files
+├── logs/                           # Git-ignored structured log files
 ├── data/
-│   ├── raw/                        # Untouched downloads (openfootball/, football_data/, clubelo/, understat/)
-│   └── processed/                  # Cleaned match table & pre-match feature table
+│   ├── raw/                        # Untouched downloads + provenance_manifest.json
+│   └── processed/                  # matches_clean.parquet, championship_priors.parquet, matches_features.parquet
 ├── scripts/
 │   ├── config.py                   # Phase 1 seasons, source URLs, paths, canonical team names
 │   ├── utils/
-│   │   └── logging_setup.py        # Structured console + file logging guidelines
-│   ├── data_processing/
-│   │   ├── 01_download_data.py     # Fetch all 4 sources + write provenance_manifest.json
-│   │   ├── 02_load_data.py         # Read raw files and audit schemas/shapes
-│   │   ├── 03_validate_data.py     # Check 380 matches/season, duplicates, missing values
-│   │   ├── 04_clean_matches.py     # Harmonize club names, dates, postponed fixtures
-│   │   └── 05_build_match_table.py # Join all 4 sources into data/processed/matches_clean.parquet
-│   ├── feature_engineering/
-│   │   ├── 01_elo.py               # ClubElo alignment + custom EPL Elo & promoted-club priors
-│   │   ├── 02_rolling_form.py      # Strictly pre-match shifted rolling form & rest days
-│   │   ├── 03_team_strength.py     # Relative attack/defense, xG delta, H2H, promoted flags
-│   │   └── 04_build_features.py    # Assemble matches_features.parquet + automated leakage audit
-│   ├── visualization/              # Primary Python visualization scripts -> visualizations/
-│   │   ├── 01_plot_eda.py          # Outcomes by season, home advantage, goals/xG, missingness
-│   │   ├── 02_plot_team_strength.py# Elo trajectories, xG vs goals quadrants, promoted recovery
-│   │   ├── 03_plot_features.py     # Correlations, class separation, Train/Val/Test drift check
-│   │   └── 04_plot_model_comparison.py # Model leaderboard, confusion matrices, calibration curves
-│   ├── evaluation/
-│   │   ├── splits.py               # Chronological Train / Val / Test split & date assertions
-│   │   ├── metrics.py              # Log loss, Brier score, F1, ROC-AUC, baseline comparisons
-│   │   └── calibration.py          # Reliability curves, ECE, validation-only calibration
+│   │   ├── logging_setup.py        # Structured file & console logging helpers
+│   │   └── terminal_ui.py          # Shared Rich colored banners, progress bars & tables
+│   ├── data_processing/            # 01_download_data.py .. 05_build_match_table.py
+│   ├── feature_engineering/        # 01_elo.py .. 04_build_features.py (147 leakage-audited features)
+│   ├── evaluation/                 # splits.py, metrics.py, calibration.py
 │   ├── models/
-│   │   ├── baselines/train.py      # Majority class, home-advantage, Elo-only, odds benchmark
+│   │   ├── common.py               # Top-15 & Compact-22 feature sets, artifact I/O, report tables
+│   │   ├── baselines/train.py      # Most-Frequent, Train-Prior, Elo-Only, Bookmaker Odds
 │   │   ├── logistic_regression/train.py
 │   │   ├── knn/train.py
 │   │   ├── svm/train.py
@@ -142,21 +141,20 @@ Every Python script below is a **comment-only blueprint** containing step-by-ste
 │   │   ├── random_forest/train.py
 │   │   ├── gradient_boosting/train.py
 │   │   ├── xgboost/train.py
-│   │   └── ensemble/train.py       # Voting & time-respecting stacking
+│   │   └── ensemble/train.py       # OOF Soft-Vote, Stacking & Single-vs-Ensemble Test Showdown
+│   ├── visualization/
+│   │   ├── viz_style.py            # Shared 300-DPI Okabe-Ito publication theme
+│   │   ├── 01_plot_eda.py          # Charts 01–04
+│   │   ├── 02_plot_team_strength.py# Charts 05–08
+│   │   ├── 03_plot_features.py     # Charts 09–12
+│   │   ├── 04_plot_model_comparison.py # Charts 13–16 (Validation 2024-25)
+│   │   ├── 05_plot_test_and_champion.py # Charts 17–23 (Test 2025-26 Showdown & Champion Spotlight)
+│   │   └── 06_plot_phase_comparison.py  # Chart 26 (5s vs. 10s vs. 20s Cross-Phase Horizon Benchmark)
 │   └── simulation/
-│       └── monte_carlo.py          # Level B: 10,000-run Premier League season simulator
-├── notebooks/                      # Light starter notebooks (secondary to scripts)
-├── models/                         # Saved fitted model artifacts & experiment metadata
-├── visualizations/                 # Exported 300-DPI publication-quality charts
-└── reports/                        # Experiment summaries and modeling decisions
+│       ├── monte_carlo.py          # Level B: Gamma-Poisson + Dixon-Coles 10,000-run table, ledger + Charts 24–25
+│       └── predict_fixtures.py     # Standalone head-to-head, matchday & CSV fixture predictor CLI
+├── notebooks/                      # Optional interactive scratchpad notebooks
+├── models/                         # Git-ignored fitted .joblib models & prediction CSVs
+├── visualizations/                 # Git-ignored exported 300-DPI PNG charts (01..26)
+└── reports/generated/              # Validation report, leaderboard, fixture ledger & simulated table CSVs
 ```
-
----
-
-## 6. Strict Data Leakage Rules
-
-1. **Pre-match only:** Shots, corners, cards, xG, and goals from the match being predicted must **never** be used as input features for that match.
-2. **Shift every rolling stat:** Compute rolling means/sums with `.shift(1)` (ordered chronologically per team) so the current match is always excluded.
-3. **Pre-match Elo only:** Record each team's Elo *before* kick-off; update Elo only *after* the match finishes.
-4. **Fit transformers on Train only:** Fit scalers, imputers, and encoders on `2021-22`–`2023-24`, then `.transform()` Validation and Test.
-5. **Lock the Test set (`2025-26`):** Do not tune hyperparameters or select features on `2025-26`.

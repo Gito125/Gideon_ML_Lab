@@ -60,9 +60,9 @@ TOP_FEATURES = [
 
 
 def plot_feature_correlation_heatmap(df: pd.DataFrame, logger) -> Path:
-    train_df = df[df["season"].isin(TRAIN_SEASONS)]
+    train_df = pd.DataFrame(df.loc[df["season"].isin(TRAIN_SEASONS)])
     cols = [c for c in TOP_FEATURES if c in train_df.columns]
-    corr = train_df[cols].corr(method="spearman")
+    corr = pd.DataFrame(train_df.loc[:, cols]).corr(method="spearman")
     mask = np.triu(np.ones_like(corr, dtype=bool))
 
     fig, ax = plt.subplots(figsize=(12.5, 10.0))
@@ -86,7 +86,7 @@ def plot_feature_correlation_heatmap(df: pd.DataFrame, logger) -> Path:
 
 
 def plot_top_features_by_outcome(df: pd.DataFrame, logger) -> Path:
-    train_df = df[df["season"].isin(TRAIN_SEASONS)]
+    train_df = pd.DataFrame(df.loc[df["season"].isin(TRAIN_SEASONS)])
     six_feats = [
         ("elo_diff_pre", "Pre-Match Elo Diff (H - A)"),
         ("diff_ewm_gd", "EWMA Goal Diff (H - A)"),
@@ -101,7 +101,7 @@ def plot_top_features_by_outcome(df: pd.DataFrame, logger) -> Path:
     palette = [OUTCOME_PALETTE[k] for k in order]
 
     for ax, (col, title) in zip(axes.flat, six_feats):
-        sub = train_df[[col, "result"]].dropna()
+        sub = pd.DataFrame(train_df.loc[:, [col, "result"]]).dropna()
         sns.violinplot(
             data=sub, x="result", y=col, hue="result", order=order,
             palette=palette, inner="box", legend=False, linewidth=1.1, alpha=0.82, ax=ax,
@@ -124,22 +124,23 @@ def plot_top_features_by_outcome(df: pd.DataFrame, logger) -> Path:
 
 
 def plot_elo_diff_win_probability_curve(df: pd.DataFrame, logger) -> Path:
-    sub = df[["elo_diff_pre", "result"]].dropna().copy()
+    sub = pd.DataFrame(df.loc[:, ["elo_diff_pre", "result"]]).dropna().copy()
     sub["bin"] = pd.qcut(sub["elo_diff_pre"], q=8, duplicates="drop")
 
     rows = []
-    for _, grp in sub.groupby("bin", observed=True):
+    for _, grp_raw in sub.groupby("bin", observed=True):
+        grp = pd.DataFrame(grp_raw)
         n = len(grp)
-        center = float(grp["elo_diff_pre"].mean())
+        center = float(grp["elo_diff_pre"].to_numpy(dtype=float).mean())
         for code in ("H", "D", "A"):
-            p = float((grp["result"] == code).mean())
+            p = float((grp["result"].to_numpy() == code).mean())
             se = float(np.sqrt(p * (1.0 - p) / max(n, 1)))
             rows.append({"center": center, "code": code, "p": p * 100, "ci": 1.96 * se * 100})
     curve = pd.DataFrame(rows)
 
     fig, ax = plt.subplots(figsize=(11.5, 5.8))
     for code, label, color in (("H", "Home Win %", HOME_COLOR), ("D", "Draw %", DRAW_COLOR), ("A", "Away Win %", AWAY_COLOR)):
-        csub = curve[curve["code"] == code].sort_values("center")
+        csub = pd.DataFrame(curve.loc[curve["code"] == code]).sort_values(by="center")
         ax.plot(csub["center"], csub["p"], marker="o", linewidth=2.4, markersize=7, color=color, label=label)
         ax.fill_between(csub["center"], np.clip(csub["p"] - csub["ci"], 0, 100), np.clip(csub["p"] + csub["ci"], 0, 100),
                         color=color, alpha=0.14)

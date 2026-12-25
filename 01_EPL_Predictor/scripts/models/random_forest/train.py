@@ -19,10 +19,10 @@ for path in (PROJECT_ROOT, SCRIPTS_DIR):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from scripts.config import RANDOM_SEED
+from scripts.config import ACTIVE_PHASE, RANDOM_SEED
 from scripts.evaluation.calibration import compute_ece
 from scripts.evaluation.metrics import evaluate_predictions, record_experiment
-from scripts.evaluation.splits import get_phase1_splits
+from scripts.evaluation.splits import compute_recency_weights, get_phase1_splits
 from scripts.models.common import (
     get_compact_features,
     get_top_signal_features,
@@ -58,18 +58,21 @@ def main() -> None:
     feature_sets: list[tuple[str, list[str]]] = [("top15", top15_cols), ("compact22", compact_cols)]
 
     max_feat_opts: tuple[Any, ...] = ("sqrt", 0.5)
+    decay_grid = (0.0,) if ACTIVE_PHASE == 1 else (0.0, 0.08, 0.16)
     trials = [
-        (fs_name, cols, depth, leaf, mf)
+        (fs_name, cols, depth, leaf, mf, dec)
         for fs_name, cols in feature_sets
         for depth in (4, 5, 6, 8)
         for leaf in (25, 30, 45)
         for mf in max_feat_opts
+        for dec in decay_grid
     ]
 
     best: dict[str, Any] | None = None
     with make_progress() as progress:
         task = progress.add_task("[bold green]Fine-Tuning Random Forest[/bold green]", total=len(trials))
-        for fs_name, cols, depth, leaf, max_feat in trials:
+        for fs_name, cols, depth, leaf, max_feat, decay in trials:
+            sample_w = compute_recency_weights(split.meta_train, decay)
             pipe = Pipeline([
                 ("imputer", SimpleImputer(strategy="median")),
                 ("clf", RandomForestClassifier(
@@ -82,17 +85,18 @@ def main() -> None:
                     n_jobs=-1,
                 )),
             ])
-            pipe.fit(split.X_train.loc[:, cols], y_train)
+            pipe.fit(split.X_train.loc[:, cols], y_train, clf__sample_weight=sample_w)
             val_proba = np.asarray(pipe.predict_proba(split.X_val.loc[:, cols]), dtype=np.float64)
             val_m = evaluate_predictions(y_val, val_proba)
-            logger.info("Trial | features=%s(%d) depth=%d leaf=%d mf=%s | val_log_loss=%.5f",
-                        fs_name, len(cols), depth, leaf, max_feat, val_m["log_loss"])
+            logger.info("Trial | features=%s(%d) depth=%d leaf=%d mf=%s decay=%.2f | val_log_loss=%.5f",
+                        fs_name, len(cols), depth, leaf, max_feat, decay, val_m["log_loss"])
 
             if best is None or val_m["log_loss"] < best["val_metrics"]["log_loss"]:
                 tr_proba = np.asarray(pipe.predict_proba(split.X_train.loc[:, cols]), dtype=np.float64)
                 best = {
                     "pipe": pipe,
                     "cols": cols,
+                    "recency_decay": decay,
                     "params": {
                         "feature_set": fs_name,
                         "n_features": len(cols),
@@ -100,6 +104,7 @@ def main() -> None:
                         "max_depth": depth,
                         "min_samples_leaf": leaf,
                         "max_features": max_feat,
+                        "recency_decay": decay,
                     },
                     "train_metrics": evaluate_predictions(y_train, tr_proba),
                     "val_metrics": val_m,
@@ -109,7 +114,10 @@ def main() -> None:
 
     assert best is not None
     ece_val = float(compute_ece(y_val, best["val_proba"])["macro_ece"])
-    model_path = save_model_artifact("random_forest", {"pipeline": best["pipe"], "features": best["cols"]})
+    model_path = save_model_artifact(
+        "random_forest",
+        {"pipeline": best["pipe"], "features": best["cols"], "recency_decay": best["recency_decay"]},
+    )
     preds_path = save_val_predictions("random_forest", split.meta_val, y_val, best["val_proba"])
     record_experiment("Random Forest", "val", best["val_metrics"], best["params"], ece=ece_val, logger=logger)
 

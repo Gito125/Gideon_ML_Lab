@@ -23,7 +23,15 @@ for path in (PROJECT_ROOT, SCRIPTS_DIR):
     if str(path) not in sys.path:
         sys.path.insert(0, str(path))
 
-from scripts.config import CLASS_NAMES, LOGS_DIR, MODELS_DIR, RANDOM_SEED, VISUALIZATIONS_DIR
+from scripts.config import (
+    CLASS_NAMES,
+    FEATURE_SET_VERSION,
+    LOGS_DIR,
+    MODELS_DIR,
+    PHASE,
+    RANDOM_SEED,
+    VISUALIZATIONS_DIR,
+)
 from scripts.evaluation.calibration import compute_ece
 from scripts.evaluation.metrics import LEADERBOARD_PATH
 from scripts.evaluation.splits import WarmExpandingSplit, get_phase1_splits
@@ -65,6 +73,8 @@ def _latest_val_leaderboard() -> pd.DataFrame:
         )
     df = pd.read_csv(LEADERBOARD_PATH)
     val = pd.DataFrame(df.loc[df["split"] == "val"]).copy()
+    if "feature_set_version" in val.columns and bool((val["feature_set_version"] == FEATURE_SET_VERSION).any()):
+        val = pd.DataFrame(val.loc[val["feature_set_version"] == FEATURE_SET_VERSION]).copy()
     val = val.drop_duplicates(subset=["model_name"], keep="last")
     val = val.sort_values(by="log_loss", ascending=True).reset_index(drop=True)
     return val
@@ -130,7 +140,7 @@ def plot_model_leaderboard(val_lb: pd.DataFrame, logger) -> Path:
 
     add_header_and_footer(
         fig,
-        "Phase 1 Model Leaderboard on Validation Season (2024-25)",
+        f"Model Leaderboard on Validation Season (2024-25) — {PHASE}",
         "Sorted by Multiclass Log Loss (n = 380) | Deep Blue = best ML model | Green = Bookmaker market reference",
         title_y=0.98, subtitle_y=0.93,
     )
