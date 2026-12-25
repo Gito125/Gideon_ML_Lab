@@ -86,6 +86,10 @@ TRAIN_SEASONS: list[str] = [
 ]
 RANDOM_SEED: int = 42
 
+# Live ongoing season configuration (for scripts/simulation/live_season_updater.py)
+LIVE_SEASON: str = "2026-27"
+LIVE_SEASON_FD_CODE: str = _season_to_fd_code(LIVE_SEASON)
+
 # ==============================================================================
 # DATA SOURCE URL TEMPLATES
 # ==============================================================================
@@ -108,10 +112,12 @@ CANONICAL_TEAM_NAMES = [
     "Bournemouth",
     "Brentford",
     "Brighton & Hove Albion",
+    "Bristol City",
     "Burnley",
     "Cardiff City",
     "Charlton Athletic",
     "Chelsea",
+    "Coventry City",
     "Crystal Palace",
     "Derby County",
     "Everton",
@@ -126,13 +132,17 @@ CANONICAL_TEAM_NAMES = [
     "Manchester City",
     "Manchester United",
     "Middlesbrough",
+    "Millwall",
     "Newcastle United",
     "Norwich City",
     "Nottingham Forest",
+    "Oxford United",
     "Portsmouth",
+    "Preston North End",
     "Queens Park Rangers",
     "Reading",
     "Sheffield United",
+    "Sheffield Wednesday",
     "Southampton",
     "Stoke City",
     "Sunderland",
@@ -143,6 +153,7 @@ CANONICAL_TEAM_NAMES = [
     "West Ham United",
     "Wigan Athletic",
     "Wolverhampton Wanderers",
+    "Wrexham",
 ]
 
 TEAM_NAME_MAP: dict[str, str] = {
@@ -180,6 +191,9 @@ TEAM_NAME_MAP: dict[str, str] = {
     "Brighton and Hove Albion": "Brighton & Hove Albion",
     "Brighton & Hove Albion": "Brighton & Hove Albion",
     "Brighton & Hove Albion FC": "Brighton & Hove Albion",
+    # Bristol City (2025-26 Championship / 2026-27 candidate)
+    "Bristol City": "Bristol City",
+    "Bristol City FC": "Bristol City",
     # Burnley
     "Burnley": "Burnley",
     "Burnley FC": "Burnley",
@@ -194,6 +208,10 @@ TEAM_NAME_MAP: dict[str, str] = {
     # Chelsea
     "Chelsea": "Chelsea",
     "Chelsea FC": "Chelsea",
+    # Coventry City (2025-26 Championship / 2026-27 candidate)
+    "Coventry": "Coventry City",
+    "Coventry City": "Coventry City",
+    "Coventry City FC": "Coventry City",
     # Crystal Palace
     "Crystal Palace": "Crystal Palace",
     "Crystal Palace FC": "Crystal Palace",
@@ -252,6 +270,9 @@ TEAM_NAME_MAP: dict[str, str] = {
     # Middlesbrough (Phase 2/3)
     "Middlesbrough": "Middlesbrough",
     "Middlesbrough FC": "Middlesbrough",
+    # Millwall (2025-26 Championship / 2026-27 candidate)
+    "Millwall": "Millwall",
+    "Millwall FC": "Millwall",
     # Newcastle United
     "Newcastle": "Newcastle United",
     "Newcastle United": "Newcastle United",
@@ -266,9 +287,17 @@ TEAM_NAME_MAP: dict[str, str] = {
     "Nottingham Forest": "Nottingham Forest",
     "Nottingham Forest FC": "Nottingham Forest",
     "NottinghamForest": "Nottingham Forest",
+    # Oxford United (2025-26 Championship / 2026-27 candidate)
+    "Oxford": "Oxford United",
+    "Oxford United": "Oxford United",
+    "Oxford United FC": "Oxford United",
     # Portsmouth (Phase 3)
     "Portsmouth": "Portsmouth",
     "Portsmouth FC": "Portsmouth",
+    # Preston North End (2025-26 Championship / 2026-27 candidate)
+    "Preston": "Preston North End",
+    "Preston North End": "Preston North End",
+    "Preston North End FC": "Preston North End",
     # Queens Park Rangers (Phase 3)
     "QPR": "Queens Park Rangers",
     "Queens Park Rangers": "Queens Park Rangers",
@@ -281,6 +310,11 @@ TEAM_NAME_MAP: dict[str, str] = {
     "SheffieldUnited": "Sheffield United",
     "Sheffield Utd": "Sheffield United",
     "Sheffield United FC": "Sheffield United",
+    # Sheffield Wednesday (2025-26 Championship / 2026-27 candidate)
+    "Sheffield Weds": "Sheffield Wednesday",
+    "Sheffield Wed": "Sheffield Wednesday",
+    "Sheffield Wednesday": "Sheffield Wednesday",
+    "Sheffield Wednesday FC": "Sheffield Wednesday",
     # Southampton
     "Southampton": "Southampton",
     "Southampton FC": "Southampton",
@@ -324,6 +358,10 @@ TEAM_NAME_MAP: dict[str, str] = {
     "Wolverhampton": "Wolverhampton Wanderers",
     "Wolverhampton Wanderers": "Wolverhampton Wanderers",
     "Wolverhampton Wanderers FC": "Wolverhampton Wanderers",
+    # Wrexham (2025-26 Championship / 2026-27 candidate)
+    "Wrexham": "Wrexham",
+    "Wrexham AFC": "Wrexham",
+    "Wrexham FC": "Wrexham",
 }
 
 STANDARDIZED_TARGET_ENCODING: dict[str, int] = {

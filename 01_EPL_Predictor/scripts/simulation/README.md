@@ -9,3 +9,8 @@
 2. **`predict_fixtures.py` — Standalone Pre-Match Fixture & Matchday Predictor CLI:**
    - Custom head-to-head preview (`--home "Liverpool" --away "Arsenal"`), full matchday slate (`--matchday 38`), or batch CSV (`--fixtures-csv path.csv --output-csv out.csv`).
    - Outputs pre-match Elo, `P(H / D / A)`, Upset Risk %, `Over 2.5 %`, `BTTS %`, Top-5 exact scorelines with probabilities, and 5 sampled parallel-universe scorelines.
+
+3. **`live_season_updater.py` — Two-Layer `2026-27` Pre-Season & Live Season Auto-Updater (Zero Retraining):**
+   - Auto-selects the winning Phase Champion across your saved `models/*_phase{1,2,3}.joblib` artifacts (`--phase auto|1|2|3`).
+   - **Layer 1 (Frozen Pre-Season Baseline):** Predetermined Day-0 predictions for all 380 `2026-27` fixtures (`preseason_2026_27_all_380_fixtures.csv`, `preseason_2026_27_table.csv`, `preseason_2026_27_prem_table.png`) using only pre-`2026-27` history + `2025-26` Championship priors for newly promoted clubs.
+   - **Layer 2 (Live Updater):** Re-run after every matchweek to fetch new `2026-27` scores/stats, lock in actual points/GD, update live Elo & rolling form, simulate remaining fixtures 10,000 times, track week-over-week shifts (`live_2026_27_history.csv`), score the frozen Pre-Season predictions on matches played so far, and export broadcast table + Title/Relegation odds PNGs (`live_2026_27_prem_table.png`, `live_2026_27_title_and_relegation.png`).

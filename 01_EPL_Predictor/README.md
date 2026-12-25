@@ -100,12 +100,24 @@ uv run python scripts/models/ensemble/train.py --evaluate-test \
   && uv run python scripts/visualization/06_plot_phase_comparison.py
 ```
 
-### Step 5 — Standalone Pre-Match Fixture & Matchday Predictor CLI
+### Step 5 — Live `2026-27` Season Predictor, Broadcast Prem Table Graphics & Fixture CLI (Zero Retraining!)
 ```bash
-# Custom head-to-head matchup (Top-5 exact scorelines, Over 2.5 %, BTTS %, Upset Risk %, 5 parallel samples)
-uv run python scripts/simulation/predict_fixtures.py --home "Liverpool" --away "Arsenal"
+# 1. Broadcast-style Prem table graphic for your completed 2025-26 simulation (no retraining)
+uv run python scripts/visualization/07_plot_prem_table_graphics.py --only-2025-26
 
-# Predict an entire matchday slate (1..38)
+# 2. Live 2026-27 Auto-Updater (auto-picks best saved Phase Champion, zero retraining!):
+#    - Creates frozen Day-0 Pre-Season predictions for ALL 380 matches on first run
+#    - Downloads latest 2026-27 scores/stats, locks in played points, simulates remaining fixtures 10,000x
+#    - Exports broadcast Prem tables (preseason + live), Title/Relegation odds chart & week-by-week history CSV
+uv run python scripts/simulation/live_season_updater.py
+
+# Optional flags:
+#   --phase auto|1|2|3     (override which saved phase's Champion powers predictions)
+#   --no-download          (run offline using cached 2026-27 raw files)
+#   --rebuild-preseason    (regenerate the frozen Day-0 380-match Pre-Season baseline)
+
+# 3. Standalone Head-to-Head & Matchday Predictor CLI
+uv run python scripts/simulation/predict_fixtures.py --home "Liverpool" --away "Arsenal"
 uv run python scripts/simulation/predict_fixtures.py --matchday 38
 ```
 
@@ -149,10 +161,12 @@ uv run python scripts/simulation/predict_fixtures.py --matchday 38
 │   │   ├── 03_plot_features.py     # Charts 09–12
 │   │   ├── 04_plot_model_comparison.py # Charts 13–16 (Validation 2024-25)
 │   │   ├── 05_plot_test_and_champion.py # Charts 17–23 (Test 2025-26 Showdown & Champion Spotlight)
-│   │   └── 06_plot_phase_comparison.py  # Charts 26–28 (Cross-Phase Benchmark, Model Matrix & Hybrid Test Scaling)
+│   │   ├── 06_plot_phase_comparison.py  # Charts 26–28 (Cross-Phase Benchmark, Model Matrix & Hybrid Test Scaling)
+│   │   └── 07_plot_prem_table_graphics.py # Broadcast Prem Table Graphics (2025-26, Pre-Season & Live 2026-27)
 │   └── simulation/
 │       ├── monte_carlo.py          # Level B: Gamma-Poisson + Dixon-Coles 10,000-run table, ledger + Charts 24–25
-│       └── predict_fixtures.py     # Standalone head-to-head, matchday & CSV fixture predictor CLI
+│       ├── predict_fixtures.py     # Standalone head-to-head, matchday & CSV fixture predictor CLI
+│       └── live_season_updater.py  # Two-layer 2026-27 Pre-Season (380-match) + Live Updating Season Forecaster
 ├── notebooks/                      # Optional interactive scratchpad notebooks
 ├── models/                         # Git-ignored fitted .joblib models & prediction CSVs
 ├── visualizations/                 # Git-ignored exported 300-DPI PNG charts (01..28)
