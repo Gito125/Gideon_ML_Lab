@@ -80,23 +80,18 @@ def model_artifact_path(slug: str, phase: int = ACTIVE_PHASE) -> Path:
 
 
 def resolve_model_artifact_path(slug: str) -> Path | None:
-    """Locate `{slug}_phase{ACTIVE_PHASE}.joblib` (auto-migrating legacy `{slug}_phase1.joblib` if needed)."""
+    """Locate `{slug}_phase{ACTIVE_PHASE}.joblib` strictly for the active phase."""
     target = model_artifact_path(slug, ACTIVE_PHASE)
-    if target.exists():
-        return target
-    legacy = MODELS_DIR / f"{slug}_phase1.joblib"
-    if ACTIVE_PHASE != 1 and legacy.exists():
-        legacy.rename(target)
-        return target
-    return None
+    return target if target.exists() else None
 
 
-def clean_stale_model_artifacts() -> int:
-    """Remove old saved model joblibs and prediction CSVs before a fresh full run."""
+def clean_stale_model_artifacts(all_phases: bool = False) -> int:
+    """Remove stale prediction CSVs and either active-phase or all-phase model joblibs."""
     if not MODELS_DIR.exists():
         return 0
     removed = 0
-    for pattern in ("*_phase*.joblib", "val_preds_*.csv", "test_preds_*.csv"):
+    joblib_pattern = "*_phase*.joblib" if all_phases else f"*_phase{ACTIVE_PHASE}.joblib"
+    for pattern in (joblib_pattern, "val_preds_*.csv", "test_preds_*.csv"):
         for path in MODELS_DIR.glob(pattern):
             path.unlink()
             removed += 1

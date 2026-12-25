@@ -158,3 +158,36 @@ uv run python scripts/simulation/predict_fixtures.py --matchday 38
 ├── visualizations/                 # Git-ignored exported 300-DPI PNG charts (01..28)
 └── reports/generated/              # Validation report, leaderboard, fixture ledger & simulated table CSVs
 ```
+
+## 6. Entire Pipeline in One Go
+
+Run the complete pipeline from data download through cross-phase comparison:
+
+```bash
+cd 01_EPL_Predictor
+
+uv run python scripts/data_processing/01_download_data.py --skip-clubelo --skip-understat \
+    && uv run python scripts/data_processing/02_load_data.py \
+    && uv run python scripts/data_processing/03_validate_data.py \
+    && uv run python scripts/data_processing/04_clean_matches.py \
+    && uv run python scripts/data_processing/05_build_match_table.py \
+    && uv run python scripts/feature_engineering/04_build_features.py \
+    && uv run python scripts/visualization/01_plot_eda.py \
+    && uv run python scripts/visualization/02_plot_team_strength.py \
+    && uv run python scripts/visualization/03_plot_features.py \
+    && uv run python scripts/models/baselines/train.py --reset-leaderboard \
+    && uv run python scripts/models/logistic_regression/train.py \
+    && uv run python scripts/models/knn/train.py \
+    && uv run python scripts/models/svm/train.py \
+    && uv run python scripts/models/decision_tree/train.py \
+    && uv run python scripts/models/random_forest/train.py \
+    && uv run python scripts/models/gradient_boosting/train.py \
+    && uv run python scripts/models/xgboost/train.py \
+    && uv run python scripts/models/ensemble/train.py \
+    && uv run python scripts/visualization/04_plot_model_comparison.py \
+    && uv run python scripts/models/ensemble/train.py --evaluate-test \
+    && uv run python scripts/visualization/05_plot_test_and_champion.py \
+    && uv run python scripts/simulation/monte_carlo.py \
+    && uv run python scripts/visualization/06_plot_phase_comparison.py
+
+```

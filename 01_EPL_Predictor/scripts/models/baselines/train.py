@@ -59,7 +59,7 @@ def main() -> None:
 
     if args.reset_all_phases and LEADERBOARD_PATH.exists():
         LEADERBOARD_PATH.unlink()
-        removed = clean_stale_model_artifacts()
+        removed = clean_stale_model_artifacts(all_phases=True)
         logger.info("Deleted full leaderboard across all phases & removed %d artifacts", removed)
     elif args.reset_leaderboard:
         if LEADERBOARD_PATH.exists():
@@ -69,7 +69,7 @@ def main() -> None:
                 LEADERBOARD_PATH.unlink()
             else:
                 kept.to_csv(LEADERBOARD_PATH, index=False)
-        removed = clean_stale_model_artifacts()
+        removed = clean_stale_model_artifacts(all_phases=False)
         logger.info("Reset leaderboard for %s & removed %d stale model/prediction artifacts", FEATURE_SET_VERSION, removed)
 
     split = get_phase1_splits(allow_test=False, logger=logger)
