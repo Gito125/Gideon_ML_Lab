@@ -2,64 +2,235 @@
 # FILE: scripts/visualization/01_plot_eda.py
 # PURPOSE: Publication-quality Exploratory Data Analysis (EDA) charts for Phase 1
 # ==============================================================================
-#
-# INPUT:
-#   - data/processed/matches_clean.parquet
-# OUTPUTS (saved to visualizations/ at 300 DPI):
-#   - 01_outcomes_by_season.png
-#   - 02_goals_and_xg_distributions.png
-#   - 03_home_advantage_metrics.png
-#   - 04_missing_data_audit.png
-#
-# ==============================================================================
-# GLOBAL STYLING HELPER TO WRITE FIRST (or share in a viz_style.py helper)
-# ==============================================================================
-# - Configure `plt.rcParams`: clean sans-serif font, `figure.dpi = 150`,
-#   `savefig.dpi = 300`, `axes.spines.top = False`, `axes.spines.right = False`,
-#   subtle dashed gridlines (`grid.alpha = 0.25`).
-# - Define your semantic color dictionary:
-#     HOME_COLOR = "#0072B2"   (Deep Blue)
-#     DRAW_COLOR = "#999999"   (Neutral Slate)
-#     AWAY_COLOR = "#D55E00"   (Vermilion)
-# - Log every saved figure path and dimensions via `logging_setup.py`.
-#
-# ==============================================================================
-# CHART 1 — 100% STACKED BAR: MATCH OUTCOME MIX BY SEASON (`01_outcomes_by_season.png`)
-# ==============================================================================
-# - X-axis: 5 seasons ("2021-22" .. "2025-26") with subtle shading or brackets
-#   labeling Train (first 3), Val (2024-25), and Test (2025-26).
-# - Y-axis: Percentage of matches (0% to 100%).
-# - Bars: Stacked segments for Home Win, Draw, Away Win using your semantic colors.
-# - Direct annotations: Print exact `%` (e.g., "45.8%") inside each bar segment!
-# - Add a thin horizontal reference line at the 5-season average Home Win %.
-# - Title: Clear insight (e.g., "Home Wins Consistently Lead Across All 5 EPL Seasons")
-#   + Subtitle ("Phase 1: 2021-22 to 2025-26 | 380 matches per season (n = 1,900)").
-#
-# ==============================================================================
-# CHART 2 — TWO-PANEL DISTRIBUTION: GOALS & xG HOME VS AWAY (`02_goals_and_xg_distributions.png`)
-# ==============================================================================
-# - Figure size: (13, 5.5), 1 row x 2 columns (`sharey=False`).
-# - Left Panel (Discrete Goals): Side-by-side bar chart comparing Home Goals vs.
-#   Away Goals frequencies (0, 1, 2, 3, 4, 5+ goals) with mean dashed vertical lines
-#   annotated (e.g., "Home mean: 1.62 | Away mean: 1.31").
-# - Right Panel (Continuous xG): Overlapping translucent KDE / histogram of
-#   `home_xg` vs `away_xg` (`alpha=0.45`, crisp outline edge) with vertical median
-#   lines and direct text annotations.
-#
-# ==============================================================================
-# CHART 3 — HOME ADVANTAGE BREAKDOWN (`03_home_advantage_metrics.png`)
-# ==============================================================================
-# - Dumbbell / lollipop comparison chart across key match metrics:
-#     Goals, xG, Shots, Shots on Target, Corners, Points per Game.
-# - For each metric, plot Home average (Blue dot) vs. Away average (Vermilion dot)
-#   connected by a crisp gray line, with the `+diff` annotated on the right!
-# - Why this chart is great: Immediately proves to any reader *why* Home/Away
-#   venue-specific features matter so much in EPL modeling.
-#
-# ==============================================================================
-# CHART 4 — DATA COMPLETENESS & MISSINGNESS AUDIT (`04_missing_data_audit.png`)
-# ==============================================================================
-# - Clean horizontal bar chart (or season x column heatmap) showing % non-null
-#   coverage across OpenFootball, Football-Data stats, ClubElo, and Understat xG.
-# - Highlight any column with < 100% completeness in warm amber so you spot data
-#   gaps before feature engineering.
+
+import sys
+import time
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import seaborn as sns
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+SCRIPTS_DIR = PROJECT_ROOT / "scripts"
+for path in (PROJECT_ROOT, SCRIPTS_DIR):
+    if str(path) not in sys.path:
+        sys.path.insert(0, str(path))
+
+from scripts.config import DATA_PROCESSED_DIR, LOGS_DIR, PHASE_1_SEASONS, VISUALIZATIONS_DIR
+from scripts.utils.terminal_ui import console, get_file_logger, make_progress, make_table, print_banner
+from scripts.visualization.viz_style import (
+    ACCENT_AMBER,
+    AWAY_COLOR,
+    CHARCOAL,
+    DRAW_COLOR,
+    HOME_COLOR,
+    MUTED_GRAY,
+    add_header_and_footer,
+    apply_pub_style,
+    save_fig,
+)
+
+
+def plot_outcomes_by_season(df: pd.DataFrame, logger) -> Path:
+    ct = pd.crosstab(df["season"], df["result"], normalize="index").reindex(index=PHASE_1_SEASONS, columns=["H", "D", "A"]) * 100
+
+    fig, ax = plt.subplots(figsize=(11.5, 6.0))
+    x = np.arange(len(PHASE_1_SEASONS))
+    width = 0.58
+
+    bottoms = np.zeros(len(PHASE_1_SEASONS))
+    for code, label, color in (("H", "Home Win", HOME_COLOR), ("D", "Draw", DRAW_COLOR), ("A", "Away Win", AWAY_COLOR)):
+        vals = ct[code].to_numpy()
+        bars = ax.bar(x, vals, width, bottom=bottoms, label=label, color=color, edgecolor="white", linewidth=1.2)
+        for bar, val, b in zip(bars, vals, bottoms):
+            ax.text(
+                bar.get_x() + bar.get_width() / 2,
+                b + val / 2,
+                f"{val:.1f}%",
+                ha="center", va="center", color="white", fontweight="bold", fontsize=10,
+            )
+        bottoms += vals
+
+    avg_home = float((df["result"] == "H").mean() * 100)
+    ax.axhline(avg_home, color=CHARCOAL, linestyle="--", linewidth=1.3, alpha=0.85)
+    ax.text(len(PHASE_1_SEASONS) - 0.52, avg_home + 1.5, f"5-Season Home Avg: {avg_home:.1f}%",
+            ha="right", va="bottom", fontsize=9.5, fontweight="bold", color=CHARCOAL,
+            bbox=dict(boxstyle="round,pad=0.25", facecolor="white", edgecolor="#CCCCCC", alpha=0.9))
+
+    # Split labels beneath season ticks
+    split_tags = ["Train", "Train", "Train", "Val", "Test"]
+    ax.set_xticks(x)
+    ax.set_xticklabels([f"{s}\n({tag})" for s, tag in zip(PHASE_1_SEASONS, split_tags)], fontsize=10)
+    ax.set_ylim(0, 108)
+    ax.set_ylabel("Share of Matches (%)")
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.03), ncol=3, frameon=False)
+    ax.grid(axis="x", visible=False)
+
+    add_header_and_footer(
+        fig,
+        "Home Wins Consistently Lead Across All 5 Premier League Seasons",
+        "Phase 1: 2021-22 through 2025-26 | 380 matches per season (n = 1,900) | Chronological Train / Val / Test splits",
+    )
+    fig.subplots_adjust(top=0.82, bottom=0.14, left=0.08, right=0.97)
+    return save_fig(fig, VISUALIZATIONS_DIR / "01_outcomes_by_season.png", logger)
+
+
+def plot_goals_and_sot_distributions(df: pd.DataFrame, logger) -> Path:
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.6))
+
+    # Left panel: discrete goals (0..5+)
+    h_goals = df["home_goals"].clip(upper=5).value_counts(normalize=True).reindex(range(6), fill_value=0) * 100
+    a_goals = df["away_goals"].clip(upper=5).value_counts(normalize=True).reindex(range(6), fill_value=0) * 100
+    idx = np.arange(6)
+    w = 0.38
+    ax1.bar(idx - w / 2, h_goals.values, w, label=f"Home (mean = {df['home_goals'].mean():.2f})", color=HOME_COLOR, alpha=0.92)
+    ax1.bar(idx + w / 2, a_goals.values, w, label=f"Away (mean = {df['away_goals'].mean():.2f})", color=AWAY_COLOR, alpha=0.92)
+    ax1.set_xticks(idx)
+    ax1.set_xticklabels(["0", "1", "2", "3", "4", "5+"])
+    ax1.set_xlabel("Goals Scored in Match")
+    ax1.set_ylabel("Share of Matches (%)")
+    ax1.set_title("Full-Time Goals Scored: Home vs. Away", pad=10)
+    ax1.legend(loc="upper right")
+    ax1.grid(axis="x", visible=False)
+
+    # Right panel: Shots on Target distribution (continuous KDE + mean markers)
+    h_sot = np.minimum(df["home_sot"].astype(float), df["home_shots"].astype(float))
+    a_sot = np.minimum(df["away_sot"].astype(float), df["away_shots"].astype(float))
+    sns.kdeplot(h_sot, ax=ax2, color=HOME_COLOR, fill=True, alpha=0.35, linewidth=2.0,
+                label=f"Home SOT (mean = {h_sot.mean():.2f})")
+    sns.kdeplot(a_sot, ax=ax2, color=AWAY_COLOR, fill=True, alpha=0.35, linewidth=2.0,
+                label=f"Away SOT (mean = {a_sot.mean():.2f})")
+    ax2.axvline(h_sot.mean(), color=HOME_COLOR, linestyle="--", linewidth=1.4)
+    ax2.axvline(a_sot.mean(), color=AWAY_COLOR, linestyle="--", linewidth=1.4)
+    ax2.set_xlim(0, 14)
+    ax2.set_xlabel("Shots on Target per Match")
+    ax2.set_ylabel("Density")
+    ax2.set_title("Shots on Target Distribution: Home vs. Away", pad=10)
+    ax2.legend(loc="upper right")
+
+    add_header_and_footer(
+        fig,
+        "Home Teams Generate More Goals and Shots on Target Across 1,900 Matches",
+        "Phase 1: EPL 2021-22 through 2025-26 | Clear positive home-venue shift in both scoring and shot quality",
+    )
+    fig.subplots_adjust(top=0.80, bottom=0.14, left=0.06, right=0.97, wspace=0.22)
+    return save_fig(fig, VISUALIZATIONS_DIR / "02_goals_and_sot_distributions.png", logger)
+
+
+def plot_home_advantage_metrics(df: pd.DataFrame, logger) -> Path:
+    h_pts = np.where(df["result"] == "H", 3.0, np.where(df["result"] == "D", 1.0, 0.0)).mean()
+    a_pts = np.where(df["result"] == "A", 3.0, np.where(df["result"] == "D", 1.0, 0.0)).mean()
+
+    metrics = [
+        ("Total Shots / Match", df["home_shots"].mean(), df["away_shots"].mean()),
+        ("Corners / Match", df["home_corners"].mean(), df["away_corners"].mean()),
+        ("Shots on Target / Match", df["home_sot"].mean(), df["away_sot"].mean()),
+        ("Points / Match", h_pts, a_pts),
+        ("Goals / Match", df["home_goals"].mean(), df["away_goals"].mean()),
+    ]
+    labels = [m[0] for m in metrics][::-1]
+    h_vals = np.array([m[1] for m in metrics][::-1])
+    a_vals = np.array([m[2] for m in metrics][::-1])
+    y = np.arange(len(labels))
+
+    fig, ax = plt.subplots(figsize=(11.0, 5.4))
+    ax.hlines(y, a_vals, h_vals, color="#B0BEC5", linewidth=3.0, zorder=1)
+    ax.scatter(a_vals, y, color=AWAY_COLOR, s=110, label="Away Average", zorder=3)
+    ax.scatter(h_vals, y, color=HOME_COLOR, s=110, label="Home Average", zorder=3)
+
+    for yi, hv, av in zip(y, h_vals, a_vals):
+        diff = hv - av
+        ax.text(av - 0.35, yi, f"{av:.2f}", ha="right", va="center", fontsize=9.5, color=AWAY_COLOR, fontweight="bold")
+        ax.text(hv + 0.35, yi, f"{hv:.2f}  (+{diff:.2f})", ha="left", va="center", fontsize=9.5, color=HOME_COLOR, fontweight="bold")
+
+    ax.set_yticks(y)
+    ax.set_yticklabels(labels, fontsize=10.5)
+    ax.set_xlim(0, max(h_vals) * 1.24)
+    ax.set_xlabel("Per-Match Average")
+    ax.legend(loc="lower right", frameon=True)
+    ax.grid(axis="y", visible=False)
+
+    add_header_and_footer(
+        fig,
+        "Home Advantage Shows Up in Every Major Attacking Metric",
+        "Dumbbell comparison of Home vs. Away averages across 1,900 EPL matches (2021-22 to 2025-26)",
+    )
+    fig.subplots_adjust(top=0.82, bottom=0.14, left=0.22, right=0.96)
+    return save_fig(fig, VISUALIZATIONS_DIR / "03_home_advantage_metrics.png", logger)
+
+
+def plot_data_completeness_audit(df: pd.DataFrame, logger) -> Path:
+    groups = {
+        "Fixtures & Scores (OpenFootball)": ["season", "date", "home_team", "away_team", "home_goals", "away_goals"],
+        "Half-Time Goals (OF + FD)": ["ht_home_goals", "ht_away_goals"],
+        "Shots & Shots on Target (FD E0)": ["home_shots", "away_shots", "home_sot", "away_sot"],
+        "Corners, Fouls & Cards (FD E0)": ["home_corners", "away_corners", "home_fouls", "away_fouls", "home_yellow", "away_yellow"],
+        "Bookmaker Benchmark Odds (FD E0)": ["odds_avg_h", "odds_avg_d", "odds_avg_a"],
+        "External ClubElo (Optional)": ["home_clubelo_pre", "away_clubelo_pre"],
+        "Understat xG / PPDA (Optional)": ["home_xg", "away_xg", "home_ppda", "away_ppda"],
+    }
+    names = list(groups.keys())[::-1]
+    pcts = [float(df[[c for c in groups[n] if c in df.columns]].notna().mean().mean() * 100) for n in names]
+    colors = [HOME_COLOR if p == 100.0 else (ACCENT_AMBER if p > 0 else "#CBD5E1") for p in pcts]
+
+    fig, ax = plt.subplots(figsize=(11.0, 5.2))
+    bars = ax.barh(names, pcts, color=colors, height=0.58, edgecolor="white")
+    for bar, p in zip(bars, pcts):
+        label = f"{p:.1f}%" if p > 0 else "0.0% (replaced by custom Elo & SOT)"
+        ax.text(min(p + 1.5, 102), bar.get_y() + bar.get_height() / 2, label,
+                va="center", ha="left", fontsize=9.5, fontweight="bold", color=CHARCOAL if p > 0 else MUTED_GRAY)
+
+    ax.set_xlim(0, 118)
+    ax.set_xlabel("Non-Null Completeness (%)")
+    ax.grid(axis="y", visible=False)
+
+    add_header_and_footer(
+        fig,
+        "Core Match, Shot, and Odds Data Are 100% Complete Across Phase 1",
+        "Field-group coverage audit across 1,900 matches (2021-22 to 2025-26) in data/processed/matches_clean.parquet",
+    )
+    fig.subplots_adjust(top=0.82, bottom=0.14, left=0.31, right=0.96)
+    return save_fig(fig, VISUALIZATIONS_DIR / "04_data_completeness_audit.png", logger)
+
+
+def main():
+    started = time.monotonic()
+    apply_pub_style()
+    logger = get_file_logger("01_plot_eda", "01_plot_eda")
+    print_banner(
+        "01_plot_eda — Publication-Grade Phase 1 EDA Charts",
+        [f"[cyan]Exporting 4 charts at 300 DPI -> {VISUALIZATIONS_DIR}[/cyan]"],
+        border_style="cyan",
+    )
+
+    df = pd.read_parquet(DATA_PROCESSED_DIR / "matches_clean.parquet")
+    jobs = [
+        ("Outcomes by Season", plot_outcomes_by_season),
+        ("Goals & SOT Distributions", plot_goals_and_sot_distributions),
+        ("Home Advantage Dumbbell", plot_home_advantage_metrics),
+        ("Data Completeness Audit", plot_data_completeness_audit),
+    ]
+
+    saved = []
+    with make_progress() as progress:
+        task = progress.add_task("[bold cyan]Generating EDA Charts[/bold cyan]", total=len(jobs))
+        for label, fn in jobs:
+            path = fn(df, logger)
+            saved.append((label, path.name, f"{path.stat().st_size / 1024:.1f} KB"))
+            progress.advance(task)
+
+    table = make_table(
+        f"EDA Charts Exported ({time.monotonic() - started:.2f}s)",
+        [("Chart", "left", "bold"), ("File", "left", "cyan"), ("Size", "right", "green")],
+    )
+    for row in saved:
+        table.add_row(*row)
+    console.print()
+    console.print(table)
+    console.print(f"[dim]Full log -> {LOGS_DIR / '01_plot_eda.log'}[/dim]\n")
+
+
+if __name__ == "__main__":
+    main()

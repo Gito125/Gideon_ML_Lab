@@ -128,6 +128,7 @@ def build_match_table(logger=None, show_ui: bool = False) -> pd.DataFrame:
                 c for c in (
                     "match_id", "date", "referee",
                     "fd_home_goals", "fd_away_goals",
+                    "fd_ht_home_goals", "fd_ht_away_goals",
                     "home_shots", "away_shots", "home_sot", "away_sot",
                     "home_corners", "away_corners", "home_fouls", "away_fouls",
                     "home_yellow", "away_yellow", "home_red", "away_red",
@@ -157,7 +158,12 @@ def build_match_table(logger=None, show_ui: bool = False) -> pd.DataFrame:
                 logger.info("Score agreement OpenFootball <-> Football-Data: 100%% (%d matches)", int(both.sum()))
 
             df["date"] = df["fd_date"].fillna(df["date"])
-            df = df.drop(columns=["fd_date", "fd_home_goals", "fd_away_goals"])
+            if "fd_ht_home_goals" in df.columns:
+                df["ht_home_goals"] = df["ht_home_goals"].fillna(df["fd_ht_home_goals"])
+            if "fd_ht_away_goals" in df.columns:
+                df["ht_away_goals"] = df["ht_away_goals"].fillna(df["fd_ht_away_goals"])
+            drop_fd = [c for c in ("fd_date", "fd_home_goals", "fd_away_goals", "fd_ht_home_goals", "fd_ht_away_goals") if c in df.columns]
+            df = df.drop(columns=drop_fd)
             merge_summary.append((
                 "Football-Data E0", "blue", f"{matched:,} / {len(df):,}", f"{pct:.1f}%",
                 "[bold green]✔ OK[/bold green]" if disagree == 0 and matched == len(df) else "[yellow]⚠ PARTIAL[/yellow]",
