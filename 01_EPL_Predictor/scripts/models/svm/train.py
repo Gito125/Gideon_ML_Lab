@@ -24,7 +24,7 @@ for path in (PROJECT_ROOT, SCRIPTS_DIR):
 from scripts.config import RANDOM_SEED
 from scripts.evaluation.calibration import compute_ece
 from scripts.evaluation.metrics import evaluate_predictions, record_experiment
-from scripts.evaluation.splits import get_phase1_splits
+from scripts.evaluation.splits import WarmExpandingSplit, get_phase1_splits
 from scripts.models.common import (
     get_compact_features,
     get_top_signal_features,
@@ -44,25 +44,6 @@ BEST_TUNED_CONFIG: dict[str, Any] = {
     "C": 2.0,
     "gamma": 0.002,
 }
-
-
-class WarmExpandingSplit:
-    """Chronological expanding CV where every training fold starts with at least 1/3 of rows."""
-
-    def __init__(self, n_splits: int = 3) -> None:
-        self.n_splits = n_splits
-
-    def get_n_splits(self, X: Any = None, y: Any = None, groups: Any = None) -> int:
-        return self.n_splits
-
-    def split(self, X: Any, y: Any = None, groups: Any = None):
-        n = len(X)
-        warm = max(120, n // 3)
-        step = max(1, (n - warm) // self.n_splits)
-        for i in range(self.n_splits):
-            tr_end = warm + i * step
-            va_end = n if i == self.n_splits - 1 else tr_end + step
-            yield np.arange(0, tr_end), np.arange(tr_end, va_end)
 
 
 def main() -> None:

@@ -26,8 +26,11 @@ for path in (PROJECT_ROOT, SCRIPTS_DIR):
 from scripts.config import CLASS_NAMES, LOGS_DIR, MODELS_DIR, RANDOM_SEED, VISUALIZATIONS_DIR
 from scripts.evaluation.calibration import compute_ece
 from scripts.evaluation.metrics import LEADERBOARD_PATH
-from scripts.evaluation.splits import get_phase1_splits
+from scripts.evaluation.splits import WarmExpandingSplit, get_phase1_splits
 from scripts.utils.terminal_ui import console, get_file_logger, make_progress, make_table, print_banner
+
+if "__main__" in sys.modules and not hasattr(sys.modules["__main__"], "WarmExpandingSplit"):
+    setattr(sys.modules["__main__"], "WarmExpandingSplit", WarmExpandingSplit)
 from scripts.visualization.viz_style import (
     ACCENT_AMBER,
     ACCENT_GREEN,

@@ -36,9 +36,13 @@ from scripts.evaluation.metrics import (
     record_experiment,
     validate_probabilities,
 )
-from scripts.evaluation.splits import get_phase1_splits
+from scripts.evaluation.splits import WarmExpandingSplit, get_phase1_splits
 from scripts.models.common import save_model_artifact, save_val_predictions
 from scripts.utils.terminal_ui import console, get_file_logger, make_table, print_banner
+
+# Backwards-compat shim in case svm_phase1.joblib was pickled when WarmExpandingSplit lived in __main__
+if "__main__" in sys.modules and not hasattr(sys.modules["__main__"], "WarmExpandingSplit"):
+    setattr(sys.modules["__main__"], "WarmExpandingSplit", WarmExpandingSplit)
 
 CANDIDATE_SLUGS: dict[str, str] = {
     "logistic_regression": "Logistic Regression",

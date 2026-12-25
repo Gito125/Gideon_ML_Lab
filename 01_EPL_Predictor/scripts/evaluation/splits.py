@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+import numpy as np
 import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -49,6 +50,25 @@ class Phase1Split:
     meta_val: pd.DataFrame
     meta_test: pd.DataFrame | None
     feature_cols: list[str]
+
+
+class WarmExpandingSplit:
+    """Chronological expanding CV splitter (lives in shared module so joblib pickles cleanly)."""
+
+    def __init__(self, n_splits: int = 3) -> None:
+        self.n_splits = n_splits
+
+    def get_n_splits(self, X: Any = None, y: Any = None, groups: Any = None) -> int:
+        return self.n_splits
+
+    def split(self, X: Any, y: Any = None, groups: Any = None):
+        n = len(X)
+        warm = max(120, n // 3)
+        step = max(1, (n - warm) // self.n_splits)
+        for i in range(self.n_splits):
+            tr_end = warm + i * step
+            va_end = n if i == self.n_splits - 1 else tr_end + step
+            yield np.arange(0, tr_end), np.arange(tr_end, va_end)
 
 
 def _slice_df(frame: pd.DataFrame, cols: list[str]) -> pd.DataFrame:
