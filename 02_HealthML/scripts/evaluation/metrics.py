@@ -124,9 +124,9 @@ def tune_screening_threshold(
     """
     y_t = np.asarray(y_val, dtype=np.int64)
     p = clip_probs(y_prob_val)
-    grid = np.linspace(0.02, 0.95, 187)
+    grid = np.concatenate([np.linspace(0.005, 0.10, 96), np.linspace(0.105, 0.95, 170)])
 
-    best_screen_thr = 0.02
+    best_screen_thr = 0.005
     best_screen_spec = -1.0
     best_youden_thr = 0.50
     best_youden_val = -2.0

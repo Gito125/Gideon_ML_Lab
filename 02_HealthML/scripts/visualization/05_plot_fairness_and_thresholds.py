@@ -56,7 +56,7 @@ def _plot_11_threshold_tradeoff(
     out_dir: Path,
     logger: Any,
 ) -> Path:
-    grid = np.linspace(0.05, 0.90, 171)
+    grid = np.linspace(0.01, 0.90, 179)
     pos_tot = max(1, int(np.sum(y_test == 1)))
     neg_tot = max(1, int(np.sum(y_test == 0)))
 
@@ -95,7 +95,7 @@ def _plot_11_threshold_tradeoff(
     v1 = ax.axvline(scr_thr, color=DISEASE_COLOR, linestyle="--", linewidth=1.6, label=f"90%-Sens Cutoff ({scr_thr:.3f})")
     v2 = ax.axvline(youden_thr, color=MUTED_GRAY, linestyle=":", linewidth=1.5, label=f"Balanced Youden Cutoff ({youden_thr:.3f})")
 
-    ax.set_xlim(0.05, 0.90)
+    ax.set_xlim(0.01, 0.90)
     ax.set_ylim(0, 105)
     ax.set_xlabel("Decision Probability Threshold")
     ax.set_ylabel("Locked Test Metric (%)")

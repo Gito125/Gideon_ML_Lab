@@ -87,10 +87,9 @@ uv run python scripts/visualization/07_plot_phase_comparison.py
 
 ### G. Entire pipeline in one go
 
-Run the complete active phase from raw download through training, locked Test evaluation, screening simulations, fairness audits, and cross-phase comparison in one continuous chain:
+From inside `02_HealthML/`, run the complete active phase from raw download through training, locked Test evaluation, screening simulations, fairness audits, and cross-phase comparison in one continuous chain:
 
 ```bash
-cd 02_HealthML
 uv run python scripts/data_processing/01_download_data.py \
   && uv run python scripts/data_processing/02_load_data.py \
   && uv run python scripts/data_processing/03_validate_data.py \

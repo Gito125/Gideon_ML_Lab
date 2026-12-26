@@ -85,9 +85,20 @@ def _run_leakage_audit(
         "Binary `heart_disease` bit-for-bit identical to clean table" if same_target else "Target mismatch!",
     ))
 
-    # 3. Leakage name & near-perfect correlation guard
-    forbidden = ("target", "cardio", "heart_disease", "label")
-    suspect_names = [c for c in feature_cols if any(tok in c.lower() for tok in forbidden)]
+    # 3. Leakage name, stray row-ID & near-perfect correlation guard
+    forbidden_exact = {
+        "id",
+        "patient_id",
+        "index",
+        "unnamed: 0",
+        "target",
+        "cardio",
+        "heart_disease",
+        "heartdiseaseorattack",
+        "label",
+        "num",
+    }
+    suspect_names = [c for c in feature_cols if c.strip().lower() in forbidden_exact]
     y = df_feat[TARGET_COL].to_numpy(dtype=float)
     max_corr = 0.0
     max_corr_col = ""

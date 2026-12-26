@@ -171,6 +171,9 @@ def clean_phase2(df_raw: pd.DataFrame, logger: Any | None = None) -> tuple[pd.Da
     """Clean Phase 2 (253k CDC BRFSS Health Indicators) dataset."""
     steps: list[tuple[str, int, int, str]] = []
     df = df_raw.copy()
+    id_cols = [c for c in df.columns if c.lower() == "id"]
+    if id_cols:
+        df = df.drop(columns=id_cols)
 
     # 1. Drop any rows with null values in required columns
     before = len(df)

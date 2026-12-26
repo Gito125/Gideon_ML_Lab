@@ -114,7 +114,7 @@ def _plot_08_test_roc_and_pr(
     ax2.set_title("Locked Test Precision-Recall Curve", pad=10)
     ax2.set_xlabel("Recall (Sensitivity)")
     ax2.set_ylabel("Precision (Positive Predictive Value)")
-    ax2.legend(loc="lower left", fontsize=8.8)
+    ax2.legend(loc="upper right" if ACTIVE_PHASE == "2" else "lower left", fontsize=8.8)
 
     add_header_and_footer(
         fig,

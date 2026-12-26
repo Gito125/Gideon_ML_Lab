@@ -218,8 +218,9 @@ def _validate_phase2(df: pd.DataFrame, add_check: Any) -> None:
         f"positive_rate={pos_rate:.2f}% ({pos_cnt:,}/{len(df):,}): imbalanced clinical screening (PR-AUC & Recall critical)",
     )
 
-    # 6. Duplicate survey profiles
-    dup_cnt = int(np.sum(df.duplicated(keep="first").to_numpy()))
+    # 6. Duplicate survey profiles (excluding synthetic row ID column if present)
+    dedup_cols = [c for c in df.columns if c.lower() != "id"]
+    dup_cnt = int(np.sum(df.duplicated(subset=dedup_cols, keep="first").to_numpy()))
     add_check(
         "PASS" if dup_cnt == 0 else "WARN",
         "Exact duplicate survey profiles",
