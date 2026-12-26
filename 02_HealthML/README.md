@@ -86,7 +86,7 @@ Explain false positives and false negatives in the context of the specific task.
 
 ## 8. First milestones
 
-1. Select one well-documented public dataset.
+1. Select one well-documented public dataset(s).
 2. Read its data dictionary and licence.
 3. Define one narrow prediction target.
 4. Perform EDA and check missingness, class balance, and possible leakage.
