@@ -45,7 +45,7 @@ def main() -> None:
     started = time.monotonic()
     logger = get_file_logger("train_knn", "train_knn")
     print_banner(
-        "knn/train.py — Fine-Tuned K-Nearest Neighbours",
+        "knn/train.py: Fine-Tuned K-Nearest Neighbours",
         [f"[cyan]Refined neighborhood grid around k={BEST_TUNED_CONFIG['n_neighbors']} ({BEST_TUNED_CONFIG['metric']})[/cyan]"],
         border_style="blue",
     )

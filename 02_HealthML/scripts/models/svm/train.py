@@ -54,7 +54,7 @@ def main() -> None:
     logger = get_file_logger("train_svm", log_name)
 
     print_banner(
-        f"svm/train.py — Nonlinear RBF-Kernel Classifier ({PHASE_CONFIG['short_label']})",
+        f"svm/train.py: Nonlinear RBF-Kernel Classifier ({PHASE_CONFIG['short_label']})",
         [
             "[cyan]Pipeline:[/cyan] Median Imputer -> StandardScaler -> Nystroem RBF Kernel (300d) -> L2 Margin Head",
             "[cyan]Selection:[/cyan] Stratified OOF PR-AUC -> Post-hoc Calibration -> >=90% Sens Threshold",

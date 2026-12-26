@@ -107,7 +107,7 @@ def load_live_predictor(logger) -> tuple[str, float, Any]:
 
     if not base_artifacts:
         raise FileNotFoundError(
-            "No trained models found in models/ — run the model training scripts first!"
+            "No trained models found in models/: run the model training scripts first!"
         )
 
     champ_name = "Ensemble: Soft-Vote (Equal)"
@@ -309,7 +309,7 @@ def predict_and_render(
             raise ValueError(f"No fixtures found for season={season}, matchday={md}.")
         target_df = sub
         has_actuals = True
-        mode_desc = f"Season {season} — Matchday {md} ({len(target_df)} Fixtures)"
+        mode_desc = f"Season {season}: Matchday {md} ({len(target_df)} Fixtures)"
 
         # Use saved Test Champion out-of-sample probabilities if inspecting 2025-26 and available
         champ_csv = MODELS_DIR / "test_preds_champion_2025_26.csv"
@@ -367,7 +367,7 @@ def predict_and_render(
 
     if show_ui:
         print_banner(
-            "predict_fixtures.py — Pre-Match EPL Probabilities & Realistic Scorelines",
+            "predict_fixtures.py: Pre-Match EPL Probabilities & Realistic Scorelines",
             [
                 f"[cyan]{mode_desc}[/cyan]",
                 f"[dim]Active Model: {champ_name} (T={temp_val:.3f}) | Engine: Gamma-Poisson + Dixon-Coles[/dim]",
@@ -414,7 +414,7 @@ def predict_and_render(
             if has_actuals:
                 cols_spec.append(("Actual", "center", "white"))
 
-            m_tbl = make_table(f"Pre-Match Fixture Projections — {mode_desc}", cols_spec)
+            m_tbl = make_table(f"Pre-Match Fixture Projections: {mode_desc}", cols_spec)
             for rec in rows:
                 row_cells = [
                     f"{_short(rec['home_team'])} vs {_short(rec['away_team'])}",

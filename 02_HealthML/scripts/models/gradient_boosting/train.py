@@ -26,7 +26,7 @@ def main() -> None:
     logger = get_file_logger("train_gradient_boosting", log_name)
 
     print_banner(
-        f"gradient_boosting/train.py — Histogram Gradient Boosting ({PHASE_CONFIG['short_label']})",
+        f"gradient_boosting/train.py: Histogram Gradient Boosting ({PHASE_CONFIG['short_label']})",
         [
             "[cyan]Pipeline:[/cyan] Median Imputer -> HistGradientBoostingClassifier (L2-regularized leaves)",
             "[cyan]Selection:[/cyan] Stratified OOF PR-AUC -> Post-hoc Calibration -> >=90% Sens Threshold",

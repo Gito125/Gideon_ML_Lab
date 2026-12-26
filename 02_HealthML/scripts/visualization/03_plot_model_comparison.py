@@ -1,7 +1,7 @@
 # ==============================================================================
 # FILE: scripts/visualization/03_plot_model_comparison.py
-# PURPOSE: Validation Model Leaderboard & High-Sensitivity Screening Comparison
-#          (Charts 06–07 in visualizations/phase{1|2}/)
+# PURPOSE: Validation Model Leaderboard and Screening Operating-Point Comparison
+#          (Charts 06-07 in visualizations/phase{1|2}/)
 # ==============================================================================
 
 from __future__ import annotations
@@ -38,6 +38,7 @@ from scripts.visualization.viz_style import (
     add_header_and_footer,
     apply_pub_style,
     save_fig,
+    style_bar_axes,
 )
 
 FAMILY_COLORS: dict[str, str] = {
@@ -53,18 +54,22 @@ def _plot_06_val_leaderboard(df: pd.DataFrame, logger: Any) -> Path:
     colors = [FAMILY_COLORS.get(str(f), HEALTHY_COLOR) for f in ordered["family"]]
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.2, max(6.2, 0.48 * len(ordered) + 1.8)), sharey=True)
-    fig.subplots_adjust(top=0.84, bottom=0.14, left=0.22, right=0.96, wspace=0.14)
+    fig.subplots_adjust(top=0.83, bottom=0.14, left=0.22, right=0.96, wspace=0.14)
+    style_bar_axes(ax1, "horizontal")
+    style_bar_axes(ax2, "horizontal")
 
     pr_vals = ordered["val_pr_auc"].to_numpy(dtype=float)
-    bars1 = ax1.barh(y_pos, pr_vals, color=colors, height=0.66, edgecolor="white")
+    bars1 = ax1.barh(y_pos, pr_vals, color=colors, height=0.64, edgecolor="white")
     ax1.set_yticks(y_pos)
-    ax1.set_yticklabels(ordered["display_name"].tolist(), fontsize=9.5)
-    ax1.set_xlabel("Validation PR-AUC (higher is better →)")
-    ax1.set_title("Precision-Recall Discrimination", pad=10, color=CHARCOAL)
-    ax1.set_xlim(max(0.0, float(np.min(pr_vals)) * 0.85), min(1.04, float(np.max(pr_vals)) * 1.12))
+    ax1.set_yticklabels(ordered["display_name"].tolist(), fontsize=9.4)
+    ax1.set_xlabel("Validation PR-AUC (higher is better)")
+    ax1.set_title("Precision-Recall Discrimination", pad=10)
+    min_pr = float(np.min(pr_vals))
+    max_pr = float(np.max(pr_vals))
+    ax1.set_xlim(max(0.0, min_pr * 0.85), min(1.04, max_pr + (max_pr - min_pr * 0.85) * 0.20))
     for bar, v in zip(bars1, pr_vals):
         ax1.text(
-            v + 0.004,
+            v + 0.005,
             bar.get_y() + bar.get_height() / 2.0,
             f"{v:.4f}",
             va="center",
@@ -75,13 +80,13 @@ def _plot_06_val_leaderboard(df: pd.DataFrame, logger: Any) -> Path:
         )
 
     brier_vals = ordered["val_brier"].to_numpy(dtype=float)
-    bars2 = ax2.barh(y_pos, brier_vals, color=colors, height=0.66, edgecolor="white")
-    ax2.set_xlabel("Validation Brier Score (← lower is better calibration)")
-    ax2.set_title("Probability Calibration Error", pad=10, color=CHARCOAL)
-    ax2.set_xlim(0.0, float(np.max(brier_vals)) * 1.18)
+    bars2 = ax2.barh(y_pos, brier_vals, color=colors, height=0.64, edgecolor="white")
+    ax2.set_xlabel("Validation Brier Score (lower indicates better calibration)")
+    ax2.set_title("Probability Calibration Error", pad=10)
+    ax2.set_xlim(0.0, float(np.max(brier_vals)) * 1.20)
     for bar, v in zip(bars2, brier_vals):
         ax2.text(
-            v + float(np.max(brier_vals)) * 0.015,
+            v + float(np.max(brier_vals)) * 0.016,
             bar.get_y() + bar.get_height() / 2.0,
             f"{v:.4f}",
             va="center",
@@ -92,16 +97,16 @@ def _plot_06_val_leaderboard(df: pd.DataFrame, logger: Any) -> Path:
         )
 
     legend_handles = [
-        Patch(facecolor=MUTED_GRAY, label="Baseline"),
-        Patch(facecolor=HEALTHY_COLOR, label="Single ML Model"),
-        Patch(facecolor=ACCENT_GREEN, label="OOF Ensemble"),
+        Patch(facecolor=MUTED_GRAY, label="Clinical / Statistical Baseline"),
+        Patch(facecolor=HEALTHY_COLOR, label="Single ML Classifier"),
+        Patch(facecolor=ACCENT_GREEN, label="Out-of-Fold Ensemble"),
     ]
     ax1.legend(handles=legend_handles, loc="lower right")
 
     add_header_and_footer(
         fig,
-        f"Validation Model Leaderboard — {PHASE_CONFIG['short_label']}",
-        "Ranked by Validation PR-AUC with post-hoc probability calibration (Brier Score)",
+        f"Validation Model Leaderboard | {PHASE_CONFIG['short_label']}",
+        "Models ranked by Validation PR-AUC alongside post-hoc calibrated Brier Score",
     )
     return save_fig(fig, PHASE_VISUALIZATIONS_DIR / "06_val_model_leaderboard.png", logger=logger)
 
@@ -114,23 +119,24 @@ def _plot_07_screening_operating_points(df: pd.DataFrame, logger: Any) -> Path:
     y_pos = np.arange(len(ordered))
     height = 0.35
 
-    fig, ax = plt.subplots(figsize=(12.2, max(5.8, 0.48 * len(ordered) + 1.8)))
-    fig.subplots_adjust(top=0.83, bottom=0.14, left=0.25, right=0.95)
+    fig, ax = plt.subplots(figsize=(12.4, max(5.8, 0.48 * len(ordered) + 1.8)))
+    fig.subplots_adjust(top=0.82, bottom=0.14, left=0.26, right=0.95)
+    style_bar_axes(ax, "horizontal")
 
     sens_pct = ordered["val_screen_sensitivity"].to_numpy(dtype=float) * 100.0
     spec_pct = ordered["val_screen_specificity"].to_numpy(dtype=float) * 100.0
     thrs = ordered["screen_threshold"].to_numpy(dtype=float)
 
     ax.barh(y_pos + height / 2.0, sens_pct, height=height, color=ACCENT_GREEN, label="Sensitivity / Recall (Target >= 90%)")
-    b_spec = ax.barh(y_pos - height / 2.0, spec_pct, height=height, color=ACCENT_AMBER, label="Specificity (Healthy Cleared %)")
-    ax.axvline(90.0, color=ACCENT_GREEN, linestyle="--", linewidth=1.2, alpha=0.8)
+    b_spec = ax.barh(y_pos - height / 2.0, spec_pct, height=height, color=ACCENT_AMBER, label="Specificity (True Negatives Cleared %)")
+    ax.axvline(90.0, color=ACCENT_GREEN, linestyle="--", linewidth=1.1, alpha=0.85)
 
     ax.set_yticks(y_pos)
     ax.set_yticklabels(
         [f"{n} (thr={t:.2f})" for n, t in zip(ordered["display_name"].tolist(), thrs)],
-        fontsize=9.3,
+        fontsize=9.2,
     )
-    ax.set_xlabel("Percentage (%)")
+    ax.set_xlabel("Validation Rate (%)")
     ax.set_xlim(0, 108)
     ax.legend(loc="lower right")
 
@@ -148,8 +154,8 @@ def _plot_07_screening_operating_points(df: pd.DataFrame, logger: Any) -> Path:
 
     add_header_and_footer(
         fig,
-        f"High-Sensitivity Clinical Screening Operating Points — {PHASE_CONFIG['short_label']}",
-        "Models locked to >=90% Sensitivity on Validation: higher Specificity = fewer false-positive referrals",
+        f"High-Sensitivity Screening Operating Points | {PHASE_CONFIG['short_label']}",
+        "Decision thresholds calibrated on Validation for >=90% Sensitivity; higher Specificity reduces false referrals",
     )
     return save_fig(fig, PHASE_VISUALIZATIONS_DIR / "07_val_screening_operating_points.png", logger=logger)
 
@@ -162,7 +168,7 @@ def main() -> None:
     t_start = time.perf_counter()
 
     print_banner(
-        f"03_plot_model_comparison — Validation Model Comparison ({PHASE_CONFIG['short_label']})",
+        f"03_plot_model_comparison: Validation Model Comparison | {PHASE_CONFIG['short_label']}",
         [
             f"[cyan]Leaderboard:[/cyan] {LEADERBOARD_CSV.relative_to(PROJECT_ROOT)}",
             f"[cyan]Output:[/cyan]      {PHASE_VISUALIZATIONS_DIR.relative_to(PROJECT_ROOT)}/06..07_*.png",
@@ -198,7 +204,7 @@ def main() -> None:
         ],
     )
     for p in saved:
-        table.add_row(str(p.relative_to(PROJECT_ROOT)), f"{p.stat().st_size / 1024:.1f} KB", "[green]✔ SAVED[/green]")
+        table.add_row(str(p.relative_to(PROJECT_ROOT)), f"{p.stat().st_size / 1024:.1f} KB", "[green]SAVED[/green]")
 
     console.print()
     console.print(table)

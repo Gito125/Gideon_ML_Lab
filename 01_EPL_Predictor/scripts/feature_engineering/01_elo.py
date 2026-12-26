@@ -193,7 +193,7 @@ def main():
     started = time.monotonic()
     logger = get_file_logger("01_elo", "01_elo")
     print_banner(
-        "01_elo — Custom EPL Elo Ratings (Championship-Seeded)",
+        "01_elo: Custom EPL Elo Ratings (Championship-Seeded)",
         [f"[cyan]K={K_FACTOR} | HomeAdv=+{HOME_ADV} | Reversion={REVERSION_ALPHA} | Seasons={', '.join(PHASE_1_SEASONS)}[/cyan]"],
         border_style="magenta",
     )
@@ -212,7 +212,7 @@ def main():
     summary = ((final_home + final_away) / 2.0).sort_values(ascending=False)
 
     table = make_table(
-        f"Custom Elo Sanity Check — {latest_season} Top 6 & Bottom 4 ({time.monotonic() - started:.2f}s)",
+        f"Custom Elo Sanity Check: {latest_season} Top 6 & Bottom 4 ({time.monotonic() - started:.2f}s)",
         [("Rank", "right", "dim"), ("Club", "left", "bold white"), ("Pre-Match Avg End Elo", "right", "magenta")],
     )
     clubs_list = list(summary.items())

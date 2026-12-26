@@ -45,7 +45,7 @@ def main() -> None:
     t_start = time.perf_counter()
 
     print_banner(
-        f"02_load_data — Raw Clinical Audit ({PHASE_CONFIG['short_label']})",
+        f"02_load_data: Raw Clinical Audit ({PHASE_CONFIG['short_label']})",
         [
             f"[cyan]Source File:[/cyan] {RAW_FILE_PATH.relative_to(PROJECT_ROOT)}",
             f"[cyan]Target Column:[/cyan] {PHASE_CONFIG['raw_target_col']}",

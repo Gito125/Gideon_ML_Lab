@@ -1,6 +1,6 @@
 # ==============================================================================
 # FILE: scripts/data_processing/03_validate_data.py
-# PURPOSE: Phase-aware Clinical Data Quality Gatekeeper — validates schema,
+# PURPOSE: Phase-aware Clinical Data Quality Gatekeeper: validates schema,
 #          categorical codes, physiological vital bounds, inverted BP errors,
 #          class balance, and duplicate records before cleaning
 # ==============================================================================
@@ -47,7 +47,7 @@ def _import_load_data() -> Any:
 
 def _write_markdown_report(checks: list[tuple[str, str, str]], df: pd.DataFrame) -> None:
     lines: list[str] = [
-        f"# 02_HealthML — Phase {ACTIVE_PHASE} Clinical Data Validation Report",
+        f"# 02_HealthML: Phase {ACTIVE_PHASE} Clinical Data Validation Report",
         "",
         f"- **Generated (UTC):** {datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S UTC')}",
         f"- **Dataset:** {PHASE_CONFIG['dataset_name']}",
@@ -215,7 +215,7 @@ def _validate_phase2(df: pd.DataFrame, add_check: Any) -> None:
     add_check(
         "WARN" if pos_rate < 15.0 else "PASS",
         "Target class balance (`HeartDiseaseorAttack`)",
-        f"positive_rate={pos_rate:.2f}% ({pos_cnt:,}/{len(df):,}) — imbalanced clinical screening (PR-AUC & Recall critical)",
+        f"positive_rate={pos_rate:.2f}% ({pos_cnt:,}/{len(df):,}): imbalanced clinical screening (PR-AUC & Recall critical)",
     )
 
     # 6. Duplicate survey profiles
@@ -233,7 +233,7 @@ def main() -> None:
     t_start = time.perf_counter()
 
     print_banner(
-        f"03_validate_data — Clinical Data Quality Gatekeeper ({PHASE_CONFIG['short_label']})",
+        f"03_validate_data: Clinical Data Quality Gatekeeper ({PHASE_CONFIG['short_label']})",
         [
             "[cyan]Checks:[/cyan] Completeness, Schema, Category Domains, Physiological Bounds, Duplicates & Balance",
             f"[cyan]Report:[/cyan] {VALIDATION_REPORT_MD.relative_to(PROJECT_ROOT)}",
@@ -269,7 +269,7 @@ def main() -> None:
     n_fail = sum(1 for s, _, _ in checks if s == "FAIL")
 
     table = make_table(
-        f"Phase {ACTIVE_PHASE} Validation Results ({elapsed:.2f}s) — PASS: {n_pass} | WARN: {n_warn} | FAIL: {n_fail}",
+        f"Phase {ACTIVE_PHASE} Validation Results ({elapsed:.2f}s): PASS: {n_pass} | WARN: {n_warn} | FAIL: {n_fail}",
         [
             ("Status", "center", "bold"),
             ("Check", "left", "cyan"),

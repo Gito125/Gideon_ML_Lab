@@ -46,7 +46,7 @@ def main() -> None:
     started = time.monotonic()
     logger = get_file_logger("train_random_forest", "train_random_forest")
     print_banner(
-        "random_forest/train.py — Fine-Tuned Random Forest (400 Trees)",
+        "random_forest/train.py: Fine-Tuned Random Forest (400 Trees)",
         [f"[cyan]Refined grid around depth={BEST_TUNED_CONFIG['max_depth']}, leaf={BEST_TUNED_CONFIG['min_samples_leaf']}, max_features={BEST_TUNED_CONFIG['max_features']}[/cyan]"],
         border_style="green",
     )

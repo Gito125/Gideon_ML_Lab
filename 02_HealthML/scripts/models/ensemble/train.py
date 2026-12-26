@@ -246,12 +246,12 @@ def _evaluate_locked_test_and_learning_curve(split: ClinicalSplit, logger: Any) 
             f"{ms['threshold']:.3f}",
             f"{ms['sensitivity'] * 100:.1f}%",
             f"{ms['specificity'] * 100:.1f}%",
-            "🏆 CHAMPION" if is_champ else "",
+            "CHAMPION" if is_champ else "",
         )
     console.print()
     console.print(showdown_table)
     console.print(
-        f"[bold green]🏆 Phase {ACTIVE_PHASE} Champion saved ->[/bold green] {champ_path.relative_to(PROJECT_ROOT)} "
+        f"[bold green]Phase {ACTIVE_PHASE} Champion saved ->[/bold green] {champ_path.relative_to(PROJECT_ROOT)} "
         f"({champ_art['display_name']})"
     )
 
@@ -262,7 +262,7 @@ def _evaluate_locked_test_and_learning_curve(split: ClinicalSplit, logger: Any) 
 
     with make_progress() as progress:
         task = progress.add_task(
-            f"[cyan]Running 20%→100% Learning Curve ({len(lc_slugs)} models × {len(lc_indices)} sizes)",
+            f"[cyan]Running 20% to 100% Learning Curve ({len(lc_slugs)} models × {len(lc_indices)} sizes)",
             total=len(lc_slugs) * len(lc_indices),
         )
         for slug in lc_slugs:
@@ -343,7 +343,7 @@ def main() -> None:
     parser.add_argument(
         "--evaluate-test",
         action="store_true",
-        help="Run one-time Locked Test showdown (Best Single vs Best Ensemble), Fairness Audit & 20%->100% Learning Curve.",
+        help="Run one-time Locked Test showdown (Best Single vs Best Ensemble), Fairness Audit, and Learning Curve.",
     )
     args = parser.parse_args()
 
@@ -353,7 +353,7 @@ def main() -> None:
     t_start = time.perf_counter()
 
     print_banner(
-        f"ensemble/train.py — Pruned OOF Ensembles & Finalist Showdown ({PHASE_CONFIG['short_label']})",
+        f"ensemble/train.py: Pruned OOF Ensembles & Finalist Showdown ({PHASE_CONFIG['short_label']})",
         [
             "[cyan]Ensembles:[/cyan] Soft-Vote (Top-K) | Optimal Weighted (OOF SLSQP) | Stacking (Logit-OOF)",
             f"[cyan]Locked Test Evaluation:[/cyan] {'ENABLED (--evaluate-test)' if args.evaluate_test else 'DISABLED (Validation only)'}",

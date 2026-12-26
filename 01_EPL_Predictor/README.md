@@ -1,10 +1,10 @@
-# 01 — EPL Predictor
+# 01: EPL Predictor
 
 ## 1. Project Overview
 
 EPL Predictor is an educational football-analytics project built around two connected tasks:
 
-**Level A — Pre-Match Outcome Prediction**
+**Level A: Pre-Match Outcome Prediction**
 
 Using only information available **before kick-off**, predict calibrated probabilities for:
 - **Home Win (`H`)**
@@ -13,10 +13,10 @@ Using only information available **before kick-off**, predict calibrated probabi
 
 Predicting well-calibrated probabilities (not just class labels) is essential because the season simulator consumes those probabilities directly.
 
-**Level B — League-Season & Fixture Simulation**
+**Level B: League-Season & Fixture Simulation**
 
 Use the Test Champion's calibrated match probabilities to:
-- Generate an **exact 380-match fixture & scoreline ledger** (`predicted_fixtures_2025_26.csv`) powered by an **Overdispersed Gamma-Poisson (Negative Binomial) + Dixon-Coles** joint scoreline grid — pairing rational modal picks (`pred_scoreline`) with realistic sampled chaos scorelines (`sampled_sim_scoreline`: natural `5-1` blowouts, `3-3` draws, and `1-2` upsets), plus `Over 2.5 %`, `BTTS %`, and `Upset Risk %`.
+- Generate an **exact 380-match fixture & scoreline ledger** (`predicted_fixtures_2025_26.csv`) powered by an **Overdispersed Gamma-Poisson (Negative Binomial) + Dixon-Coles** joint scoreline grid: pairing rational modal picks (`pred_scoreline`) with realistic sampled chaos scorelines (`sampled_sim_scoreline`: natural `5-1` blowouts, `3-3` draws, and `1-2` upsets), plus `Over 2.5 %`, `BTTS %`, and `Upset Risk %`.
 - Run **10,000 vectorized Monte Carlo simulations** of the 380-match Premier League season (with official `Points → Goal Difference → Goals For` tie-breakers) to estimate Title %, Top-4 %, Relegation %, Expected Points (with 90% confidence intervals), and finish-position matrices (`simulated_league_table_2025_26.csv`).
 - Predict custom head-to-head matchups, full matchdays, or upcoming CSV slates anytime via `scripts/simulation/predict_fixtures.py`.
 
@@ -34,22 +34,22 @@ All three historical windows are built into `scripts/config.py` (with all 44 his
 
 ### Phase 1 Chronological Split & Principled Test Showdown (`2021-22` through `2025-26`)
 
-Football is strictly time-ordered—**never randomly shuffle matches across time**.
+Football is strictly time-ordered-**never randomly shuffle matches across time**.
 
 | Split | Seasons | Matches | Role |
 |---|---|---:|---|
 | **Train** | `2021-22`, `2022-23`, `2023-24` | 1,140 | Fit scalers, imputers, encoders, base models, and chronological Train-OOF ensemble weights |
 | **Validation** | `2024-25` | 380 | Tune hyperparameters, compare feature sets, and select two principled finalists: **Best Single Model** and **Best Ensemble** |
-| **Test** | `2025-26` | 380 | **Finalist Showdown** — refit the two finalists on `2021-22`–`2024-25`, compare both side-by-side against Bookmaker Odds on `2025-26`, crown the Test Champion, and simulate the `2025-26` league table |
+| **Test** | `2025-26` | 380 | **Finalist Showdown**: refit the two finalists on `2021-22`–`2024-25`, compare both side-by-side against Bookmaker Odds on `2025-26`, crown the Test Champion, and simulate the `2025-26` league table |
 
 ---
 
 ## 3. Data Sources & Provenance (Phase 1)
 
-1. **OpenFootball JSON (Fixtures & Scoreline Backbone)** — `https://raw.githubusercontent.com/openfootball/football.json/master/{season}/en.1.json` (`2021-22` … `2025-26`)
-2. **Football-Data.co.uk CSVs (Match Statistics & Championship Priors)** — `https://www.football-data.co.uk/mmz4281/{code}/{division}.csv` (`E0` Premier League + `E1` Championship priors for newly promoted clubs: shots, shots on target, corners, fouls, yellow/red cards, referee, and external benchmark odds)
-3. **ClubElo API (Optional External Rating)** — `http://api.clubelo.com/{TeamName}` (gracefully optional; `feature_engineering/01_elo.py` computes our own transparent Championship-seeded EPL Elo)
-4. **Understat via `soccerdata` (Optional xG)** — gracefully optional when blocked; shot & shot-on-target dominance features cover chance creation cleanly.
+1. **OpenFootball JSON (Fixtures & Scoreline Backbone)**: `https://raw.githubusercontent.com/openfootball/football.json/master/{season}/en.1.json` (`2021-22` … `2025-26`)
+2. **Football-Data.co.uk CSVs (Match Statistics & Championship Priors)**: `https://www.football-data.co.uk/mmz4281/{code}/{division}.csv` (`E0` Premier League + `E1` Championship priors for newly promoted clubs: shots, shots on target, corners, fouls, yellow/red cards, referee, and external benchmark odds)
+3. **ClubElo API (Optional External Rating)**: `http://api.clubelo.com/{TeamName}` (gracefully optional; `feature_engineering/01_elo.py` computes our own transparent Championship-seeded EPL Elo)
+4. **Understat via `soccerdata` (Optional xG)**: gracefully optional when blocked; shot & shot-on-target dominance features cover chance creation cleanly.
 
 ---
 
@@ -61,7 +61,7 @@ uv venv
 uv pip install -r requirements.txt
 ```
 
-### Step 1 — Data Processing (`data/raw/` → `data/processed/matches_clean.parquet`)
+### Step 1: Data Processing (`data/raw/` → `data/processed/matches_clean.parquet`)
 ```bash
 uv run python scripts/data_processing/01_download_data.py \
   && uv run python scripts/data_processing/02_load_data.py \
@@ -70,7 +70,7 @@ uv run python scripts/data_processing/01_download_data.py \
   && uv run python scripts/data_processing/05_build_match_table.py
 ```
 
-### Step 2 — Feature Engineering & EDA/Feature Visuals (`Charts 01–12`)
+### Step 2: Feature Engineering & EDA/Feature Visuals (`Charts 01–12`)
 ```bash
 uv run python scripts/feature_engineering/04_build_features.py \
   && uv run python scripts/visualization/01_plot_eda.py \
@@ -78,7 +78,7 @@ uv run python scripts/feature_engineering/04_build_features.py \
   && uv run python scripts/visualization/03_plot_features.py
 ```
 
-### Step 3 — Baselines, Fine-Tuned Models & Validation Visuals (`Charts 13–16`)
+### Step 3: Baselines, Fine-Tuned Models & Validation Visuals (`Charts 13–16`)
 ```bash
 uv run python scripts/models/baselines/train.py --reset-leaderboard \
   && uv run python scripts/models/logistic_regression/train.py \
@@ -92,7 +92,7 @@ uv run python scripts/models/baselines/train.py --reset-leaderboard \
   && uv run python scripts/visualization/04_plot_model_comparison.py
 ```
 
-### Step 4 — Test Finalist Showdown, Champion Spotlight, Season Simulation & Cross-Phase Benchmark (`Charts 17–29` + CSVs)
+### Step 4: Test Finalist Showdown, Champion Spotlight, Season Simulation & Cross-Phase Benchmark (`Charts 17–29` + CSVs)
 ```bash
 uv run python scripts/models/ensemble/train.py --evaluate-test \
   && uv run python scripts/visualization/05_plot_test_and_champion.py \
@@ -101,7 +101,7 @@ uv run python scripts/models/ensemble/train.py --evaluate-test \
   && uv run python scripts/visualization/07_plot_prem_table_graphics.py --only-2025-26
 ```
 
-### Step 5 — Live `2026-27` Season Predictor & Broadcast Graphics (Zero Retraining!)
+### Step 5: Live `2026-27` Season Predictor & Broadcast Graphics (Zero Retraining!)
 ```bash
 # Run once to lock Day-0 Pre-Season 380-match predictions + live mid-season forecast,
 # then re-run every matchweek to refresh scores, projected table & all correlating PNGs:
@@ -200,7 +200,7 @@ uv run python scripts/data_processing/01_download_data.py --skip-clubelo --skip-
 
 Once your models are saved in `models/`, you never need to retrain to forecast live seasons or individual fixtures:
 
-### Use Case A — Weekly `2026-27` Auto-Update + Correlating Prem Table & Odds Graphics
+### Use Case A: Weekly `2026-27` Auto-Update + Correlating Prem Table & Odds Graphics
 Run after any Premier League matchweek to pull new scores/stats, lock in actual points, re-simulate the remaining fixtures 10,000 times, append a snapshot to `live_2026_27_history.csv`, and regenerate all broadcast visuals:
 ```bash
 cd 01_EPL_Predictor
@@ -213,7 +213,7 @@ uv run python scripts/simulation/live_season_updater.py \
 - `visualizations/live_2026_27_prem_table.png` (TV-style standings with `Now Pts`, `Proj Final Pts`, `Δ Pre-Szn`, `Title %`, `Top-4 %`, `Releg %`)
 - `visualizations/live_2026_27_title_and_relegation.png` (Title/UCL contenders & Relegation battle bar chart)
 
-### Use Case B — Fresh Predetermined Full-Season Prediction (All 380 Matches From Day 0) + Graphics
+### Use Case B: Fresh Predetermined Full-Season Prediction (All 380 Matches From Day 0) + Graphics
 Use `--rebuild-preseason` when starting a new season (after updating `LIVE_SEASON` in `scripts/config.py`) or if you want to overwrite the frozen Day-0 baseline with a specific phase (`--phase 1`, `2`, `3`, or `auto`):
 ```bash
 cd 01_EPL_Predictor
@@ -226,7 +226,7 @@ uv run python scripts/simulation/live_season_updater.py --phase auto --rebuild-p
 - `reports/generated/preseason_2026_27_table.csv`
 - `visualizations/preseason_2026_27_prem_table.png`
 
-### Use Case C — Offline Re-Run or Compare Different Saved Phase Champions (`1` vs `2` vs `3`)
+### Use Case C: Offline Re-Run or Compare Different Saved Phase Champions (`1` vs `2` vs `3`)
 ```bash
 cd 01_EPL_Predictor
 
@@ -235,7 +235,7 @@ uv run python scripts/simulation/live_season_updater.py --phase 3 --no-download 
   && uv run python scripts/visualization/07_plot_prem_table_graphics.py
 ```
 
-### Use Case D — Broadcast Table Graphic Only (No Simulation Re-Run)
+### Use Case D: Broadcast Table Graphic Only (No Simulation Re-Run)
 ```bash
 cd 01_EPL_Predictor
 
@@ -246,7 +246,7 @@ uv run python scripts/visualization/07_plot_prem_table_graphics.py --only-2025-2
 uv run python scripts/visualization/07_plot_prem_table_graphics.py
 ```
 
-### Use Case E — On-Demand Head-to-Head, Matchday, or Custom CSV Fixture Predictions
+### Use Case E: On-Demand Head-to-Head, Matchday, or Custom CSV Fixture Predictions
 ```bash
 cd 01_EPL_Predictor
 
@@ -260,6 +260,6 @@ uv run python scripts/simulation/predict_fixtures.py --matchday 38 --season 2025
 uv run python scripts/simulation/predict_fixtures.py --fixtures-csv upcoming.csv --output-csv reports/generated/custom_preds.csv
 ```
 
-### Use Case F — Rolling Forward to a Future Season (e.g., `2027-28`)
+### Use Case F: Rolling Forward to a Future Season (e.g., `2027-28`)
 1. Open `scripts/config.py` and update `LIVE_SEASON = "2027-28"` (and add any brand-new promoted club to `TEAM_NAME_MAP` if not already among the 51 mapped clubs).
 2. Run **Use Case B** (`live_season_updater.py --rebuild-preseason && 07_plot_prem_table_graphics.py`) before Matchday 1 to freeze your Day-0 380-match prediction, then run **Use Case A** after every matchweek!

@@ -188,12 +188,12 @@ def main() -> None:
     t_start = time.perf_counter()
 
     print_banner(
-        f"01_download_data — {PHASE_CONFIG['name']}",
+        f"01_download_data: {PHASE_CONFIG['name']}",
         [
             f"[cyan]Dataset:[/cyan] {PHASE_CONFIG['dataset_name']}",
             f"[cyan]Expected Scale:[/cyan] {int(PHASE_CONFIG['expected_rows']):,} records",
             f"[cyan]License:[/cyan] {PHASE_CONFIG['license']}",
-            f"[cyan]Target:[/cyan] {PHASE_CONFIG['raw_target_col']} — {PHASE_CONFIG['target_description']}",
+            f"[cyan]Target:[/cyan] {PHASE_CONFIG['raw_target_col']}: {PHASE_CONFIG['target_description']}",
             f"[dim]{CLINICAL_DISCLAIMER}[/dim]",
         ],
         border_style="bright_cyan",

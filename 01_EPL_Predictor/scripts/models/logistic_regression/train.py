@@ -45,7 +45,7 @@ def main() -> None:
     started = time.monotonic()
     logger = get_file_logger("train_logistic_regression", "train_logistic_regression")
     print_banner(
-        "logistic_regression/train.py — Fine-Tuned Multinomial Logistic Regression",
+        "logistic_regression/train.py: Fine-Tuned Multinomial Logistic Regression",
         [f"[cyan]Refined L2 alpha grid around {BEST_TUNED_CONFIG['alpha']} on top15 & compact22 features[/cyan]"],
         border_style="cyan",
     )

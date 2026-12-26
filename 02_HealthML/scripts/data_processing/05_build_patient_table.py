@@ -84,7 +84,7 @@ def main() -> None:
     t_start = time.perf_counter()
 
     print_banner(
-        f"05_build_patient_table — Unified Patient Table Builder ({PHASE_CONFIG['short_label']})",
+        f"05_build_patient_table: Unified Patient Table Builder ({PHASE_CONFIG['short_label']})",
         [
             f"[cyan]Dataset:[/cyan] {PHASE_CONFIG['dataset_name']}",
             f"[cyan]Output:[/cyan] {CLEAN_PATIENTS_PARQUET.relative_to(PROJECT_ROOT)} & .csv",

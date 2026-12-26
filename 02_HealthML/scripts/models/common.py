@@ -303,7 +303,7 @@ def _print_model_summary(
     elapsed: float,
 ) -> None:
     cand_table = make_table(
-        f"{display_name} — OOF CV Hyperparameter Search ({elapsed:.2f}s)",
+        f"{display_name}: OOF CV Hyperparameter Search ({elapsed:.2f}s)",
         [
             ("Selected", "center", "green"),
             ("Hyperparameters", "left", "cyan"),
@@ -325,7 +325,7 @@ def _print_model_summary(
         )
 
     val_table = make_table(
-        f"{display_name} — Validation Performance (Calibrator: {calibrator.method})",
+        f"{display_name}: Validation Performance (Calibrator: {calibrator.method})",
         [
             ("Operating Mode", "left", "bold cyan"),
             ("Threshold", "right", "white"),

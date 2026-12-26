@@ -103,7 +103,7 @@ def load_feature_dataset() -> tuple[pd.DataFrame, list[str]]:
     parquet_path = DATA_PROCESSED_DIR / "matches_features.parquet"
     if not parquet_path.exists():
         raise FileNotFoundError(
-            f"Missing {parquet_path} — run scripts/feature_engineering/04_build_features.py first."
+            f"Missing {parquet_path}: run scripts/feature_engineering/04_build_features.py first."
         )
     df = pd.read_parquet(parquet_path)
     df["date"] = pd.to_datetime(df["date"])
@@ -173,7 +173,7 @@ def get_phase1_splits(
     meta_test: pd.DataFrame | None = None
     if allow_test:
         logger.warning(
-            "TEST SPLIT UNLOCKED (%s) — only use for final evaluation after all tuning is locked!",
+            "TEST SPLIT UNLOCKED (%s): only use for final evaluation after all tuning is locked!",
             ", ".join(TEST_SEASONS),
         )
         X_test = _slice_df(test_df, feature_cols)
@@ -231,7 +231,7 @@ def main() -> None:
     started = time.monotonic()
     logger = get_file_logger("splits", "splits")
     print_banner(
-        "splits.py — Phase 1 Chronological Split & Temporal Integrity Check",
+        "splits.py: Phase 1 Chronological Split & Temporal Integrity Check",
         [f"[cyan]Train={TRAIN_SEASONS} | Val={VAL_SEASONS} | Test={TEST_SEASONS}[/cyan]"],
         border_style="cyan",
     )
@@ -242,7 +242,7 @@ def main() -> None:
     assert split.meta_test is not None
 
     table = make_table(
-        f"Phase 1 Chronological Splits — {len(feature_cols)} Features ({time.monotonic() - started:.2f}s)",
+        f"Phase 1 Chronological Splits: {len(feature_cols)} Features ({time.monotonic() - started:.2f}s)",
         [
             ("Split", "left", "bold cyan"),
             ("Seasons", "left", "white"),
@@ -265,14 +265,14 @@ def main() -> None:
             name,
             seasons,
             f"{len(meta):,}",
-            f"{m_min.date()} → {m_max.date()}",
+            f"{m_min.date()} to {m_max.date()}",
             f"{sum(1 for v in res_vals if v == 'H') / n_m * 100.0:.1f}%",
             f"{sum(1 for v in res_vals if v == 'D') / n_m * 100.0:.1f}%",
             f"{sum(1 for v in res_vals if v == 'A') / n_m * 100.0:.1f}%",
         )
 
     fold_table = make_table(
-        "Expanding-Window CV Folds (Development Only — Test Never Touched)",
+        "Expanding-Window CV Folds (Development Only: Test Never Touched)",
         [("Fold", "right", "dim"), ("Train Seasons", "left", "white"), ("Val Season", "left", "yellow"), ("Train / Val Rows", "right", "cyan")],
     )
     for f in folds:

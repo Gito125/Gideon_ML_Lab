@@ -71,7 +71,7 @@ MODEL_NAME_TO_SLUG: dict[str, str] = {
 def _latest_val_leaderboard() -> pd.DataFrame:
     if not LEADERBOARD_PATH.exists():
         raise FileNotFoundError(
-            f"Missing {LEADERBOARD_PATH} — run scripts/models/baselines/train.py and model scripts first."
+            f"Missing {LEADERBOARD_PATH}: run scripts/models/baselines/train.py and model scripts first."
         )
     df = pd.read_csv(LEADERBOARD_PATH)
     val = pd.DataFrame(df.loc[df["split"] == "val"]).copy()
@@ -126,7 +126,7 @@ def plot_model_leaderboard(val_lb: pd.DataFrame, logger) -> Path:
     ax1.set_xlim(max(0.85, min_ll - 0.06), max_ll + 0.09)
     ax1.set_yticks(y)
     ax1.set_yticklabels(names, fontsize=9.8)
-    ax1.set_xlabel("Multiclass Log Loss (← Lower is Better)")
+    ax1.set_xlabel("Multiclass Log Loss (Lower is Better)")
     ax1.set_title("Probabilistic Accuracy (Primary Metric)", pad=10)
     ax1.legend(loc="upper right", fontsize=8.5)
     ax1.grid(axis="y", visible=False)
@@ -136,13 +136,13 @@ def plot_model_leaderboard(val_lb: pd.DataFrame, logger) -> Path:
         ax2.text(val + 0.008, bar.get_y() + bar.get_height() / 2, f"{val:.3f}",
                  va="center", ha="left", fontsize=9, fontweight="bold", color=CHARCOAL)
     ax2.set_xlim(0, min(1.0, float(f1_vals.max()) + 0.12))
-    ax2.set_xlabel("Macro F1 Score (Higher is Better →)")
+    ax2.set_xlabel("Macro F1 Score (Higher is Better)")
     ax2.set_title("Balanced Class F1 (H / D / A)", pad=10)
     ax2.grid(axis="y", visible=False)
 
     add_header_and_footer(
         fig,
-        f"Model Leaderboard on Validation Season (2024-25) — {PHASE}",
+        f"Model Leaderboard on Validation Season (2024-25): {PHASE}",
         "Sorted by Multiclass Log Loss (n = 380) | Deep Blue = best ML model | Green = Bookmaker market reference",
         title_y=0.98, subtitle_y=0.93,
     )
@@ -190,7 +190,7 @@ def plot_confusion_matrices(val_lb: pd.DataFrame, logger) -> Path:
 
     add_header_and_footer(
         fig,
-        f"Row-Normalized Confusion Matrices — Top 3 Phase {ACTIVE_PHASE} Models (Validation 2024-25)",
+        f"Row-Normalized Confusion Matrices: Top 3 Phase {ACTIVE_PHASE} Models (Validation 2024-25)",
         "Cells show per-class recall (%) and raw match count (n = 380) | Notice Draw recall is the hardest class in football",
         title_y=0.98, subtitle_y=0.915,
     )
@@ -307,7 +307,7 @@ def plot_permutation_importance(val_lb: pd.DataFrame, logger) -> Path:
 
     add_header_and_footer(
         fig,
-        f"Top 15 Predictive Pre-Match Features — {winner_name} (Validation 2024-25)",
+        f"Top 15 Predictive Pre-Match Features: {winner_name} (Validation 2024-25)",
         "Permutation importance measured on Validation neg_log_loss (20 repeats) | Positive = feature genuinely lowers log loss",
     )
     fig.subplots_adjust(top=0.83, bottom=0.13, left=0.26, right=0.97)
@@ -319,7 +319,7 @@ def main() -> None:
     apply_pub_style()
     logger = get_file_logger("04_plot_model_comparison", "04_plot_model_comparison")
     print_banner(
-        "04_plot_model_comparison — Leaderboards, Confusion Matrices & Calibration",
+        "04_plot_model_comparison: Leaderboards, Confusion Matrices & Calibration",
         [f"[cyan]Reading {LEADERBOARD_PATH} -> Exporting 4 charts at 300 DPI[/cyan]"],
         border_style="bright_blue",
     )

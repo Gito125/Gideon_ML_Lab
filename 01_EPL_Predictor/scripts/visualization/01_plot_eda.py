@@ -228,7 +228,7 @@ def main():
     apply_pub_style()
     logger = get_file_logger("01_plot_eda", "01_plot_eda")
     print_banner(
-        f"01_plot_eda — Publication-Grade Phase {ACTIVE_PHASE} EDA Charts",
+        f"01_plot_eda: Publication-Grade Phase {ACTIVE_PHASE} EDA Charts",
         [f"[cyan]Exporting 4 charts at 300 DPI -> {VISUALIZATIONS_DIR}[/cyan]"],
         border_style="cyan",
     )

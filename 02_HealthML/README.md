@@ -1,4 +1,4 @@
-# 02 — HealthML
+# 02: HealthML
 
 ## 1. Project overview
 

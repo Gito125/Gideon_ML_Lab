@@ -26,7 +26,7 @@ def main() -> None:
     logger = get_file_logger("train_random_forest", log_name)
 
     print_banner(
-        f"random_forest/train.py — Random Forest Classifier ({PHASE_CONFIG['short_label']})",
+        f"random_forest/train.py: Random Forest Classifier ({PHASE_CONFIG['short_label']})",
         [
             "[cyan]Pipeline:[/cyan] Median Imputer -> Parallel RandomForestClassifier",
             "[cyan]Selection:[/cyan] Stratified OOF PR-AUC -> Post-hoc Calibration -> >=90% Sens Threshold",

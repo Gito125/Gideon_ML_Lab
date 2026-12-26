@@ -139,7 +139,7 @@ def main() -> None:
     t_start = time.perf_counter()
 
     print_banner(
-        f"03_build_features — Clinical Feature Table & Leakage Audit ({PHASE_CONFIG['short_label']})",
+        f"03_build_features: Clinical Feature Table & Leakage Audit ({PHASE_CONFIG['short_label']})",
         [
             f"[cyan]Input:[/cyan]  {CLEAN_PATIENTS_PARQUET.relative_to(PROJECT_ROOT)}",
             f"[cyan]Output:[/cyan] {FEATURES_PARQUET.relative_to(PROJECT_ROOT)} & .csv",

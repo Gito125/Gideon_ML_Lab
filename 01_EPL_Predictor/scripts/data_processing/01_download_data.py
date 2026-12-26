@@ -153,7 +153,7 @@ def request_bytes(
             if attempt < max_retries:
                 progress.console.print(
                     f"  [yellow]↻ RETRY ({attempt}/{max_retries})[/yellow] [{color}]{stage}[/{color}] "
-                    f"{label} — timed out, retrying..."
+                    f"{label}: timed out, retrying..."
                 )
         except requests.RequestException as exc:
             logger.warning("HTTP ERROR (%d/%d) | %s | %s | %s | %s",
@@ -161,7 +161,7 @@ def request_bytes(
             if attempt < max_retries:
                 progress.console.print(
                     f"  [yellow]↻ RETRY ({attempt}/{max_retries})[/yellow] [{color}]{stage}[/{color}] "
-                    f"{label} — {exc}"
+                    f"{label}: {exc}"
                 )
         if attempt < max_retries:
             time.sleep(1.5 * attempt)
@@ -197,10 +197,10 @@ def download_file(
             )
             add_record(stage, label, url, destination, licence_note, records)
             return "skipped"
-        logger.warning("Invalid existing file — redownloading | %s | %s | %s", stage, label, destination)
+        logger.warning("Invalid existing file: redownloading | %s | %s | %s", stage, label, destination)
         progress.console.print(
             f"  [yellow]↻ INVALID   [/yellow] [{color}]{stage:<13}[/{color}] "
-            f"{label:<22} [yellow]existing file failed check — redownloading[/yellow]"
+            f"{label:<22} [yellow]existing file failed check: redownloading[/yellow]"
         )
 
     content, size_kb, elapsed = request_bytes(
@@ -311,7 +311,7 @@ def download_understat(
                 circuit_breaker_limit, remaining,
             )
             progress.console.print(
-                f"  [bold yellow]⚡ CIRCUIT BREAKER[/bold yellow] [{color}]{stage}[/{color}] — "
+                f"  [bold yellow]⚡ CIRCUIT BREAKER[/bold yellow] [{color}]{stage}[/{color}]: "
                 f"3 consecutive failures; skipping remaining {remaining} seasons (optional source)."
             )
             for _ in range(remaining):
@@ -457,7 +457,7 @@ def main():
 
     console.print(
         Panel.fit(
-            f"[bold white]01_EPL_Predictor — Phase {ACTIVE_PHASE} Data Downloader[/bold white]\n"
+            f"[bold white]01_EPL_Predictor: Phase {ACTIVE_PHASE} Data Downloader[/bold white]\n"
             f"[cyan]Seasons:[/cyan] {', '.join(PHASE_1_SEASONS)}\n"
             f"[cyan]Planned items:[/cyan] {total_items} files across up to 4 sources",
             border_style="bright_blue",
@@ -542,7 +542,7 @@ def main():
                         circuit_breaker_limit, remaining,
                     )
                     progress.console.print(
-                        f"  [bold yellow]⚡ CIRCUIT BREAKER[/bold yellow] [{elo_color}]ClubElo[/{elo_color}] — "
+                        f"  [bold yellow]⚡ CIRCUIT BREAKER[/bold yellow] [{elo_color}]ClubElo[/{elo_color}]: "
                         f"3 consecutive failures; skipping remaining {remaining} clubs (custom Elo will cover ratings)."
                     )
                     progress.advance(elo_task, remaining)

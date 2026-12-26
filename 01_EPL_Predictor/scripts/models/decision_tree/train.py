@@ -47,7 +47,7 @@ def main() -> None:
     started = time.monotonic()
     logger = get_file_logger("train_decision_tree", "train_decision_tree")
     print_banner(
-        "decision_tree/train.py — Fine-Tuned Leaf-Regularized Decision Tree",
+        "decision_tree/train.py: Fine-Tuned Leaf-Regularized Decision Tree",
         [f"[cyan]Large-sample leaves (min_samples_leaf ~ {BEST_TUNED_CONFIG['min_samples_leaf']}) for smooth leaf probabilities[/cyan]"],
         border_style="yellow",
     )

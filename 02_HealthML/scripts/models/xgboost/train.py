@@ -26,7 +26,7 @@ def main() -> None:
     logger = get_file_logger("train_xgboost", log_name)
 
     print_banner(
-        f"xgboost/train.py — Regularized Histogram XGBoost ({PHASE_CONFIG['short_label']})",
+        f"xgboost/train.py: Regularized Histogram XGBoost ({PHASE_CONFIG['short_label']})",
         [
             "[cyan]Pipeline:[/cyan] Median Imputer -> XGBClassifier(tree_method='hist', L1/L2 + column subsampling)",
             "[cyan]Selection:[/cyan] Stratified OOF PR-AUC -> Post-hoc Calibration -> >=90% Sens Threshold",

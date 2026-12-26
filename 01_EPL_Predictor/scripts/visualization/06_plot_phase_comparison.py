@@ -337,7 +337,7 @@ def plot_cross_phase_benchmark(
     ax1.set_xticks(x)
     ax1.set_xticklabels(labels, fontsize=9.2)
     ax1.set_ylim(0.93, 1.09)
-    ax1.set_ylabel("Validation (2024-25) Multiclass Log Loss (↓ Better)")
+    ax1.set_ylabel("Validation (2024-25) Multiclass Log Loss (Better)")
     ax1.set_title("Validation (2024-25): Single vs. Ensemble by Window Size", pad=10, fontweight="bold")
     ax1.legend(loc="upper right", frameon=True, fontsize=8.6)
     ax1.grid(axis="x", visible=False)
@@ -364,7 +364,7 @@ def plot_cross_phase_benchmark(
     ax2.set_xticks(x)
     ax2.set_xticklabels(labels, fontsize=9.2)
     ax2.set_ylim(0.96, 1.11)
-    ax2.set_ylabel("Locked Test (2025-26) Multiclass Log Loss (↓ Better)")
+    ax2.set_ylabel("Locked Test (2025-26) Multiclass Log Loss (Better)")
     ax2.set_title("Locked Test (2025-26): Out-of-Sample Horizon Scaling", pad=10, fontweight="bold")
     ax2.legend(loc="upper right", frameon=True, fontsize=8.6)
     ax2.grid(axis="x", visible=False)
@@ -410,7 +410,7 @@ def plot_cross_phase_models_and_sim(
         yticklabels=disp_idx,
         linewidths=0.8,
         linecolor="white",
-        cbar_kws={"shrink": 0.80, "label": "Validation (2024-25) Log Loss (↓ Better)"},
+        cbar_kws={"shrink": 0.80, "label": "Validation (2024-25) Log Loss (Better)"},
         annot_kws={"size": 8.8, "weight": "bold"},
         ax=ax1,
     )
@@ -438,7 +438,7 @@ def plot_cross_phase_models_and_sim(
     ax2.set_xticks(x)
     ax2.set_xticklabels(labels, fontsize=9.8)
     ax2.set_ylim(0.0, 11.2)
-    ax2.set_ylabel("Simulated vs. Actual 2025-26 Table Points MAE (↓ Better)")
+    ax2.set_ylabel("Simulated vs. Actual 2025-26 Table Points MAE (Better)")
     ax2.set_title("Level B Season Simulation Accuracy by Phase", pad=10, fontweight="bold")
     ax2.grid(axis="x", visible=False)
 
@@ -523,7 +523,7 @@ def plot_cross_phase_test_hybrid(
     ax.set_xticks(x)
     ax.set_xticklabels(x_labels, fontsize=10.5, fontweight="bold")
     ax.set_ylim(1.000, 1.065)
-    ax.set_ylabel("2025-26 Test Log Loss (↓ Lower is Better)", fontsize=10.5)
+    ax.set_ylabel("2025-26 Test Log Loss (Lower is Better)", fontsize=10.5)
     ax.legend(loc="upper right", frameon=True, fontsize=9.5)
     ax.grid(axis="x", visible=False)
 
@@ -562,7 +562,7 @@ def write_cross_phase_documents(
         "",
         "## 1. Executive Cross-Phase Summary",
         "",
-        "| Phase | Historical Window | Train Matches | Best Val Single (`2024-25`) | Best Val Ensemble (`2024-25`) | `2025-26` Test Champion | Test Log Loss ↓ | Test ECE ↓ | Sim Table MAE ↓ | Sim Spearman ρ ↑ |",
+        "| Phase | Historical Window | Train Matches | Best Val Single (`2024-25`) | Best Val Ensemble (`2024-25`) | `2025-26` Test Champion | Test Log Loss | Test ECE | Sim Table MAE | Sim Spearman ρ |",
         "|---|---|---:|---|---|---|---:|---:|---:|---:|",
     ]
     for r in records:
@@ -623,7 +623,7 @@ def write_cross_phase_documents(
                 )
                 lines.append(
                     f"- **{r['short_label']} vs. {p1['short_label']}:** Best Single Model Test Log Loss changed by `{delta_single:+.4f}` "
-                    f"(ECE `{p1['test_single_ece']:.4f}` → `{r['test_single_ece']:.4f}`), while Test Champion Log Loss changed by `{delta_champ:+.4f}`{decay_note}."
+                    f"(ECE `{p1['test_single_ece']:.4f}` to `{r['test_single_ece']:.4f}`), while Test Champion Log Loss changed by `{delta_champ:+.4f}`{decay_note}."
                 )
     else:
         lines.append(
@@ -666,7 +666,7 @@ def generate_phase_comparison(
 
     if show_ui:
         print_banner(
-            "06_plot_phase_comparison — Cross-Phase Charts (26-28) & Executive Report",
+            "06_plot_phase_comparison: Cross-Phase Charts (26-28) & Executive Report",
             [f"[cyan]Comparing Phase 1 (5s) vs. Phase 2 (10s) vs. Phase 3 (20s) -> Charts 26, 27, 28 + Report MD/CSV[/cyan]"],
             border_style="bright_yellow",
         )
@@ -678,7 +678,7 @@ def generate_phase_comparison(
                 ("Test Single (LL / ECE)", "left", "cyan"),
                 ("Test Ensemble (LL / ECE)", "left", "green"),
                 ("2025-26 Test Champion", "left", "bold magenta"),
-                ("Sim MAE ↓", "right", "yellow"),
+                ("Sim MAE", "right", "yellow"),
             ],
         )
         for r in records:

@@ -26,7 +26,7 @@ def main() -> None:
     logger = get_file_logger("train_decision_tree", log_name)
 
     print_banner(
-        f"decision_tree/train.py — Regularized Clinical Decision Tree ({PHASE_CONFIG['short_label']})",
+        f"decision_tree/train.py: Regularized Clinical Decision Tree ({PHASE_CONFIG['short_label']})",
         [
             "[cyan]Pipeline:[/cyan] Median Imputer -> Pruned DecisionTreeClassifier (min_samples_leaf regularization)",
             "[cyan]Selection:[/cyan] Stratified OOF PR-AUC -> Post-hoc Calibration -> >=90% Sens Threshold",

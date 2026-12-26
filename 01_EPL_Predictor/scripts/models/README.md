@@ -2,15 +2,15 @@
 
 ## 1. Validation Tuning Order (`2024-25`)
 
-1. `baselines/train.py --reset-leaderboard` — Wipes stale artifacts and establishes Most-Frequent, Train-Prior floor, Elo-Only LogReg, and Bookmaker Odds ceiling.
-2. `logistic_regression/train.py` — Regularized multinomial LogReg (`alpha` tuned on `top15` & `compact22`).
-3. `knn/train.py` — Scaled `SelectKBest` K-Nearest Neighbours.
-4. `svm/train.py` — `WarmExpandingSplit(3)` calibrated RBF & Linear SVM.
-5. `decision_tree/train.py` — Large-leaf regularized Decision Tree.
-6. `random_forest/train.py` — 400-tree regularized Random Forest.
-7. `gradient_boosting/train.py` — `HistGradientBoostingClassifier` (`early_stopping=False`).
-8. `xgboost/train.py` — Shallow L2-regularized `XGBClassifier`.
-9. `ensemble/train.py` — Auto-pruned Equal Soft-Vote, Diversity-Regularized OOF-Weighted Soft-Vote, and Centered-Logit Time-OOF Stacking.
+1. `baselines/train.py --reset-leaderboard`: Wipes stale artifacts and establishes Most-Frequent, Train-Prior floor, Elo-Only LogReg, and Bookmaker Odds ceiling.
+2. `logistic_regression/train.py`: Regularized multinomial LogReg (`alpha` tuned on `top15` & `compact22`).
+3. `knn/train.py`: Scaled `SelectKBest` K-Nearest Neighbours.
+4. `svm/train.py`: `WarmExpandingSplit(3)` calibrated RBF & Linear SVM.
+5. `decision_tree/train.py`: Large-leaf regularized Decision Tree.
+6. `random_forest/train.py`: 400-tree regularized Random Forest.
+7. `gradient_boosting/train.py`: `HistGradientBoostingClassifier` (`early_stopping=False`).
+8. `xgboost/train.py`: Shallow L2-regularized `XGBClassifier`.
+9. `ensemble/train.py`: Auto-pruned Equal Soft-Vote, Diversity-Regularized OOF-Weighted Soft-Vote, and Centered-Logit Time-OOF Stacking.
 
 ## 2. Principled Test Finalist Showdown (`2025-26`)
 

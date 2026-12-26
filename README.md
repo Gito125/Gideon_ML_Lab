@@ -12,12 +12,21 @@ A practical machine-learning workspace for learning, experimenting, comparing mo
 
 ## Working principles
 
-1. **Understand the data before modelling.** Inspect provenance, licensing, schema, missing values, duplicates, and potential bias.
-2. **Create reproducible experiments.** Keep notebooks for exploration and scripts for reusable workflows.
-3. **Prevent data leakage.** Features must only use information that would genuinely have been available at prediction time.
-4. **Establish baselines.** Compare more complex models against simple, meaningful baselines.
-5. **Evaluate honestly.** Use metrics suited to the task, appropriate validation strategies, and clear experiment notes.
-6. **Keep projects independent.** Each project has its own README, data folders, scripts, notebooks, models, visualizations, and reports.
+1. Inspect the data before modelling: check provenance, licensing, schema, missingness, and duplicates.
+2. Keep experiments reproducible with notebooks for exploration and scripts for repeatable runs.
+3. Prevent data leakage by restricting features to information available at prediction time.
+4. Compare complex models against simple domain baselines.
+5. Evaluate with task-appropriate metrics and honest validation splits.
+6. Keep each project independent with its own README, virtual environment, data, models, charts, and reports.
+
+## Visual and editorial standards
+
+All projects (`01_EPL_Predictor`, `02_HealthML`, `03_ShopML`) follow a shared publication standard:
+
+- Use the shared editorial palette (`#1E3A5F` deep navy, `#B83A2D` muted crimson, `#2A6F68` slate teal, `#B7791F` warm ochre, `#64748B` stone gray) with `#E2E8F0` hairline gridlines. Avoid high-saturation default palettes.
+- Do not use em dashes, decorative emojis, Unicode directional arrows, or raw Markdown backticks in chart titles, axis labels, CLI banners, or generated reports.
+- Label chart axes with plain domain terms instead of raw `snake_case` column names.
+- Merge sparse tail bins on calibration plots and keep legends clear of plotted data.
 
 ## Suggested environment
 

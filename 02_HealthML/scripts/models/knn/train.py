@@ -31,7 +31,7 @@ def main() -> None:
     logger = get_file_logger("train_knn", log_name)
 
     print_banner(
-        f"knn/train.py — Distance-Weighted K-Nearest Neighbours ({PHASE_CONFIG['short_label']})",
+        f"knn/train.py: Distance-Weighted K-Nearest Neighbours ({PHASE_CONFIG['short_label']})",
         [
             "[cyan]Pipeline:[/cyan] Stratified Prototype Cap (18k) -> Median Imputer -> StandardScaler -> KNN",
             "[cyan]Selection:[/cyan] Stratified OOF PR-AUC -> Post-hoc Calibration -> >=90% Sens Threshold",

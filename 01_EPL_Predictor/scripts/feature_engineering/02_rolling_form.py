@@ -198,7 +198,7 @@ def main():
     started = time.monotonic()
     logger = get_file_logger("02_rolling_form", "02_rolling_form")
     print_banner(
-        "02_rolling_form — Strictly Pre-Match Rolling & Venue Features",
+        "02_rolling_form: Strictly Pre-Match Rolling & Venue Features",
         [f"[cyan]Windows={ROLLING_WINDOWS} | EWMA span={EWMA_SPAN} | Max rest={int(MAX_REST_DAYS)}d[/cyan]"],
         border_style="cyan",
     )

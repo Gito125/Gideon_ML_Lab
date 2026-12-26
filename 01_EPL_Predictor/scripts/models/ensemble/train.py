@@ -248,7 +248,7 @@ def main() -> None:
     started = time.monotonic()
     logger = get_file_logger("train_ensemble", "train_ensemble")
     print_banner(
-        "ensemble/train.py — OOF Ensembles & Single-vs-Ensemble Test Showdown",
+        "ensemble/train.py: OOF Ensembles & Single-vs-Ensemble Test Showdown",
         ["[cyan]Auto-prunes weak OOF models -> Smooth OOF weights & centered-logit stacking[/cyan]"],
         border_style="bright_magenta",
     )
@@ -376,7 +376,7 @@ def main() -> None:
 
     finalists = _select_principled_finalists(candidates_val)
     for idx, (role, c_name, c_info) in enumerate(finalists, start=1):
-        badge = "🏆" if idx == 1 else "🥈"
+        badge = "" if idx == 1 else "🥈"
         console.print(
             f"[bold green]{badge} Validation Finalist #{idx} ({role}):[/bold green] {c_name} "
             f"[dim](Val Log Loss = {c_info['val_ll']:.4f})[/dim]"
@@ -513,7 +513,7 @@ def main() -> None:
         (REPORTS_DIR / f"test_finalists_summary_{FEATURE_SET_VERSION}.json").write_text(json_text, encoding="utf-8")
 
         t_tbl = make_table(
-            "FINAL TEST SHOWDOWN — Untouched 2025-26 Season (Best Single Model vs. Best Ensemble)",
+            "FINAL TEST SHOWDOWN: Untouched 2025-26 Season (Best Single Model vs. Best Ensemble)",
             [
                 ("Finalist / Reference", "left", "bold"),
                 ("Role", "left", "cyan"),

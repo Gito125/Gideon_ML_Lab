@@ -1,6 +1,6 @@
 # ==============================================================================
 # FILE: scripts/simulation/monte_carlo.py
-# PURPOSE: Level B — 10,000-Run Overdispersed Gamma-Poisson + Dixon-Coles
+# PURPOSE: Level B: 10,000-Run Overdispersed Gamma-Poisson + Dixon-Coles
 #          Premier League Season Simulator, 380-Match Fixture & Sampled
 #          Scoreline Ledger, and Simulation Visuals (Charts 24-25)
 # ==============================================================================
@@ -229,7 +229,7 @@ def load_champion_test_inputs(logger) -> tuple[pd.DataFrame, FloatArray, str]:
 
     if pred_path is None:
         raise FileNotFoundError(
-            "No 2025-26 Test predictions found in models/ — run `uv run python scripts/models/ensemble/train.py --evaluate-test` first!"
+            "No 2025-26 Test predictions found in models/: run `uv run python scripts/models/ensemble/train.py --evaluate-test` first!"
         )
 
     pred_df = pd.read_csv(pred_path)
@@ -549,7 +549,7 @@ def plot_position_probability_heatmap(
     )
     ax.axvline(4, color=ACCENT_GREEN, linewidth=2.0, linestyle="--")
     ax.axvline(17, color=AWAY_COLOR, linewidth=2.0, linestyle="--")
-    ax.set_xlabel("Simulated Final League Position (1st → 20th)")
+    ax.set_xlabel("Simulated Final League Position (1st to 20th)")
     ax.set_ylabel("")
 
     add_header_and_footer(
@@ -574,7 +574,7 @@ def execute_monte_carlo_pipeline(
 
     if show_ui:
         print_banner(
-            "monte_carlo.py — Overdispersed Gamma-Poisson + Dixon-Coles Season Simulator",
+            "monte_carlo.py: Overdispersed Gamma-Poisson + Dixon-Coles Season Simulator",
             [f"[cyan]{n_sims:,} simulated 2025-26 seasons + Modal & Realistic Sampled Chaos Scorelines[/cyan]"],
             border_style="bright_cyan",
         )
@@ -641,7 +641,7 @@ def execute_monte_carlo_pipeline(
 
     if show_ui:
         l_tbl = make_table(
-            f"2025-26 Simulated Premier League Final Table — {champ_name} ({n_sims:,} Runs | MAE={pts_mae:.1f} pts, ρ={rank_rho:.3f})",
+            f"2025-26 Simulated Premier League Final Table: {champ_name} ({n_sims:,} Runs | MAE={pts_mae:.1f} pts, ρ={rank_rho:.3f})",
             [
                 ("Pos", "right", "bold"),
                 ("Club", "left", "bold white"),

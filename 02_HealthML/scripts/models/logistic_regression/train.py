@@ -26,7 +26,7 @@ def main() -> None:
     logger = get_file_logger("train_logistic_regression", log_name)
 
     print_banner(
-        f"logistic_regression/train.py — Regularized Logistic Regression ({PHASE_CONFIG['short_label']})",
+        f"logistic_regression/train.py: Regularized Logistic Regression ({PHASE_CONFIG['short_label']})",
         [
             "[cyan]Pipeline:[/cyan] Median Imputer -> StandardScaler -> L2 LogisticRegression",
             "[cyan]Selection:[/cyan] Stratified OOF PR-AUC (tie-break Brier) -> Post-hoc Calibration -> >=90% Sens Threshold",

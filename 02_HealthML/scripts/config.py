@@ -18,7 +18,7 @@ PROJECT_NAME: Final[str] = "02_HealthML"
 RANDOM_SEED: Final[int] = 42
 
 CLINICAL_DISCLAIMER: Final[str] = (
-    "EDUCATIONAL RESEARCH ONLY — NOT a medical device, clinical diagnostic tool, "
+    "EDUCATIONAL RESEARCH ONLY: NOT a medical device, clinical diagnostic tool, "
     "or substitute for a qualified healthcare professional."
 )
 
@@ -32,7 +32,7 @@ if ACTIVE_PHASE not in {"1", "2"}:
 PHASE_SPECS: Final[dict[str, dict[str, Any]]] = {
     "1": {
         "phase": "1",
-        "name": "Phase 1 — Cardiovascular Clinical Exam (70k)",
+        "name": "Phase 1: Cardiovascular Clinical Exam (70k)",
         "short_label": "Phase 1 (70k Exam)",
         "dataset_name": "Cardiovascular Disease Clinical Exam Cohort (OpenML ID 45547)",
         "source_type": "openml",
@@ -47,7 +47,7 @@ PHASE_SPECS: Final[dict[str, dict[str, Any]]] = {
     },
     "2": {
         "phase": "2",
-        "name": "Phase 2 — CDC BRFSS Health Indicators (253k)",
+        "name": "Phase 2: CDC BRFSS Health Indicators (253k)",
         "short_label": "Phase 2 (253k CDC)",
         "dataset_name": "CDC BRFSS Health Indicators (UCI Machine Learning Repository ID 891)",
         "source_type": "http_csv",

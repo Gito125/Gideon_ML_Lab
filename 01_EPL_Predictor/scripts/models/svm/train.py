@@ -50,7 +50,7 @@ def main() -> None:
     started = time.monotonic()
     logger = get_file_logger("train_svm", "train_svm")
     print_banner(
-        "svm/train.py — Fine-Tuned Warm-Expanding Calibrated SVM",
+        "svm/train.py: Fine-Tuned Warm-Expanding Calibrated SVM",
         ["[cyan]WarmExpandingSplit(3) (>=380 matches/fold) | Low-gamma RBF & Linear C grid[/cyan]"],
         border_style="magenta",
     )

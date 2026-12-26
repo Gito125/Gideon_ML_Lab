@@ -157,7 +157,7 @@ def main() -> None:
     started = time.monotonic()
     logger = get_file_logger("calibration", "calibration")
     print_banner(
-        "calibration.py — Reliability & ECE Audit (Validation 2024-25)",
+        "calibration.py: Reliability & ECE Audit (Validation 2024-25)",
         ["[cyan]Checking Bookmaker Implied Probabilities ECE + Temperature Scaling smoke test[/cyan]"],
         border_style="magenta",
     )

@@ -338,7 +338,7 @@ def main():
     started = time.monotonic()
     logger = get_file_logger("02_load_data", "02_load_data")
     print_banner(
-        "02_load_data — Raw Data Audit & Schema Loader",
+        "02_load_data: Raw Data Audit & Schema Loader",
         [f"[cyan]Seasons:[/cyan] {', '.join(PHASE_1_SEASONS)}"],
         border_style="cyan",
     )
@@ -378,7 +378,7 @@ def main():
             continue
         date_col = "date" if "date" in df.columns else ("from_date" if "from_date" in df.columns else None)
         date_range = (
-            f"{df[date_col].min().date()} → {df[date_col].max().date()}"
+            f"{df[date_col].min().date()} to {df[date_col].max().date()}"
             if date_col and df[date_col].notna().any()
             else "-"
         )

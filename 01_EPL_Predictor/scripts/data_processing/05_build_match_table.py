@@ -36,7 +36,7 @@ def _lookup_prematch_clubelo(
     """Attach strictly pre-match ClubElo ratings (evaluated at match_date - 1 day)."""
     out = matches.copy()
     if elo_df.empty:
-        logger.warning("ClubElo DataFrame is empty — setting home/away_clubelo_pre to NaN.")
+        logger.warning("ClubElo DataFrame is empty: setting home/away_clubelo_pre to NaN.")
         out["home_clubelo_pre"] = np.nan
         out["away_clubelo_pre"] = np.nan
         out["clubelo_diff_pre"] = np.nan
@@ -85,7 +85,7 @@ def build_match_table(logger=None, show_ui: bool = False) -> pd.DataFrame:
 
     if show_ui:
         print_banner(
-            f"05_build_match_table — Unified Phase {ACTIVE_PHASE} Match Table Builder",
+            f"05_build_match_table: Unified Phase {ACTIVE_PHASE} Match Table Builder",
             ["[cyan]Merging OpenFootball + Football-Data (E0/E1) + ClubElo + Understat[/cyan]"],
             border_style="bright_green",
         )
@@ -107,7 +107,7 @@ def build_match_table(logger=None, show_ui: bool = False) -> pd.DataFrame:
             progress.advance(task)
 
         if of_clean.empty and fd_e0_clean.empty:
-            raise RuntimeError("Both OpenFootball and Football-Data E0 are empty — run 01_download_data.py first.")
+            raise RuntimeError("Both OpenFootball and Football-Data E0 are empty: run 01_download_data.py first.")
 
         # Step 2: Initialize canonical backbone (OpenFootball 2010-11+ backfilled by Football-Data E0 for 2006-07..2009-10)
         backbone_cols = [
@@ -197,7 +197,7 @@ def build_match_table(logger=None, show_ui: bool = False) -> pd.DataFrame:
                 "[bold green]✔ OK[/bold green]" if disagree == 0 and matched == len(df) else "[yellow]⚠ PARTIAL[/yellow]",
             ))
         else:
-            logger.warning("Football-Data E0 is empty — match stats & odds will be missing.")
+            logger.warning("Football-Data E0 is empty: match stats & odds will be missing.")
             merge_summary.append(("Football-Data E0", "blue", "0 / 1,900", "0.0%", "[yellow]⚠ EMPTY[/yellow]"))
         if progress:
             progress.advance(task)
@@ -212,7 +212,7 @@ def build_match_table(logger=None, show_ui: bool = False) -> pd.DataFrame:
             matched_us = int(df["home_xg"].notna().sum()) if "home_xg" in df.columns else 0
             merge_summary.append(("Understat xG", "yellow", f"{matched_us:,} / {len(df):,}", f"{matched_us / len(df) * 100:.1f}%", "[bold green]✔ OK[/bold green]"))
         else:
-            logger.warning("Understat DataFrame is empty — setting xG columns to NaN.")
+            logger.warning("Understat DataFrame is empty: setting xG columns to NaN.")
             for col in xg_cols:
                 df[col] = np.nan
             merge_summary.append(("Understat xG", "yellow", f"0 / {len(df):,}", "0.0%", "[dim yellow]↷ OPTIONAL[/dim yellow]"))
@@ -269,7 +269,7 @@ def build_match_table(logger=None, show_ui: bool = False) -> pd.DataFrame:
         console.print(table)
         console.print(
             f"[bold green]✔ Exported:[/bold green] {parquet_path} "
-            f"[dim]({len(df):,} rows × {df.shape[1]} cols | {df['date'].min().date()} → {df['date'].max().date()})[/dim]"
+            f"[dim]({len(df):,} rows × {df.shape[1]} cols | {df['date'].min().date()} to {df['date'].max().date()})[/dim]"
         )
         console.print(f"[dim]CSV copy -> {csv_path}[/dim]")
         console.print(f"[dim]Full log -> {LOGS_DIR / '05_build_match_table.log'}[/dim]\n")

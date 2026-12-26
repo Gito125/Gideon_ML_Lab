@@ -1,7 +1,7 @@
 # ==============================================================================
 # FILE: scripts/feature_engineering/01_clinical_indices.py
 # PURPOSE: Deterministic, row-level clinical & physiological feature engineering
-#          (100% leak-free — uses only single-patient measurements)
+#          (100% leak-free: uses only single-patient measurements)
 # ==============================================================================
 
 from __future__ import annotations

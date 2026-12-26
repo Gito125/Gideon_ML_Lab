@@ -76,7 +76,7 @@ def main() -> None:
     split = load_active_split()
 
     print_banner(
-        f"baselines/train.py — Clinical & Statistical Baselines ({PHASE_CONFIG['short_label']})",
+        f"baselines/train.py: Clinical & Statistical Baselines ({PHASE_CONFIG['short_label']})",
         [
             f"[cyan]Split Sizes:[/cyan] Train={len(split.train_df):,} | Val={len(split.val_df):,} | Locked Test={len(split.test_df):,}",
             f"[cyan]Prevalence:[/cyan] {np.mean(split.y_train) * 100:.2f}% positive (`heart_disease` == 1)",

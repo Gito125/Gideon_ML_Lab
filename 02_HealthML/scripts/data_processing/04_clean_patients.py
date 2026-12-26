@@ -258,10 +258,10 @@ def main() -> None:
     t_start = time.perf_counter()
 
     print_banner(
-        f"04_clean_patients — Clinical Cleaning & Deduplication ({PHASE_CONFIG['short_label']})",
+        f"04_clean_patients: Clinical Cleaning & Deduplication ({PHASE_CONFIG['short_label']})",
         [
             "[cyan]Goal:[/cyan] Remediate impossible physiological artifacts, standardize schema, remove exact duplicates",
-            "[cyan]Leakage Policy:[/cyan] Zero target/distribution fitting across rows — strictly row-level deterministic cleaning",
+            "[cyan]Leakage Policy:[/cyan] Zero target/distribution fitting across rows: strictly row-level deterministic cleaning",
         ],
         border_style="bright_cyan",
     )
