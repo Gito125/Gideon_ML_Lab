@@ -25,7 +25,7 @@ CLINICAL_DISCLAIMER: Final[str] = (
 # ------------------------------------------------------------------------------
 # 2. ACTIVE PHASE SWITCH (Edit default below OR pass HEALTH_PHASE=1|2 in shell)
 # ------------------------------------------------------------------------------
-ACTIVE_PHASE: Final[str] = os.getenv("HEALTH_PHASE", "1").strip() # Set the active phase
+ACTIVE_PHASE: Final[str] = os.getenv("HEALTH_PHASE", "2").strip() # Set the active phase
 if ACTIVE_PHASE not in {"1", "2"}:
     raise ValueError(f"Unsupported HEALTH_PHASE='{ACTIVE_PHASE}'. Must be '1' or '2'.")
 

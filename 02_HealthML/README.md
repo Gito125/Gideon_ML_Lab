@@ -1,95 +1,168 @@
-# 02: HealthML
+# 02: HealthML (Cardiovascular Risk Screening & Calibration Benchmark)
 
 ## 1. Project overview
 
-HealthML is a learning project for exploring machine-learning classification on carefully selected, publicly available health-related datasets.
+`02_HealthML` is an educational machine-learning benchmark studying calibrated cardiovascular risk screening, high-sensitivity decision thresholds, sample-size scaling, counterfactual risk analysis, and demographic fairness across two distinct public cohorts:
 
-The broad goal is to understand how data can be used to estimate the presence of a defined risk category or outcome. Each dataset and prediction task must be specified precisely; "health risk" is not one universal target.
+| Phase | Cohort & Source | Raw Scale | Target (`heart_disease`) | Positive Prevalence | Primary ML Question |
+|---|---|---:|---|---:|---|
+| **Phase 1** *(default)* | Cardiovascular Clinical Exam Cohort (`OpenML ID 45547`) | `70,000` patients | Presence of cardiovascular disease (`cardio`) | `~49.5%` (balanced) | How well do calibrated ML & tree ensembles separate measured blood pressure, BMI, cholesterol, glucose, and lifestyle risk? |
+| **Phase 2** | CDC BRFSS Health Indicators (`UCI ID 891`, `CC BY 4.0`) | `253,680` records | Coronary heart disease or myocardial infarction (`HeartDiseaseorAttack`) | `~9.4%` (imbalanced) | How do `PR-AUC`, probability calibration, and `>=90%`-sensitivity thresholds behave under population-scale class imbalance? |
 
-This is an educational research project, **not a medical device, diagnostic system, treatment recommender, or substitute for a qualified healthcare professional.**
+> **Important scope notice:** This repository is for educational research only. It is **not** a medical device, clinical diagnostic tool, treatment recommender, or substitute for a qualified healthcare professional. Observational counterfactuals show how a fitted model responds to altered inputs and do not prove causal treatment effects.
 
-## 2. Possible learning modules
+---
 
-Treat these as separate experiments, not one model that predicts every health condition:
+## 2. Environment setup
 
-- Binary classification on a clearly defined public dataset.
-- Multiclass classification where the labels and class definitions are documented.
-- Risk-factor exploration and feature relationships.
-- Model interpretability and error analysis.
-- Comparison of baseline models with tree-based and linear approaches.
+```bash
+cd 02_HealthML
+uv venv
+uv pip install -r requirements.txt
+```
 
-Choose a specific dataset and target only after reviewing its documentation, provenance, licence, population, and limitations.
+Switching between **Phase 1** (`70k` clinical exam) and **Phase 2** (`253k` CDC indicators) is controlled in one place at line 28 of `scripts/config.py` (`ACTIVE_PHASE = os.getenv("HEALTH_PHASE", "1")`), or by prefixing any command with `HEALTH_PHASE=2`. Every output dataset, `.joblib` model, report, log, and visualization folder (`visualizations/phase1/`, `visualizations/phase2/`, `visualizations/cross_phase/`) is phase-scoped so phases never overwrite one another.
 
-## 3. Data requirements
+---
 
-For every dataset, document:
-- Original publisher and source URL.
-- Licence and permitted use.
-- Population represented and collection period.
-- Meaning and units of every feature.
-- Definition of the target label.
-- Missing-data handling and known limitations.
-- Whether the data is anonymised and whether it contains sensitive information.
+## 3. End-to-end pipeline commands
 
-Prefer reputable public research repositories and official public-health sources. Do not upload identifiable patient information or private medical records into this project.
+### A. Data download, clinical validation & cleaning (`scripts/data_processing/`)
 
-## 4. Candidate modelling methods
+```bash
+uv run python scripts/data_processing/01_download_data.py \
+  && uv run python scripts/data_processing/02_load_data.py \
+  && uv run python scripts/data_processing/03_validate_data.py \
+  && uv run python scripts/data_processing/04_clean_patients.py \
+  && uv run python scripts/data_processing/05_build_patient_table.py
+```
 
-Depending on the selected task:
-- Majority-class baseline
-- Logistic Regression
-- K-Nearest Neighbours
-- Support Vector Machine
-- Decision Tree
-- Random Forest
-- Gradient Boosting
-- Carefully evaluated ensembles
+### B. Feature engineering, automated leakage audit & EDA figures
 
-Use stratified splits where appropriate, but also consider temporal or external validation when the dataset has time or site structure.
+```bash
+uv run python scripts/feature_engineering/03_build_features.py \
+  && uv run python scripts/visualization/01_plot_eda.py \
+  && uv run python scripts/visualization/02_plot_risk_factors.py
+```
 
-## 5. Evaluation
+### C. Model training (3 baselines, 7 ML families, 3 OOF ensembles) & Validation leaderboard
 
-Accuracy alone can be misleading, especially when classes are imbalanced.
+```bash
+uv run python scripts/models/baselines/train.py --reset-leaderboard \
+  && uv run python scripts/models/logistic_regression/train.py \
+  && uv run python scripts/models/knn/train.py \
+  && uv run python scripts/models/svm/train.py \
+  && uv run python scripts/models/decision_tree/train.py \
+  && uv run python scripts/models/random_forest/train.py \
+  && uv run python scripts/models/gradient_boosting/train.py \
+  && uv run python scripts/models/xgboost/train.py \
+  && uv run python scripts/models/ensemble/train.py \
+  && uv run python scripts/visualization/03_plot_model_comparison.py
+```
 
-Consider:
-- Sensitivity/recall
-- Specificity
-- Precision
-- F1 score
-- Confusion matrix
-- ROC-AUC and precision-recall AUC where appropriate
-- Calibration and decision-threshold analysis
+### D. Locked Test finalist showdown (`Best Single` vs. `Best Ensemble`) & `20% to 100%` Learning Curve
 
-Explain false positives and false negatives in the context of the specific task. Do not present model scores as evidence of clinical usefulness.
+```bash
+uv run python scripts/models/ensemble/train.py --evaluate-test \
+  && uv run python scripts/visualization/04_plot_test_and_learning_curve.py
+```
 
-## 6. Responsible-use checklist
+### E. Practical screening, "What-If" counterfactuals, fairness audit & clinical report card graphics
 
-- Do not claim that a model diagnoses a person.
-- Do not recommend medication or treatment based on model output.
-- Do not infer that correlations are causal.
-- Investigate dataset bias and performance across relevant subgroups when the data supports it and doing so is ethical.
-- Protect sensitive data and follow the dataset's licence and applicable rules.
-- Clearly state that results are educational and require independent clinical validation before any real-world use.
+```bash
+uv run python scripts/screening/predict_patient_risk.py \
+  && uv run python scripts/screening/what_if_simulator.py \
+  && uv run python scripts/screening/subgroup_fairness_audit.py \
+  && uv run python scripts/visualization/05_plot_fairness_and_thresholds.py \
+  && uv run python scripts/visualization/06_plot_clinical_report_card.py
+```
 
-## 7. Directory guide
+### F. Cross-phase benchmark (`Phase 1` vs. `Phase 2`)
 
-- `data/raw/`: original, permitted public datasets.
-- `data/processed/`: cleaned and transformed research data.
-- `notebooks/`: data understanding, visualisation, and experiments.
-- `scripts/data_processing/`: validation and cleaning.
-- `scripts/feature_engineering/`: documented feature transformations.
-- `scripts/models/`: model implementations and training workflows.
-- `scripts/evaluation/`: metrics, calibration, and error analysis.
-- `models/`: saved experimental artefacts.
-- `visualizations/`: charts.
-- `reports/`: experiment notes, limitations, and conclusions.
+Run anytime (especially after completing both Phase 1 and Phase 2) to generate `visualizations/cross_phase/14..15_*.png` and `reports/generated/cross_phase_comparison_report.md`:
 
-## 8. First milestones
+```bash
+uv run python scripts/visualization/07_plot_phase_comparison.py
+```
 
-1. Select one well-documented public dataset(s).
-2. Read its data dictionary and licence.
-3. Define one narrow prediction target.
-4. Perform EDA and check missingness, class balance, and possible leakage.
-5. Establish a baseline.
-6. Train and evaluate a small set of models.
-7. Write a limitations section before drawing conclusions.
+### G. Entire pipeline in one go
+
+Run the complete active phase from raw download through training, locked Test evaluation, screening simulations, fairness audits, and cross-phase comparison in one continuous chain:
+
+```bash
+cd 02_HealthML
+uv run python scripts/data_processing/01_download_data.py \
+  && uv run python scripts/data_processing/02_load_data.py \
+  && uv run python scripts/data_processing/03_validate_data.py \
+  && uv run python scripts/data_processing/04_clean_patients.py \
+  && uv run python scripts/data_processing/05_build_patient_table.py \
+  && uv run python scripts/feature_engineering/03_build_features.py \
+  && uv run python scripts/visualization/01_plot_eda.py \
+  && uv run python scripts/visualization/02_plot_risk_factors.py \
+  && uv run python scripts/models/baselines/train.py --reset-leaderboard \
+  && uv run python scripts/models/logistic_regression/train.py \
+  && uv run python scripts/models/knn/train.py \
+  && uv run python scripts/models/svm/train.py \
+  && uv run python scripts/models/decision_tree/train.py \
+  && uv run python scripts/models/random_forest/train.py \
+  && uv run python scripts/models/gradient_boosting/train.py \
+  && uv run python scripts/models/xgboost/train.py \
+  && uv run python scripts/models/ensemble/train.py \
+  && uv run python scripts/visualization/03_plot_model_comparison.py \
+  && uv run python scripts/models/ensemble/train.py --evaluate-test \
+  && uv run python scripts/visualization/04_plot_test_and_learning_curve.py \
+  && uv run python scripts/screening/predict_patient_risk.py \
+  && uv run python scripts/screening/what_if_simulator.py \
+  && uv run python scripts/screening/subgroup_fairness_audit.py \
+  && uv run python scripts/visualization/05_plot_fairness_and_thresholds.py \
+  && uv run python scripts/visualization/06_plot_clinical_report_card.py \
+  && uv run python scripts/visualization/07_plot_phase_comparison.py
+```
+
+---
+
+## 4. Practical CLI screening & counterfactual use cases (zero retraining)
+
+Once `champion_phase{1|2}.joblib` is saved, you can query individual profiles, batch CSVs, or counterfactual "What-If" trajectories directly:
+
+```bash
+# 1. Score a custom Phase 1 patient profile with Top-5 marginal risk drivers:
+uv run python scripts/screening/predict_patient_risk.py \
+  --age 57 --sex 1 --height 175 --weight 92 --ap-hi 152 --ap-lo 94 \
+  --cholesterol 2 --gluc 1 --smoke 1 --alco 0 --active 0
+
+# 2. Score an external batch CSV of patient records:
+uv run python scripts/screening/predict_patient_risk.py \
+  --input-csv path/to/new_patients.csv \
+  --output-csv reports/generated/scored_new_patients.csv
+
+# 3. Run a counterfactual What-If trajectory on any cohort patient_id and render its visual report card:
+uv run python scripts/screening/what_if_simulator.py --patient-id P1-000012 \
+  && uv run python scripts/visualization/06_plot_clinical_report_card.py
+```
+
+---
+
+## 5. Responsible-use & methodological principles
+
+- **No diagnostic or treatment claims:** Outputs are statistical risk estimates on public research cohorts, not clinical diagnoses or prescriptions.
+- **Correlation vs. causation:** Counterfactual simulations measure how the classifier's surface changes across modified feature vectors; they do not substitute for randomized clinical trials.
+- **Leakage prevention:** Exact duplicate profiles are removed prior to splitting; splits are stratified jointly by `heart_disease x sex x age_group`; imputation, scaling, OOF probability calibration, and `>=90%`-sensitivity threshold selection are fit strictly on training/validation folds before touching the locked 20% Test set.
+- **Subgroup fairness:** `subgroup_fairness_audit.py` inspects both calibration (`ECE`, `Brier`) and operating-point error rates (`Sensitivity`, `False-Negative Rate`, `Specificity`) across sex, age brackets, and intersectional `Sex x Age` cells.
+
+---
+
+## 6. Directory guide
+
+- `data/raw/`: cached OpenML / UCI raw CSVs and `provenance_manifest_phase{1|2}.json` (SHA-256 verified).
+- `data/processed/`: `patients_clean_phase{1|2}.parquet` and `patients_features_phase{1|2}.parquet`.
+- `scripts/config.py`: single source of truth for phases, paths, clinical bounds, and thresholds.
+- `scripts/data_processing/`: `01_download_data.py` through `05_build_patient_table.py`.
+- `scripts/feature_engineering/`: `01_clinical_indices.py`, `02_interactions.py`, `03_build_features.py`.
+- `scripts/evaluation/`: `splits.py`, `metrics.py`, `calibration.py`, `fairness.py`.
+- `scripts/models/`: `baselines`, `logistic_regression`, `knn`, `svm`, `decision_tree`, `random_forest`, `gradient_boosting`, `xgboost`, `ensemble`.
+- `scripts/screening/`: `predict_patient_risk.py`, `what_if_simulator.py`, `subgroup_fairness_audit.py`.
+- `scripts/visualization/`: `viz_style.py` and `01_plot_eda.py` through `07_plot_phase_comparison.py`.
+- `models/`: phase-scoped `*_phase{1|2}.joblib` bundles.
+- `visualizations/`: 300-DPI editorial PNGs under `phase1/`, `phase2/`, and `cross_phase/`.
+- `reports/generated/`: validation audits, leaderboards, finalist JSON summaries, fairness reports, and What-If CSVs.
