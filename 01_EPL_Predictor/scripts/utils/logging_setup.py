@@ -10,7 +10,7 @@
 #   - Which club names failed to match or which columns had missing values
 #   - Exact Validation metrics and hyperparameters for every training run
 #
-# STEP 1 — DESIGN YOUR LOGGER FACTORY (e.g., get_logger(name, log_filename))
+# STEP 1: DESIGN YOUR LOGGER FACTORY (e.g., get_logger(name, log_filename))
 import logging
 import sys
 from pathlib import Path

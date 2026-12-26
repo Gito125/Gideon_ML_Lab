@@ -158,7 +158,7 @@ def clean_championship_priors(fd_e1: pd.DataFrame, logger) -> pd.DataFrame:
         log_row_count_diff(logger, before, len(work), "filter_true_E1_rows")
         if work.empty:
             logger.warning(
-                "All rows in E1 files had div != 'E1' — re-run 01_download_data.py to fetch real E1.csv files!"
+                "All rows in E1 files had div != 'E1': re-run 01_download_data.py to fetch real E1.csv files!"
             )
             return pd.DataFrame()
 
@@ -226,7 +226,7 @@ def main():
     loader = _import_sibling("02_load_data.py")
 
     print_banner(
-        "04_clean_matches — Club Harmonization & Championship Priors",
+        "04_clean_matches: Club Harmonization & Championship Priors",
         ["[cyan]Standardizing team names, UTC dates, match IDs, and E1 priors[/cyan]"],
         border_style="blue",
     )

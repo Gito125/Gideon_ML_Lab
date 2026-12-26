@@ -1,11 +1,11 @@
 # ==============================================================================
 # FILE: scripts/simulation/live_season_updater.py
 # PURPOSE: Two-Layer 2026-27 Premier League Forecaster & Live Auto-Updater
-#          (Zero Retraining — Uses Best Saved Champion Model Across Phases 1-3!)
+#          (Zero Retraining: Uses Best Saved Champion Model Across Phases 1-3!)
 #
-#          Layer 1 (Pre-Season Baseline — Frozen Before Matchday 1):
+#          Layer 1 (Pre-Season Baseline: Frozen Before Matchday 1):
 #            Predetermined predictions for ALL 380 matches of 2026-27 + Day-0 Table.
-#          Layer 2 (Live Updating Forecast — Re-run After Every Matchweek):
+#          Layer 2 (Live Updating Forecast: Re-run After Every Matchweek):
 #            Downloads latest 2026-27 scores & stats, locks in real points/GD,
 #            updates live Elo & rolling form up to today, simulates remaining
 #            fixtures 10,000 times, logs week-over-week Title % shifts, and
@@ -433,7 +433,7 @@ def _build_club_snapshot_features(
     """
     Compute leak-free pre-match feature vectors for any set of upcoming fixtures (e.g., all 380 Day-0
     fixtures OR all remaining live fixtures) from each club's exact snapshot state after `history_matches`
-    — WITHOUT letting fake placeholder scores bleed from one upcoming fixture into another!
+   : WITHOUT letting fake placeholder scores bleed from one upcoming fixture into another!
     """
     clubs = sorted(
         set(target_fixtures["home_team"].astype(str).unique())
@@ -758,7 +758,7 @@ def run_live_season_update(
     pre_table_csv = reports_dir / "preseason_2026_27_table.csv"
 
     # ==========================================================================
-    # LAYER 1: FROZEN PRE-SEASON 2026-27 BASELINE (ALL 380 MATCHES — DAY 0)
+    # LAYER 1: FROZEN PRE-SEASON 2026-27 BASELINE (ALL 380 MATCHES: DAY 0)
     # ==========================================================================
     if rebuild_preseason or (not pre_fixtures_csv.exists()) or (not pre_table_csv.exists()):
         day0_date = pd.Timestamp("2026-08-15")
@@ -924,7 +924,7 @@ def run_live_season_update(
         f"2026-27 Live Title Race, Top-4 & Relegation Odds ({n_pld} / {len(all_380)} Played)",
         f"Model: Phase {predictor['phase_id']} {predictor['champ_name']} | {n_sims:,} Gamma-Poisson + Dixon-Coles simulations",
         viz_dir / "live_2026_27_title_and_relegation.png",
-        footer=f"Updated {datetime.now().strftime('%Y-%m-%d %H:%M')} | Gideon ML Lab — 01_EPL_Predictor",
+        footer=f"Updated {datetime.now().strftime('%Y-%m-%d %H:%M')} | Gideon ML Lab: 01_EPL_Predictor",
         logger=logger,
     )
 
@@ -946,9 +946,9 @@ def run_live_season_update(
             dm = n_pld - int(prev_snapshot["matches_played"])
             delta_msg = f" | Since last update: [bold green]+{dm} matches[/bold green]"
         print_banner(
-            f"live_season_updater.py — Live {LIVE_SEASON} Premier League Forecaster",
+            f"live_season_updater.py: Live {LIVE_SEASON} Premier League Forecaster",
             [
-                f"[cyan]Champion Engine:[/cyan] Phase {predictor['phase_id']} — {predictor['champ_name']} (T={predictor['temperature']:.3f}, zero retraining)",
+                f"[cyan]Champion Engine:[/cyan] Phase {predictor['phase_id']}: {predictor['champ_name']} (T={predictor['temperature']:.3f}, zero retraining)",
                 f"[cyan]Season Progress:[/cyan] {n_pld} played / {len(rem_df)} remaining | Promoted clubs: {', '.join(sorted(promoted_2627)) or 'None'}{delta_msg}",
             ],
             border_style="bright_green",
@@ -1029,7 +1029,7 @@ def run_live_season_update(
                 f"Exact Score Hits = [bold]{preseason_audit['exact_hits']}[/bold]"
             )
         console.print(
-            f"\n[bold green]🏆 Live 2026-27 Projected Champion:[/bold green] {top_row['team']} "
+            f"\n[bold green]Live 2026-27 Projected Champion:[/bold green] {top_row['team']} "
             f"([bold yellow]{float(top_row['title_pct']):.1f}% Title[/bold yellow] | {float(top_row['exp_points']):.1f} proj pts)"
         )
         status_pre = "Created new frozen Day-0 baseline" if preseason_created else "Kept existing frozen Day-0 baseline"

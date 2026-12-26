@@ -45,7 +45,7 @@ def main() -> None:
     started = time.monotonic()
     logger = get_file_logger("train_gradient_boosting", "train_gradient_boosting")
     print_banner(
-        "gradient_boosting/train.py — Fine-Tuned HistGradientBoosting",
+        "gradient_boosting/train.py: Fine-Tuned HistGradientBoosting",
         [f"[cyan]Large leaves (leaf ~ {BEST_TUNED_CONFIG['min_samples_leaf']}) + gentle lr={BEST_TUNED_CONFIG['learning_rate']} on top15 & compact22[/cyan]"],
         border_style="bright_green",
     )

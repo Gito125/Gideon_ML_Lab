@@ -92,7 +92,7 @@ def run_leakage_audit(df: pd.DataFrame, feature_cols: list[str], logger) -> list
         "status": "PASS" if md1_ok else "FAIL",
         "check": "Matchday 1 cold-start shift(1) guard",
         "detail": f"First match ({first_row['date'].date()}) rolling goals are NaN"
-        if md1_ok else "First match rolling goals populated — shift(1) bug!",
+        if md1_ok else "First match rolling goals populated: shift(1) bug!",
     })
 
     # Check D: Finite values guard (0 inf / -inf)
@@ -106,7 +106,7 @@ def run_leakage_audit(df: pd.DataFrame, feature_cols: list[str], logger) -> list
 
     for c in checks:
         log_fn = logger.info if c["status"] == "PASS" else logger.error
-        log_fn("[%s] %s — %s", c["status"], c["check"], c["detail"])
+        log_fn("[%s] %s: %s", c["status"], c["check"], c["detail"])
     return checks
 
 
@@ -124,7 +124,7 @@ def build_features(logger=None, show_ui: bool = False) -> pd.DataFrame:
 
     if show_ui:
         print_banner(
-            "04_build_features — Pre-Match Feature Table & Leakage Audit",
+            "04_build_features: Pre-Match Feature Table & Leakage Audit",
             ["[cyan]Assembling Elo + Rolling Form + Team Strength -> matches_features.parquet[/cyan]"],
             border_style="bright_green",
         )
@@ -224,7 +224,7 @@ def build_features(logger=None, show_ui: bool = False) -> pd.DataFrame:
             audit_table.add_row(badge, c["check"], c["detail"])
 
         split_table = make_table(
-            f"Feature Table Splits — {len(feature_cols)} Pre-Match Features",
+            f"Feature Table Splits: {len(feature_cols)} Pre-Match Features",
             [("Split", "left", "bold cyan"), ("Rows", "right", "white"), ("Avg Null %", "right", "yellow"), ("Highest Null Feature", "left", "dim")],
         )
         for s_name, info in split_nulls.items():

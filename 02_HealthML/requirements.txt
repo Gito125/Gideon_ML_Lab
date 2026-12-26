@@ -1,6 +1,19 @@
+# Core scientific & ML stack
 numpy
 pandas
-matplotlib
+pyarrow
+scipy
 scikit-learn
-jupyterlab
+xgboost
 joblib
+
+# Data retrieval (UCI Multi-Center Heart Disease Cohort)
+requests
+
+# Visualization & Terminal UI
+matplotlib
+seaborn
+rich
+
+# Interactive exploration (optional / secondary)
+jupyterlab

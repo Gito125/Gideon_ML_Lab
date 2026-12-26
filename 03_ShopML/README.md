@@ -1,4 +1,4 @@
-# 03 — ShopML
+# 03: ShopML
 
 ## 1. Project overview
 
@@ -71,3 +71,12 @@ Also inspect recommendation quality, popularity bias, and whether the system rep
 5. Evaluate recommendations with a suitable ranking metric.
 6. Explore collaborative filtering.
 7. Compare hybrid approaches and cold-start behaviour.
+
+## 8. Architecture and visual standards
+
+When building `03_ShopML`, follow the established workspace conventions from `01_EPL_Predictor` and `02_HealthML`:
+
+- Centralize paths and phase switches in `scripts/config.py` so phase-scoped datasets, `.joblib` models, reports, and charts never overwrite another phase.
+- Drive CLI execution through `scripts/utils/terminal_ui.py` and structured file logs in `logs/`.
+- Use the shared editorial chart style in `scripts/visualization/viz_style.py` (`#1E3A5F` deep navy, `#B83A2D` muted crimson, `#2A6F68` slate teal, `#B7791F` warm ochre, `#64748B` stone gray) with clean domain axis labels.
+- Avoid em dashes, decorative emojis, Unicode arrow symbols, and literal Markdown backticks across figures, banners, and generated reports.

@@ -1,6 +1,6 @@
 # ==============================================================================
 # FILE: scripts/visualization/viz_style.py
-# PURPOSE: Shared publication-grade Matplotlib/Seaborn styling & export helpers
+# PURPOSE: Shared editorial publication-grade Matplotlib/Seaborn styling helpers
 # ==============================================================================
 
 from pathlib import Path
@@ -13,16 +13,16 @@ import seaborn as sns
 
 from scripts.config import ACTIVE_PHASE, TRAIN_SEASONS
 
-# Colorblind-safe Okabe-Ito semantic palette
-HOME_COLOR = "#0072B2"      # Deep Blue
-DRAW_COLOR = "#7F8C8D"      # Neutral Slate
-AWAY_COLOR = "#D55E00"      # Vermilion / Coral
-ACCENT_GREEN = "#009E73"    # Bluish Green
-ACCENT_AMBER = "#E69F00"    # Amber
-ACCENT_PURPLE = "#CC79A7"   # Reddish Purple
-CHARCOAL = "#2C3E50"
-MUTED_GRAY = "#6C7A89"
-LIGHT_GRAY = "#DCDFE4"
+# Editorial colourblind-safe palette (restrained, high-contrast, non-generic)
+HOME_COLOR = "#1E3A5F"      # Deep Navy
+DRAW_COLOR = "#64748B"      # Stone Slate
+AWAY_COLOR = "#B83A2D"      # Muted Crimson
+ACCENT_GREEN = "#2A6F68"    # Slate Teal
+ACCENT_AMBER = "#B7791F"    # Warm Ochre
+ACCENT_PURPLE = "#6D597A"   # Muted Plum
+CHARCOAL = "#1A202C"
+MUTED_GRAY = "#64748B"
+LIGHT_GRAY = "#E2E8F0"
 
 OUTCOME_PALETTE = {"H": HOME_COLOR, "D": DRAW_COLOR, "A": AWAY_COLOR}
 OUTCOME_LABELS = {"H": "Home Win", "D": "Draw", "A": "Away Win"}
@@ -34,15 +34,15 @@ TRAIN_SPLIT_LABEL = (
 )
 
 SPLIT_COLORS = {
-    TRAIN_SPLIT_LABEL: "#0072B2",
-    "Val (2024-25)": "#E69F00",
-    "Test (2025-26)": "#009E73",
+    TRAIN_SPLIT_LABEL: HOME_COLOR,
+    "Val (2024-25)": ACCENT_AMBER,
+    "Test (2025-26)": ACCENT_GREEN,
 }
 
 
 def apply_pub_style() -> None:
-    """Configure clean, publication-grade rcParams across all visualization scripts."""
-    sns.set_theme(style="whitegrid", context="notebook")
+    """Configure clean editorial rcParams across all visualization scripts."""
+    sns.set_theme(style="white", context="notebook")
     plt.rcParams.update({
         "figure.facecolor": "white",
         "axes.facecolor": "white",
@@ -51,26 +51,30 @@ def apply_pub_style() -> None:
         "savefig.dpi": 300,
         "font.family": "sans-serif",
         "font.sans-serif": ["DejaVu Sans", "Arial", "Helvetica"],
-        "axes.edgecolor": "#CCCCCC",
-        "axes.linewidth": 0.8,
+        "axes.edgecolor": "#CBD5E1",
+        "axes.linewidth": 0.85,
         "axes.spines.top": False,
         "axes.spines.right": False,
-        "grid.color": "#E5E7EB",
-        "grid.linestyle": "--",
-        "grid.linewidth": 0.7,
-        "grid.alpha": 0.7,
-        "axes.titlesize": 13,
+        "axes.grid": True,
+        "grid.color": LIGHT_GRAY,
+        "grid.linestyle": "-",
+        "grid.linewidth": 0.65,
+        "grid.alpha": 0.85,
+        "axes.axisbelow": True,
+        "axes.titlesize": 12.2,
         "axes.titleweight": "bold",
-        "axes.labelsize": 11,
+        "axes.titlecolor": CHARCOAL,
+        "axes.labelsize": 10.5,
         "axes.labelcolor": CHARCOAL,
-        "xtick.labelsize": 9.5,
-        "ytick.labelsize": 9.5,
-        "xtick.color": CHARCOAL,
-        "ytick.color": CHARCOAL,
+        "xtick.labelsize": 9.4,
+        "ytick.labelsize": 9.4,
+        "xtick.color": "#334155",
+        "ytick.color": "#334155",
         "legend.frameon": True,
         "legend.facecolor": "white",
-        "legend.edgecolor": "#E0E0E0",
-        "legend.fontsize": 9.5,
+        "legend.edgecolor": "#CBD5E1",
+        "legend.framealpha": 0.96,
+        "legend.fontsize": 9.2,
     })
 
 
@@ -85,11 +89,11 @@ def add_header_and_footer(
     resolved_footer = (
         footer
         if footer is not None
-        else f"Source: OpenFootball & Football-Data.co.uk | Gideon ML Lab — 01_EPL_Predictor (Phase {ACTIVE_PHASE})"
+        else f"Source: OpenFootball & Football-Data.co.uk | Gideon ML Lab: 01_EPL_Predictor (Phase {ACTIVE_PHASE})"
     )
-    fig.suptitle(title, x=0.04, y=title_y, ha="left", fontsize=15, fontweight="bold", color=CHARCOAL)
-    fig.text(0.04, subtitle_y, subtitle, ha="left", fontsize=10.5, color=MUTED_GRAY)
-    fig.text(0.04, 0.012, resolved_footer, ha="left", fontsize=8.5, color="#8C96A0", style="italic")
+    fig.suptitle(title, x=0.04, y=title_y, ha="left", fontsize=14.5, fontweight="bold", color=CHARCOAL)
+    fig.text(0.04, subtitle_y, subtitle, ha="left", fontsize=10.0, color=MUTED_GRAY)
+    fig.text(0.04, 0.012, resolved_footer, ha="left", fontsize=8.2, color="#64748B")
 
 
 def save_fig(fig: Figure, out_path: Path, logger=None) -> Path:

@@ -90,7 +90,7 @@ def load_test_showdown_bundle(logger) -> dict[str, Any]:
         r2_files = sorted(MODELS_DIR.glob("test_preds_rank2_*.csv"))
         if not r1_files or not r2_files:
             raise FileNotFoundError(
-                "Missing 2025-26 Test prediction CSVs — run `uv run python scripts/models/ensemble/train.py --evaluate-test` first!"
+                "Missing 2025-26 Test prediction CSVs: run `uv run python scripts/models/ensemble/train.py --evaluate-test` first!"
             )
         df1 = pd.read_csv(r1_files[-1])
         df2 = pd.read_csv(r2_files[-1])
@@ -149,10 +149,10 @@ def plot_test_scorecard(bundle: dict[str, Any], out_dir: Path, logger) -> Path:
 
     fig, axes = plt.subplots(1, 4, figsize=(15.5, 4.9), sharey=True)
     panels = [
-        ("log_loss", "Multiclass Log Loss ↓", (0.96, 1.12), ".4f"),
-        ("brier", "Multiclass Brier ↓", (0.57, 0.68), ".4f"),
-        ("roc_auc", "ROC-AUC (OvR) ↑", (0.45, 0.68), ".4f"),
-        ("ece", "Calibration ECE ↓", (0.0, 0.085), ".4f"),
+        ("log_loss", "Multiclass Log Loss", (0.96, 1.12), ".4f"),
+        ("brier", "Multiclass Brier", (0.57, 0.68), ".4f"),
+        ("roc_auc", "ROC-AUC (OvR)", (0.45, 0.68), ".4f"),
+        ("ece", "Calibration ECE", (0.0, 0.085), ".4f"),
     ]
     y_pos = np.arange(len(sdf))
     bar_colors = sdf["color"].astype(str).tolist()
@@ -212,8 +212,8 @@ def plot_matchday_logloss_race(bundle: dict[str, Any], out_dir: Path, logger) ->
                 color=color, linewidth=lw, linestyle=ls)
 
     ax.set_xlim(1, 38)
-    ax.set_xlabel("2025-26 Premier League Matchday (1 → 38)")
-    ax.set_ylabel("Cumulative Average Multiclass Log Loss (↓ Better)")
+    ax.set_xlabel("2025-26 Premier League Matchday (1 to 38)")
+    ax.set_ylabel("Cumulative Average Multiclass Log Loss (Better)")
     ax.legend(loc="upper right", frameon=True)
 
     add_header_and_footer(
@@ -316,8 +316,8 @@ def plot_finalists_disagreement_scatter(bundle: dict[str, Any], out_dir: Path, l
 
     ax.set_xlim(0.05, 0.90)
     ax.set_ylim(0.05, 0.90)
-    ax.set_xlabel(f"{bundle['runner_name']} — Predicted P(Home Win)")
-    ax.set_ylabel(f"{bundle['champ_name']} — Predicted P(Home Win)")
+    ax.set_xlabel(f"{bundle['runner_name']}: Predicted P(Home Win)")
+    ax.set_ylabel(f"{bundle['champ_name']}: Predicted P(Home Win)")
     ax.legend(loc="lower right", frameon=True)
 
     add_header_and_footer(
@@ -368,7 +368,7 @@ def plot_champion_solo_calibration(bundle: dict[str, Any], out_dir: Path, logger
     add_header_and_footer(
         fig,
         f"Champion Spotlight: {bundle['champ_name']} Calibration on 2025-26 Test Set",
-        f"Macro ECE = {ece_champ['macro_ece']:.4f} vs. Bookmaker Market ECE = {ece_mkt['macro_ece']:.4f} — ideal input for Monte Carlo season simulation",
+        f"Macro ECE = {ece_champ['macro_ece']:.4f} vs. Bookmaker Market ECE = {ece_mkt['macro_ece']:.4f}: ideal input for Monte Carlo season simulation",
         title_y=0.98, subtitle_y=0.93,
     )
     fig.subplots_adjust(top=0.85, bottom=0.10, left=0.06, right=0.97, hspace=0.14, wspace=0.18)
@@ -465,7 +465,7 @@ def plot_champion_best_calls_and_upsets(bundle: dict[str, Any], out_dir: Path, l
     add_header_and_footer(
         fig,
         f"Champion Spotlight: Most Confident Hits vs. Biggest Shock Upsets ({bundle['champ_name']})",
-        "Untouched 2025-26 Test season (380 matches) — illustrates both strong favorite calls and football's inherent upset variance",
+        "Untouched 2025-26 Test season (380 matches): illustrates both strong favorite calls and football's inherent upset variance",
         title_y=0.98, subtitle_y=0.925,
     )
     fig.subplots_adjust(top=0.82, bottom=0.13, left=0.18, right=0.98, wspace=0.46)
@@ -495,7 +495,7 @@ def generate_all_test_charts(out_dir: Path = VISUALIZATIONS_DIR, logger=None, sh
     if show_ui:
         started = time.monotonic()
         print_banner(
-            "05_plot_test_and_champion — Test Showdown & Champion Spotlight",
+            "05_plot_test_and_champion: Test Showdown & Champion Spotlight",
             [f"[cyan]Champion: {bundle['champ_name']} vs. Runner-Up: {bundle['runner_name']} -> {out_dir}[/cyan]"],
             border_style="bright_green",
         )

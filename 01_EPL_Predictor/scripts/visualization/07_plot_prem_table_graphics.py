@@ -179,13 +179,13 @@ def plot_broadcast_prem_table(
         top4_p = float(r["top4_pct"])
         releg_p = float(r["relegation_pct"])
 
-        title_str = f"{title_p:5.1f}%" if title_p >= 0.1 else "—"
-        top4_str = f"{top4_p:5.1f}%" if top4_p >= 0.1 else "—"
-        releg_str = f"{releg_p:5.1f}%" if releg_p >= 0.1 else "—"
+        title_str = f"{title_p:5.1f}%" if title_p >= 0.1 else "-"
+        top4_str = f"{top4_p:5.1f}%" if top4_p >= 0.1 else "-"
+        releg_str = f"{releg_p:5.1f}%" if releg_p >= 0.1 else "-"
 
         if mode == "live":
             delta_v = float(r.get("delta_vs_preseason", np.nan))
-            delta_str = f"{delta_v:+4.1f}" if not np.isnan(delta_v) else "—"
+            delta_str = f"{delta_v:+4.1f}" if not np.isnan(delta_v) else "-"
             delta_col = "#15803D" if (not np.isnan(delta_v) and delta_v >= 1.0) else (
                 "#DC2626" if (not np.isnan(delta_v) and delta_v <= -1.0) else MUTED_GRAY
             )
@@ -317,7 +317,7 @@ def main() -> None:
     apply_pub_style()
     logger = get_file_logger("07_plot_prem_table_graphics", "07_plot_prem_table_graphics")
     print_banner(
-        "07_plot_prem_table_graphics — Broadcast Premier League Standings Visuals",
+        "07_plot_prem_table_graphics: Broadcast Premier League Standings Visuals",
         [f"[cyan]Rendering TV-style Premier League table graphics (zero retraining) -> {VISUALIZATIONS_DIR}[/cyan]"],
         border_style="bright_green",
     )

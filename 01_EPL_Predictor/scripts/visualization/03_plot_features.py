@@ -80,7 +80,7 @@ def plot_feature_correlation_heatmap(df: pd.DataFrame, logger) -> Path:
     add_header_and_footer(
         fig,
         "Correlation Structure Among Core Pre-Match Features (Train Split Only)",
-        f"Spearman ρ across 16 key engineered features on {TRAIN_SEASONS[0]} through {TRAIN_SEASONS[-1]} (n = {len(train_df):,}) — highlights collinearity before linear modeling",
+        f"Spearman ρ across 16 key engineered features on {TRAIN_SEASONS[0]} through {TRAIN_SEASONS[-1]} (n = {len(train_df):,}): highlights collinearity before linear modeling",
         title_y=0.975, subtitle_y=0.935,
     )
     fig.subplots_adjust(top=0.90, bottom=0.16, left=0.19, right=0.96)
@@ -118,7 +118,7 @@ def plot_top_features_by_outcome(df: pd.DataFrame, logger) -> Path:
     add_header_and_footer(
         fig,
         "Pre-Match Strength Features Cleanly Separate Home Wins From Away Wins (Draws Sit in Between)",
-        f"Distributions across actual match outcomes on Train ({TRAIN_SEASONS[0]} to {TRAIN_SEASONS[-1]}, n = {len(train_df):,}) — explains why Draws are the hardest class",
+        f"Distributions across actual match outcomes on Train ({TRAIN_SEASONS[0]} to {TRAIN_SEASONS[-1]}, n = {len(train_df):,}): explains why Draws are the hardest class",
         title_y=0.98, subtitle_y=0.935,
     )
     fig.subplots_adjust(top=0.87, bottom=0.09, left=0.06, right=0.97, hspace=0.34, wspace=0.22)
@@ -189,7 +189,7 @@ def plot_train_val_test_drift(df: pd.DataFrame, logger) -> Path:
     add_header_and_footer(
         fig,
         "Feature Distributions Stay Stable Across Train, Validation, and Test Seasons",
-        f"Temporal drift audit comparing Train ({TRAIN_SEASONS[0]} to {TRAIN_SEASONS[-1]}), Val (2024-25), and Test (2025-26) — zero scaling breaks detected",
+        f"Temporal drift audit comparing Train ({TRAIN_SEASONS[0]} to {TRAIN_SEASONS[-1]}), Val (2024-25), and Test (2025-26): zero scaling breaks detected",
         title_y=0.98, subtitle_y=0.935,
     )
     fig.subplots_adjust(top=0.87, bottom=0.09, left=0.07, right=0.97, hspace=0.34, wspace=0.20)
@@ -201,7 +201,7 @@ def main():
     apply_pub_style()
     logger = get_file_logger("03_plot_features", "03_plot_features")
     print_banner(
-        "03_plot_features — Correlations, Outcome Separation & Drift Checks",
+        "03_plot_features: Correlations, Outcome Separation & Drift Checks",
         [f"[cyan]Exporting 4 charts at 300 DPI -> {VISUALIZATIONS_DIR}[/cyan]"],
         border_style="blue",
     )

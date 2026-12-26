@@ -344,12 +344,12 @@ def plot_attack_vs_defense_quadrant(clean_df: pd.DataFrame, logger) -> Path:
     ax.text(xlim[0] + 0.03, ylim[0] - 0.36, "RELEGATION DANGER\nWeak Attack + Leaky Defense",
             ha="left", va="bottom", fontsize=9, fontweight="bold", color=AWAY_COLOR, alpha=0.85)
 
-    ax.set_xlabel("Goals Scored per Match (Attack Strength →)")
-    ax.set_ylabel("Goals Conceded per Match (↑ Better Defense)")
+    ax.set_xlabel("Goals Scored per Match (Attack Strength)")
+    ax.set_ylabel("Goals Conceded per Match (Better Defense)")
 
     add_header_and_footer(
         fig,
-        f"Attack vs. Defense Quadrant Map — Validation Season ({val_season})",
+        f"Attack vs. Defense Quadrant Map: Validation Season ({val_season})",
         "Bubble size = Shots on Target / match | Color = Final League Points | Dashed lines = League medians",
     )
     fig.subplots_adjust(top=0.86, bottom=0.11, left=0.08, right=0.95)
@@ -376,7 +376,7 @@ def plot_promoted_clubs_elo_curve(feat_df: pd.DataFrame, logger) -> Path:
 
     ax.axhline(1500.0, color=MUTED_GRAY, linestyle="--", linewidth=1.0)
     ax.set_xlim(1, 38)
-    ax.set_xlabel("Season Matchday (1 → 38)")
+    ax.set_xlabel("Season Matchday (1 to 38)")
     ax.set_ylabel("Mean Pre-Match Elo Rating (± 1 SD)")
     ax.legend(loc="upper right")
 
@@ -394,7 +394,7 @@ def main():
     apply_pub_style()
     logger = get_file_logger("02_plot_team_strength", "02_plot_team_strength")
     print_banner(
-        "02_plot_team_strength — Elo Trajectories, Quadrants & Promoted Curves",
+        "02_plot_team_strength: Elo Trajectories, Quadrants & Promoted Curves",
         [f"[cyan]Exporting 4 charts at 300 DPI -> {VISUALIZATIONS_DIR}[/cyan]"],
         border_style="magenta",
     )

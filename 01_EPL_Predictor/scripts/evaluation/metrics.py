@@ -203,7 +203,7 @@ def main() -> None:
     started = time.monotonic()
     logger = get_file_logger("metrics", "metrics")
     print_banner(
-        "metrics.py — Reference Metric Floor & Ceiling Check (Validation 2024-25)",
+        "metrics.py: Reference Metric Floor & Ceiling Check (Validation 2024-25)",
         ["[cyan]Comparing Train-Prior Floor vs. Bookmaker Odds Benchmark on Val (n=380)[/cyan]"],
         border_style="blue",
     )

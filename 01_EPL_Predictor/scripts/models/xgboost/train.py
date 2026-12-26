@@ -46,7 +46,7 @@ def main() -> None:
     started = time.monotonic()
     logger = get_file_logger("train_xgboost", "train_xgboost")
     print_banner(
-        "xgboost/train.py — Fine-Tuned Regularized XGBoost",
+        "xgboost/train.py: Fine-Tuned Regularized XGBoost",
         [f"[cyan]Refined shallow-tree grid around depth={BEST_TUNED_CONFIG['max_depth']}, lr={BEST_TUNED_CONFIG['learning_rate']}, n_est={BEST_TUNED_CONFIG['n_estimators']}[/cyan]"],
         border_style="bright_yellow",
     )

@@ -52,7 +52,7 @@ def main() -> None:
     started = time.monotonic()
     logger = get_file_logger("train_baselines", "train_baselines")
     print_banner(
-        f"baselines/train.py — Reference Floor & Ceiling Baselines ({FEATURE_SET_VERSION})",
+        f"baselines/train.py: Reference Floor & Ceiling Baselines ({FEATURE_SET_VERSION})",
         [f"[cyan]{PHASE} -> Evaluate on Validation (2024-25)[/cyan]"],
         border_style="bright_black",
     )

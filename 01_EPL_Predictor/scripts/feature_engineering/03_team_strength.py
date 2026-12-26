@@ -221,7 +221,7 @@ def main():
     started = time.monotonic()
     logger = get_file_logger("03_team_strength", "03_team_strength")
     print_banner(
-        "03_team_strength — Attack/Defense Strength, Efficiency & H2H",
+        "03_team_strength: Attack/Defense Strength, Efficiency & H2H",
         [f"[cyan]Shrinkage prior={int(SHRINKAGE_GAMES)} games | Strictly pre-match accumulators[/cyan]"],
         border_style="blue",
     )

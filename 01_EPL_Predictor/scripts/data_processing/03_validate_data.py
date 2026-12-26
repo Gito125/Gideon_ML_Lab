@@ -34,7 +34,7 @@ def _import_sibling(module_filename: str):
 def _record(results: list, logger, status: str, check: str, detail: str) -> None:
     results.append({"status": status, "check": check, "detail": detail})
     log_fn = {"PASS": logger.info, "WARN": logger.warning, "FAIL": logger.error}[status]
-    log_fn("[%s] %s — %s", status, check, detail)
+    log_fn("[%s] %s: %s", status, check, detail)
 
 
 def _map_team(series: pd.Series) -> pd.Series:
@@ -150,7 +150,7 @@ def validate_all(logger=None, show_ui: bool = False) -> list[dict]:
 
     if show_ui:
         print_banner(
-            f"03_validate_data — Phase {ACTIVE_PHASE} Data Quality Gatekeeper",
+            f"03_validate_data: Phase {ACTIVE_PHASE} Data Quality Gatekeeper",
             [f"[cyan]Auditing seasons:[/cyan] {', '.join(PHASE_1_SEASONS)}"],
             border_style="green",
         )
@@ -292,7 +292,7 @@ def validate_all(logger=None, show_ui: bool = False) -> list[dict]:
 
     if show_ui:
         table = make_table(
-            f"Validation Results ({time.monotonic() - started:.2f}s) — "
+            f"Validation Results ({time.monotonic() - started:.2f}s): "
             f"[green]PASS: {counts['PASS']}[/green] | "
             f"[yellow]WARN: {counts['WARN']}[/yellow] | "
             f"[red]FAIL: {counts['FAIL']}[/red]",
