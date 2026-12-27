@@ -409,3 +409,137 @@ export interface HealthSubgroupFairnessChart {
   }>;
 }
 
+/* ---------- ShopML (Stage 3) ---------- */
+
+export type ShopDatasetKey = "retail" | "beauty" | "appliances";
+
+export interface ShopCatalogItem {
+  item_idx: number;
+  title: string;
+  category: string;
+  price: number | null;
+}
+
+export interface ShopRecommendationItem extends ShopCatalogItem {
+  rank: number;
+  score: number;
+}
+
+export interface ShopRecommendResult {
+  dataset: ShopDatasetKey;
+  model_name: string;
+  cart_indices: number[];
+  recommendations: ShopRecommendationItem[];
+}
+
+export interface ShopCalibrationRecord {
+  scoring_mode: "brier" | "top1";
+  temperature: number;
+  val_n_cases: number;
+  val_log_loss: number;
+  val_ece: number;
+  val_top1_acc: number;
+  test_4item_top1_acc: number;
+  test_4item_brier: number;
+  uniform_log_loss: number;
+  uniform_brier: number;
+  note: string;
+}
+
+export interface ShopCaseOption {
+  letter: "A" | "B" | "C" | "D";
+  item_idx: number;
+  title: string;
+  category: string;
+  price: number | null;
+  model_prob: number;
+  raw_score: number;
+}
+
+export interface ShopCase {
+  id: string;
+  shopper_label: string;
+  history: Array<{ title: string; category: string; price: number | null }>;
+  options: ShopCaseOption[];
+  actual_index: number;
+}
+
+export interface ShopCasesFile {
+  meta: ExportMeta;
+  verified_full_test: {
+    n_eval_users: number;
+    n_catalog_items: number;
+    ndcg_at_10: number;
+    recall_at_10: number;
+    hit_rate_at_10: number;
+  };
+  calibration: ShopCalibrationRecord;
+  sample_size: number;
+  cases: ShopCase[];
+}
+
+export interface ShopDatasetSummary {
+  dataset: ShopDatasetKey;
+  label: string;
+  champion_name: string;
+  n_catalog_items: number;
+  n_eval_users: number;
+  test_ndcg_at_10: number;
+  test_coverage_at_10: number;
+  test_repeat_ndcg_at_10: number;
+  best_pure_name: string;
+  best_pure_ndcg_at_10: number;
+  popularity_ndcg_at_10: number;
+  calibration: ShopCalibrationRecord;
+}
+
+export interface ShopSummaryFile {
+  meta: ExportMeta;
+  datasets: Record<ShopDatasetKey, ShopDatasetSummary>;
+  pipeline_steps: Array<{ id: string; label: string; detail: string }>;
+}
+
+export interface ShopPreparedCart {
+  id: string;
+  label: string;
+  cart_items: ShopCatalogItem[];
+  result: ShopRecommendResult;
+}
+
+export interface ShopExamplesFile {
+  meta: ExportMeta;
+  selection_rule: string;
+  retail: { catalog: ShopCatalogItem[]; carts: ShopPreparedCart[] };
+  beauty: { catalog: ShopCatalogItem[]; carts: ShopPreparedCart[] };
+  appliances: { catalog: ShopCatalogItem[]; carts: ShopPreparedCart[] };
+}
+
+export interface ShopNdcgChart {
+  meta: ExportMeta;
+  retail: Array<{ name: string; family: string; ndcg_at_10: number; recall_at_10: number }>;
+  beauty: Array<{ name: string; family: string; ndcg_at_10: number; recall_at_10: number }>;
+  appliances: Array<{ name: string; family: string; ndcg_at_10: number; recall_at_10: number }>;
+}
+
+export interface ShopCoverageChart {
+  meta: ExportMeta;
+  retail: Array<{ name: string; family: string; ndcg_at_10: number; coverage_at_10: number; exposure_gini: number }>;
+  beauty: Array<{ name: string; family: string; ndcg_at_10: number; coverage_at_10: number; exposure_gini: number }>;
+  appliances: Array<{ name: string; family: string; ndcg_at_10: number; coverage_at_10: number; exposure_gini: number }>;
+}
+
+export interface ShopColdStartChart {
+  meta: ExportMeta;
+  retail: Array<{ group: string; n_users: number; ndcg_at_10: number; hit_rate_at_10: number }>;
+  beauty: Array<{ group: string; n_users: number; ndcg_at_10: number; hit_rate_at_10: number }>;
+  appliances: Array<{ group: string; n_users: number; ndcg_at_10: number; hit_rate_at_10: number }>;
+}
+
+export interface ShopPopularityBiasChart {
+  meta: ExportMeta;
+  retail: Array<{ model_name: string; coverage_at_10: number; exposure_gini: number; long_tail_share: number }>;
+  beauty: Array<{ model_name: string; coverage_at_10: number; exposure_gini: number; long_tail_share: number }>;
+  appliances: Array<{ model_name: string; coverage_at_10: number; exposure_gini: number; long_tail_share: number }>;
+}
+
+

@@ -143,9 +143,9 @@ export default function HomePage() {
           </div>
         </article>
 
-        {/* Case 03: ShopML (Stage 3 preview) */}
+        {/* Case 03: ShopML (live in Stage 3) */}
         <article className="grid grid-cols-1 md:grid-cols-[1fr_auto] gap-6 items-start">
-          <div className="space-y-2">
+          <div className="space-y-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p className="type-label-lg text-ink">03 / E-COMMERCE PRODUCT RANKING</p>
               <span className="type-label-sm text-ink-muted">
@@ -156,10 +156,38 @@ export default function HomePage() {
               Two-stage collaborative, content and XGBoost learning-to-rank hybrid predicting new
               products a shopper buys next.
             </p>
-            <p className="type-label-sm text-ink-muted">
-              Online retail discovery NDCG@10 0.1202 vs 0.0385 global popularity baseline.
-            </p>
-            <p className="type-label-md text-ink-muted pt-1">Scheduled for Stage 3.</p>
+            <div className="border border-ink p-3 bg-paper grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <p className="type-label-sm text-ink-muted">ONLINE RETAIL (DISCOVERY TEST)</p>
+                <p className="type-stat text-ink">NDCG@10 0.1202</p>
+              </div>
+              <div>
+                <p className="type-label-sm text-ink-muted">COMPARED TO</p>
+                <p className="type-label-md text-ink">
+                  Global popularity 0.0385 | Best pure CF 0.0761
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-3 pt-1">
+              <Link
+                href="/shop/simulate?mode=challenge"
+                className="min-h-[44px] px-4 bg-ink text-paper type-label-md inline-flex items-center justify-center border border-ink hover:bg-ink/85"
+              >
+                Play a round
+              </Link>
+              <Link
+                href="/shop"
+                className="min-h-[44px] px-4 bg-paper text-ink type-label-md inline-flex items-center justify-center border border-ink hover:bg-ink/10"
+              >
+                Open file
+              </Link>
+              <Link
+                href="/shop/simulate"
+                className="min-h-[44px] px-4 bg-paper text-ink type-label-md inline-flex items-center justify-center border border-ink hover:bg-ink/10"
+              >
+                Simulate
+              </Link>
+            </div>
           </div>
 
           <div className="border border-ink p-3 w-full md:w-[164px] space-y-1.5" aria-hidden="true">

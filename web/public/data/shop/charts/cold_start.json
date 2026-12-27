@@ -1,0 +1,112 @@
+{
+  "meta": {
+    "project": "03_ShopML",
+    "model_name": "All models",
+    "phase": "1, 2 & 3",
+    "dataset_label": "Online retail, Beauty & Appliances",
+    "git_commit": "9908ed3",
+    "generated_at_utc": "2026-12-27T19:29:45.877946+00:00",
+    "source_files": [
+      "03_ShopML/reports/generated/model_leaderboard_all_phases.csv",
+      "03_ShopML/reports/generated/cold_start_and_bias_audit_phase1.csv",
+      "03_ShopML/reports/generated/cold_start_and_bias_audit_phase2.csv",
+      "03_ShopML/reports/generated/cold_start_and_bias_audit_phase3.csv"
+    ]
+  },
+  "retail": [
+    {
+      "group": "Light (1-2 Prior)",
+      "n_users": 6,
+      "ndcg_at_10": 0.06564,
+      "hit_rate_at_10": 0.33333
+    },
+    {
+      "group": "Warm (3-9 Prior)",
+      "n_users": 69,
+      "ndcg_at_10": 0.10525,
+      "hit_rate_at_10": 0.3913
+    },
+    {
+      "group": "Heavy (10+ Prior)",
+      "n_users": 1858,
+      "ndcg_at_10": 0.1209,
+      "hit_rate_at_10": 0.52045
+    },
+    {
+      "group": "Cold (0 Prior)",
+      "n_users": 365,
+      "ndcg_at_10": 0.05556,
+      "hit_rate_at_10": 0.36438
+    },
+    {
+      "group": "Holdout 1-Seed Shoppers",
+      "n_users": 42,
+      "ndcg_at_10": 0.26901,
+      "hit_rate_at_10": 0.42857
+    }
+  ],
+  "beauty": [
+    {
+      "group": "Light (1-2 Prior)",
+      "n_users": 112,
+      "ndcg_at_10": 0.02212,
+      "hit_rate_at_10": 0.0625
+    },
+    {
+      "group": "Warm (3-9 Prior)",
+      "n_users": 114,
+      "ndcg_at_10": 0.02423,
+      "hit_rate_at_10": 0.05263
+    },
+    {
+      "group": "Heavy (10+ Prior)",
+      "n_users": 79,
+      "ndcg_at_10": 0.06582,
+      "hit_rate_at_10": 0.17722
+    },
+    {
+      "group": "Cold (0 Prior)",
+      "n_users": 155,
+      "ndcg_at_10": 0.00088,
+      "hit_rate_at_10": 0.00645
+    },
+    {
+      "group": "Holdout 1-Seed Shoppers",
+      "n_users": 387,
+      "ndcg_at_10": 0.06326,
+      "hit_rate_at_10": 0.1137
+    }
+  ],
+  "appliances": [
+    {
+      "group": "Light (1-2 Prior)",
+      "n_users": 1781,
+      "ndcg_at_10": 0.04739,
+      "hit_rate_at_10": 0.09714
+    },
+    {
+      "group": "Warm (3-9 Prior)",
+      "n_users": 606,
+      "ndcg_at_10": 0.0346,
+      "hit_rate_at_10": 0.07261
+    },
+    {
+      "group": "Heavy (10+ Prior)",
+      "n_users": 18,
+      "ndcg_at_10": 0.00839,
+      "hit_rate_at_10": 0.05556
+    },
+    {
+      "group": "Cold (0 Prior)",
+      "n_users": 686,
+      "ndcg_at_10": 0.01184,
+      "hit_rate_at_10": 0.0481
+    },
+    {
+      "group": "Holdout 1-Seed Shoppers",
+      "n_users": 396,
+      "ndcg_at_10": 0.05602,
+      "hit_rate_at_10": 0.10101
+    }
+  ]
+}

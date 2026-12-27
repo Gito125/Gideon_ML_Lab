@@ -90,9 +90,14 @@ export function DossierShell({
           >
             02 HEALTH
           </Link>
-          <span className="hidden sm:inline-flex type-label-sm text-paper/60 items-center min-h-[44px]">
+          <Link
+            href="/shop"
+            className={`type-label-md inline-flex items-center min-h-[44px] hover:underline ${
+              project === "shop" ? "underline underline-offset-4" : ""
+            }`}
+          >
             03 SHOP
-          </span>
+          </Link>
         </nav>
       </header>
 

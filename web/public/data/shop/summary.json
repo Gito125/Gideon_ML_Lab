@@ -1,0 +1,132 @@
+{
+  "meta": {
+    "project": "03_ShopML",
+    "model_name": "Two-Stage XGBoost Hybrid LTR",
+    "phase": "1, 2 & 3",
+    "dataset_label": "Online retail, Beauty & Appliances",
+    "git_commit": "9908ed3",
+    "generated_at_utc": "2026-12-27T19:29:45.810142+00:00",
+    "source_files": [
+      "03_ShopML/reports/generated/test_finalists_summary_phase1.json",
+      "03_ShopML/reports/generated/test_finalists_summary_phase2.json",
+      "03_ShopML/reports/generated/test_finalists_summary_phase3.json"
+    ]
+  },
+  "datasets": {
+    "retail": {
+      "dataset": "retail",
+      "label": "Online retail",
+      "champion_name": "Two-Stage XGBoost Hybrid LTR",
+      "n_catalog_items": 5113,
+      "n_eval_users": 1933,
+      "test_ndcg_at_10": 0.12017,
+      "test_coverage_at_10": 0.20771,
+      "test_repeat_ndcg_at_10": 0.29022,
+      "best_pure_name": "Cosine User-User CF",
+      "best_pure_ndcg_at_10": 0.07612,
+      "popularity_ndcg_at_10": 0.03845,
+      "calibration": {
+        "scoring_mode": "top1",
+        "temperature": 2.4079,
+        "val_n_cases": 400,
+        "val_log_loss": 0.6761,
+        "val_ece": 0.0831,
+        "val_top1_acc": 0.815,
+        "test_4item_top1_acc": 0.372,
+        "test_4item_brier": 0.8393,
+        "uniform_log_loss": 1.3863,
+        "uniform_brier": 0.75,
+        "note": "Softmax temperature T=2.41 fitted on 400 validation 4-item sets (val ECE 0.0831, val log loss 0.6761 vs 1.3863 uniform). Calibration did not pass threshold; Challenge scores rounds right/wrong (top-1 pick)."
+      }
+    },
+    "beauty": {
+      "dataset": "beauty",
+      "label": "Beauty",
+      "champion_name": "Two-Stage XGBoost Hybrid LTR",
+      "n_catalog_items": 4480,
+      "n_eval_users": 305,
+      "test_ndcg_at_10": 0.03423,
+      "test_coverage_at_10": 0.23906,
+      "test_repeat_ndcg_at_10": 0.0298,
+      "best_pure_name": "Time-Decayed Trending",
+      "best_pure_ndcg_at_10": 0.00827,
+      "popularity_ndcg_at_10": 0.00072,
+      "calibration": {
+        "scoring_mode": "brier",
+        "temperature": 0.5346,
+        "val_n_cases": 334,
+        "val_log_loss": 0.0198,
+        "val_ece": 0.002,
+        "val_top1_acc": 0.994,
+        "test_4item_top1_acc": 0.2131,
+        "test_4item_brier": 1.0678,
+        "uniform_log_loss": 1.3863,
+        "uniform_brier": 0.75,
+        "note": "Softmax temperature T=0.53 fitted on 334 validation 4-item sets (val ECE 0.0020, val log loss 0.0198 vs 1.3863 uniform). Calibration passes threshold (ECE <= 0.08); Challenge scores rounds by 4-class Brier."
+      }
+    },
+    "appliances": {
+      "dataset": "appliances",
+      "label": "Appliances",
+      "champion_name": "Two-Stage XGBoost Hybrid LTR",
+      "n_catalog_items": 8394,
+      "n_eval_users": 2405,
+      "test_ndcg_at_10": 0.04388,
+      "test_coverage_at_10": 0.29235,
+      "test_repeat_ndcg_at_10": 0.03826,
+      "best_pure_name": "Implicit ALS Matrix Factorization",
+      "best_pure_ndcg_at_10": 0.02887,
+      "popularity_ndcg_at_10": 0.01074,
+      "calibration": {
+        "scoring_mode": "brier",
+        "temperature": 0.2218,
+        "val_n_cases": 400,
+        "val_log_loss": 0.0068,
+        "val_ece": 0.0023,
+        "val_top1_acc": 0.995,
+        "test_4item_top1_acc": 0.334,
+        "test_4item_brier": 1.0545,
+        "uniform_log_loss": 1.3863,
+        "uniform_brier": 0.75,
+        "note": "Softmax temperature T=0.22 fitted on 400 validation 4-item sets (val ECE 0.0023, val log loss 0.0068 vs 1.3863 uniform). Calibration passes threshold (ECE <= 0.08); Challenge scores rounds by 4-class Brier."
+      }
+    }
+  },
+  "pipeline_steps": [
+    {
+      "id": "01",
+      "label": "Raw interactions",
+      "detail": "Online Retail II (1.07M), Amazon Beauty (701k), Appliances (2.13M)"
+    },
+    {
+      "id": "02",
+      "label": "Clean & deduplicate",
+      "detail": "Valid timestamps, positive quantities, canonical item/user indices"
+    },
+    {
+      "id": "03",
+      "label": "Item & user features",
+      "detail": "TF-IDF + 48-d SVD text, 30d/90d velocity, price tiers, repeat rates"
+    },
+    {
+      "id": "04",
+      "label": "Chronological split",
+      "detail": "Strict temporal Train / Val / Locked Test; 82/18 out-of-time LTR split"
+    },
+    {
+      "id": "05",
+      "label": "Stage 1 retrieval",
+      "detail": "ALS, BM25 item-KNN, SVD CF, Co-purchase, Content SVD & Trending (Top-100)"
+    },
+    {
+      "id": "06",
+      "label": "Stage 2 XGBRanker",
+      "detail": "24-feature learning-to-rank (rank:ndcg) with 12 reserved content slots"
+    },
+    {
+      "id": "07",
+      "label": "Offline audit",
+      "detail": "Discovery NDCG@10, catalog coverage, cold-start slices & exposure Gini"
+    }
+  ]
+}

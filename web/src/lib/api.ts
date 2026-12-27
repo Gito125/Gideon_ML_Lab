@@ -9,6 +9,8 @@ import type {
   FootballSeasonResult,
   HealthDatasetKey,
   HealthPredictResult,
+  ShopDatasetKey,
+  ShopRecommendResult,
 } from "./types";
 
 export type ApiMode = "live" | "saved" | "unreachable";
@@ -147,4 +149,35 @@ export async function postHealthPredict(
     throw new Error(detail);
   }
   return (await res.json()) as HealthPredictResult;
+}
+
+export interface ShopRecommendPayload {
+  dataset: ShopDatasetKey;
+  item_indices: number[];
+  k?: number;
+}
+
+export async function postShopRecommend(
+  payload: ShopRecommendPayload
+): Promise<ShopRecommendResult> {
+  const base = getApiBaseUrl();
+  if (!base) {
+    throw new Error("No local API address configured.");
+  }
+  const res = await fetchWithTimeout(`${base}/shop/recommend`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ k: 8, ...payload }),
+  });
+  if (!res.ok) {
+    let detail = `Request failed (${res.status})`;
+    try {
+      const err = (await res.json()) as { detail?: string };
+      if (err.detail) detail = err.detail;
+    } catch {
+      // keep fallback detail
+    }
+    throw new Error(detail);
+  }
+  return (await res.json()) as ShopRecommendResult;
 }
