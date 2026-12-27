@@ -21,6 +21,7 @@ from pydantic import BaseModel, Field
 REPO_ROOT = Path(__file__).resolve().parents[2]
 FOOTBALL_WORKER_SCRIPT = Path(__file__).resolve().parent / "football_worker.py"
 HEALTH_WORKER_SCRIPT = Path(__file__).resolve().parent / "health_worker.py"
+SHOP_WORKER_SCRIPT = Path(__file__).resolve().parent / "shop_worker.py"
 
 
 class SubprocessWorker:
@@ -74,6 +75,7 @@ class SubprocessWorker:
 
 football_worker = SubprocessWorker(FOOTBALL_WORKER_SCRIPT)
 health_worker = SubprocessWorker(HEALTH_WORKER_SCRIPT)
+shop_worker = SubprocessWorker(SHOP_WORKER_SCRIPT)
 
 app = FastAPI(title="Gideon ML Lab Local API", version="0.1.0")
 app.add_middleware(
@@ -89,6 +91,7 @@ app.add_middleware(
 def _shutdown() -> None:
     football_worker.close()
     health_worker.close()
+    shop_worker.close()
 
 
 class FootballMatchRequest(BaseModel):
@@ -116,6 +119,12 @@ class HealthPredictRequest(BaseModel):
     fields: dict[str, float]
 
 
+class ShopRecommendRequest(BaseModel):
+    dataset: str = Field(pattern="^(retail|beauty|appliances)$")
+    item_indices: list[int] = Field(min_length=1, max_length=20)
+    k: int = Field(default=8, ge=1, le=20)
+
+
 @app.get("/health")
 def health() -> dict[str, Any]:
     return {
@@ -132,6 +141,11 @@ def health() -> dict[str, Any]:
                 "loaded": health_worker.loaded,
                 "datasets": ["clinic", "survey"],
             },
+            "shop": {
+                "available": True,
+                "loaded": shop_worker.loaded,
+                "datasets": ["retail", "beauty", "appliances"],
+            },
         },
     }
 
@@ -139,6 +153,11 @@ def health() -> dict[str, Any]:
 @app.post("/health/predict")
 def health_predict(req: HealthPredictRequest) -> dict[str, Any]:
     return health_worker.call("predict", req.model_dump())
+
+
+@app.post("/shop/recommend")
+def shop_recommend(req: ShopRecommendRequest) -> dict[str, Any]:
+    return shop_worker.call("recommend", req.model_dump())
 
 
 @app.post("/football/match")
