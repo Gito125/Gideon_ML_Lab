@@ -1,8 +1,9 @@
 # ==============================================================================
 # FILE: scripts/config.py
-# PURPOSE: Single source of truth for 03_ShopML across two e-commerce regimes:
+# PURPOSE: Single source of truth for 03_ShopML across three e-commerce regimes:
 #          - Phase 1: UCI Online Retail II (~1.07M basket & repeat transactions)
 #          - Phase 2: UCSD Amazon Reviews 2023 All_Beauty (~701k reviews + ~112k catalog)
+#          - Phase 3: UCSD Amazon Reviews 2023 Appliances (~2.13M reviews, 2019-2023 5y scale)
 # ==============================================================================
 
 from __future__ import annotations
@@ -23,11 +24,11 @@ RECOMMENDER_DISCLAIMER: Final[str] = (
 )
 
 # ------------------------------------------------------------------------------
-# 2. ACTIVE PHASE SWITCH (Edit default below OR pass SHOP_PHASE=1|2 in shell)
+# 2. ACTIVE PHASE SWITCH (Edit default below OR pass SHOP_PHASE=1|2|3 in shell)
 # ------------------------------------------------------------------------------
-ACTIVE_PHASE: Final[str] = os.getenv("SHOP_PHASE", "2").strip()
-if ACTIVE_PHASE not in {"1", "2"}:
-    raise ValueError(f"Unsupported SHOP_PHASE='{ACTIVE_PHASE}'. Must be '1' or '2'.")
+ACTIVE_PHASE: Final[str] = os.getenv("SHOP_PHASE", "3").strip()
+if ACTIVE_PHASE not in {"1", "2", "3"}:
+    raise ValueError(f"Unsupported SHOP_PHASE='{ACTIVE_PHASE}'. Must be '1', '2', or '3'.")
 
 PHASE_SPECS: Final[dict[str, dict[str, Any]]] = {
     "1": {
@@ -53,9 +54,14 @@ PHASE_SPECS: Final[dict[str, dict[str, Any]]] = {
     "2": {
         "phase": "2",
         "name": "Phase 2: Amazon 2023 Beauty Marketplace & Catalog Metadata (701k)",
-        "short_label": "Phase 2 (Amazon Catalog)",
+        "short_label": "Phase 2 (Amazon Beauty)",
         "dataset_name": "UCSD Amazon Reviews 2023 All_Beauty + Catalog Metadata",
         "source_type": "ucsd_amazon_jsonl_gz",
+        "reviews_filename": "All_Beauty.jsonl.gz",
+        "meta_filename": "meta_All_Beauty.jsonl.gz",
+        "default_category": "All Beauty",
+        "min_year": None,
+        "max_year": None,
         "source_urls": {
             "All_Beauty.jsonl.gz": (
                 "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/raw/"
@@ -68,6 +74,38 @@ PHASE_SPECS: Final[dict[str, dict[str, Any]]] = {
         },
         "license": "Public Academic Research Dataset (UCSD McAuley Lab Amazon Reviews 2023)",
         "raw_subdir": "phase2_amazon_beauty_2023",
+        "interaction_kind": "explicit_and_implicit_review",
+        "currency_label": "USD",
+        "min_user_interactions": 3,
+        "min_item_interactions": 3,
+        "cold_catalog_sample_cap": 3_000,
+        "train_frac": 0.70,
+        "val_frac": 0.15,
+        "test_frac": 0.15,
+    },
+    "3": {
+        "phase": "3",
+        "name": "Phase 3: Amazon 2023 Appliances 5-Year Modern Scale (2.13M, 2019-2023)",
+        "short_label": "Phase 3 (Appliances 5y)",
+        "dataset_name": "UCSD Amazon Reviews 2023 Appliances + Catalog Metadata (2019-2023)",
+        "source_type": "ucsd_amazon_jsonl_gz",
+        "reviews_filename": "Appliances.jsonl.gz",
+        "meta_filename": "meta_Appliances.jsonl.gz",
+        "default_category": "Appliances",
+        "min_year": 2019,
+        "max_year": 2023,
+        "source_urls": {
+            "Appliances.jsonl.gz": (
+                "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/raw/"
+                "review_categories/Appliances.jsonl.gz"
+            ),
+            "meta_Appliances.jsonl.gz": (
+                "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/raw/"
+                "meta_categories/meta_Appliances.jsonl.gz"
+            ),
+        },
+        "license": "Public Academic Research Dataset (UCSD McAuley Lab Amazon Reviews 2023)",
+        "raw_subdir": "phase3_amazon_appliances_2023",
         "interaction_kind": "explicit_and_implicit_review",
         "currency_label": "USD",
         "min_user_interactions": 3,

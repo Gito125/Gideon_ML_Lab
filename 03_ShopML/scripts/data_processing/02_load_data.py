@@ -12,6 +12,7 @@ import re
 import sys
 import time
 import zipfile
+from datetime import UTC, datetime
 from io import BytesIO
 from pathlib import Path
 from typing import Any, cast
@@ -187,10 +188,27 @@ def _load_phase1_uci_retail(logger: Any) -> tuple[pd.DataFrame, pd.DataFrame]:
     return interactions_df, items_df
 
 
-def _load_phase2_amazon_beauty(logger: Any) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Stream UCSD Amazon Reviews 2023 All_Beauty interactions & catalog metadata."""
-    reviews_gz = RAW_PHASE_DIR / "All_Beauty.jsonl.gz"
-    meta_gz = RAW_PHASE_DIR / "meta_All_Beauty.jsonl.gz"
+def _load_ucsd_amazon_jsonl(logger: Any) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Stream UCSD Amazon Reviews 2023 interactions & catalog metadata with optional year window."""
+    reviews_name = str(PHASE_CONFIG["reviews_filename"])
+    meta_name = str(PHASE_CONFIG["meta_filename"])
+    default_cat = str(PHASE_CONFIG.get("default_category", "Marketplace"))
+    min_year = PHASE_CONFIG.get("min_year")
+    max_year = PHASE_CONFIG.get("max_year")
+
+    min_ms: float | None = (
+        datetime(int(min_year), 1, 1, 0, 0, 0, tzinfo=UTC).timestamp() * 1000.0
+        if min_year is not None
+        else None
+    )
+    max_ms: float | None = (
+        datetime(int(max_year), 12, 31, 23, 59, 59, tzinfo=UTC).timestamp() * 1000.0
+        if max_year is not None
+        else None
+    )
+
+    reviews_gz = RAW_PHASE_DIR / reviews_name
+    meta_gz = RAW_PHASE_DIR / meta_name
     for p in (reviews_gz, meta_gz):
         if not p.exists():
             raise FileNotFoundError(
@@ -198,17 +216,32 @@ def _load_phase2_amazon_beauty(logger: Any) -> tuple[pd.DataFrame, pd.DataFrame]
             )
 
     review_rows: list[dict[str, Any]] = []
+    skipped_window = 0
+    total_streamed = 0
     with make_progress() as progress:
-        t_rev = progress.add_task("Streaming All_Beauty reviews", total=None)
+        t_rev = progress.add_task(f"Streaming {reviews_name[:22]}", total=None)
         with gzip.open(reviews_gz, "rt", encoding="utf-8", errors="replace") as fh:
             for idx, line in enumerate(fh, start=1):
                 line = line.strip()
                 if not line:
                     continue
+                total_streamed += 1
                 obj = json.loads(line)
+                ts_raw = obj.get("timestamp")
+                if ts_raw is not None and (min_ms is not None or max_ms is not None):
+                    try:
+                        ts_val = float(ts_raw)
+                        ts_ms_val = ts_val if ts_val > 1e11 else ts_val * 1000.0
+                        if (min_ms is not None and ts_ms_val < min_ms) or (
+                            max_ms is not None and ts_ms_val > max_ms
+                        ):
+                            skipped_window += 1
+                            continue
+                    except (TypeError, ValueError):
+                        pass
+
                 item_id = str(obj.get("parent_asin") or obj.get("asin") or "").strip()
                 user_id = str(obj.get("user_id") or "").strip()
-                ts_raw = obj.get("timestamp")
                 review_rows.append(
                     {
                         "invoice_id": f"REV-{idx:07d}",
@@ -222,11 +255,21 @@ def _load_phase2_amazon_beauty(logger: Any) -> tuple[pd.DataFrame, pd.DataFrame]
                         "helpful_vote": int(obj.get("helpful_vote") or 0),
                         "ts_raw": ts_raw,
                         "country": "US Marketplace",
-                        "source_sheet": "All_Beauty.jsonl.gz",
+                        "source_sheet": reviews_name,
                     }
                 )
                 if idx % 100_000 == 0:
                     progress.update(t_rev, completed=idx)
+
+    if skipped_window > 0:
+        logger.info(
+            "Applied year window [%s..%s]: streamed=%d | kept=%d | skipped_outside_window=%d",
+            min_year,
+            max_year,
+            total_streamed,
+            len(review_rows),
+            skipped_window,
+        )
 
     interactions_df = pd.DataFrame(review_rows)
     ts_num = pd.Series(pd.to_numeric(interactions_df["ts_raw"], errors="coerce")).to_numpy(dtype=np.float64)
@@ -237,7 +280,7 @@ def _load_phase2_amazon_beauty(logger: Any) -> tuple[pd.DataFrame, pd.DataFrame]
 
     meta_rows: list[dict[str, Any]] = []
     with make_progress() as progress:
-        t_meta = progress.add_task("Streaming meta_All_Beauty", total=None)
+        t_meta = progress.add_task(f"Streaming {meta_name[:22]}", total=None)
         with gzip.open(meta_gz, "rt", encoding="utf-8", errors="replace") as fh:
             for idx, line in enumerate(fh, start=1):
                 line = line.strip()
@@ -253,7 +296,7 @@ def _load_phase2_amazon_beauty(logger: Any) -> tuple[pd.DataFrame, pd.DataFrame]
                 cat_label = (
                     str(cats[-1]).strip()
                     if isinstance(cats, list) and len(cats) > 0 and str(cats[-1]).strip()
-                    else str(obj.get("main_category") or "All Beauty").strip()
+                    else str(obj.get("main_category") or default_cat).strip()
                 )
                 feats = obj.get("features") or []
                 desc = obj.get("description") or []
@@ -261,7 +304,19 @@ def _load_phase2_amazon_beauty(logger: Any) -> tuple[pd.DataFrame, pd.DataFrame]
 
                 detail_bits: list[str] = []
                 if isinstance(details, dict):
-                    for k in ("Brand", "Item Form", "Skin Type", "Scent", "Hair Type", "Product Benefits"):
+                    for k in (
+                        "Brand",
+                        "Manufacturer",
+                        "Model Info",
+                        "Part Number",
+                        "Material",
+                        "Color",
+                        "Item Form",
+                        "Skin Type",
+                        "Scent",
+                        "Hair Type",
+                        "Product Benefits",
+                    ):
                         val = details.get(k)
                         if val:
                             detail_bits.append(f"{k}: {val}")
@@ -281,9 +336,9 @@ def _load_phase2_amazon_beauty(logger: Any) -> tuple[pd.DataFrame, pd.DataFrame]
                 meta_rows.append(
                     {
                         "raw_item_id": item_id,
-                        "title": title[:180] if title else f"Beauty Product {item_id}",
+                        "title": title[:180] if title else f"{default_cat} Product {item_id}",
                         "brand_or_store": store[:80] if store else "Independent Brand",
-                        "category": cat_label[:80] if cat_label else "All Beauty",
+                        "category": cat_label[:80] if cat_label else default_cat,
                         "description_text": full_text if full_text else title[:180],
                         "unit_price": _parse_price(obj.get("price")),
                         "avg_catalog_rating": (
@@ -330,7 +385,7 @@ def main() -> None:
     if PHASE_CONFIG["source_type"] == "uci_retail_zip":
         interactions_df, items_df = _load_phase1_uci_retail(logger)
     elif PHASE_CONFIG["source_type"] == "ucsd_amazon_jsonl_gz":
-        interactions_df, items_df = _load_phase2_amazon_beauty(logger)
+        interactions_df, items_df = _load_ucsd_amazon_jsonl(logger)
     else:
         raise ValueError(f"Unsupported source_type: {PHASE_CONFIG['source_type']}")
 
