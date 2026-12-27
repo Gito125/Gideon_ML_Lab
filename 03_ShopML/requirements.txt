@@ -1,6 +1,21 @@
+# Core scientific & recommendation ML stack
 numpy
 pandas
-matplotlib
+pyarrow
+scipy
 scikit-learn
-jupyterlab
+xgboost
+implicit
 joblib
+
+# Data retrieval & Excel workbook parsing (UCI Online Retail II + UCSD Amazon 2023)
+requests
+openpyxl
+
+# Visualization & Terminal UI
+matplotlib
+seaborn
+rich
+
+# Interactive exploration (optional / secondary)
+jupyterlab

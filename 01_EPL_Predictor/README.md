@@ -263,3 +263,13 @@ uv run python scripts/simulation/predict_fixtures.py --fixtures-csv upcoming.csv
 ### Use Case F: Rolling Forward to a Future Season (e.g., `2027-28`)
 1. Open `scripts/config.py` and update `LIVE_SEASON = "2027-28"` (and add any brand-new promoted club to `TEAM_NAME_MAP` if not already among the 51 mapped clubs).
 2. Run **Use Case B** (`live_season_updater.py --rebuild-preseason && 07_plot_prem_table_graphics.py`) before Matchday 1 to freeze your Day-0 380-match prediction, then run **Use Case A** after every matchweek!
+
+---
+
+## 8. How it works in simple terms
+
+- **Goal (3-class classification + simulation):** To predict the probability of a Home win (`H`), Draw (`D`) or Away win (`A`) for each match based on what is known pre-kick off. This is then used to simulate the 380 matches 10k times to give Title, Top-4 and Relegation probabilities.
+- The 3 phases (`EPL_PHASE=1|2|3`) test progressively more football history (5, 10 and 20 seasons) but keep the same Validation (`2024-25`) and Locked Test (`2025-26`) seasons allowing like for like comparison.
+- Key features include turning past match stats into pre-match Elo-strengths (seeded from Championship tables for new teams), rolling form (goals, shots, shots on target), attack/defence and home/away. No data from the actual game is allowed (data-leakage).
+- Models & hyper-parameters: Simple baselines (always choose H, historical priors, Elo’s only, bookies odds). Then 7 classifiers (Logistic regression, KNN, SVM, DT, RF, GBM, XGBoost) and 3 ensembles. Hyper-parameters (tree depth, regularisation, num neighbours) are set via the validation to avoid over-fitting.
+- **How we grade models:** We focus on **probability quality** (`Log Loss` and `Brier Score`), not just raw accuracy, because a confident wrong prediction should be penalized more than a cautious one, and the season simulator relies on honest probabilities.
