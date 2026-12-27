@@ -1,0 +1,306 @@
+{
+  "meta": {
+    "project": "02_HealthML",
+    "model_name": "Champions",
+    "phase": "1 & 2",
+    "dataset_label": "Clinic exam & Health survey",
+    "git_commit": "bc9237e",
+    "generated_at_utc": "2026-12-27T19:12:39.300804+00:00",
+    "source_files": [
+      "02_HealthML/models/champion_phase1.joblib",
+      "02_HealthML/models/champion_phase2.joblib"
+    ]
+  },
+  "clinic": {
+    "chosen_cutoff": 0.265,
+    "points": [
+      {
+        "cutoff": 0.02,
+        "sensitivity": 1.0,
+        "specificity": 0.0022,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.06,
+        "sensitivity": 1.0,
+        "specificity": 0.0062,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.1,
+        "sensitivity": 0.9968,
+        "specificity": 0.0558,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.14,
+        "sensitivity": 0.9841,
+        "specificity": 0.152,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.18,
+        "sensitivity": 0.968,
+        "specificity": 0.2329,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.22,
+        "sensitivity": 0.9428,
+        "specificity": 0.3069,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.26,
+        "sensitivity": 0.9092,
+        "specificity": 0.3992,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.265,
+        "sensitivity": 0.9051,
+        "specificity": 0.4101,
+        "is_chosen": true
+      },
+      {
+        "cutoff": 0.3,
+        "sensitivity": 0.8774,
+        "specificity": 0.4826,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.34,
+        "sensitivity": 0.8452,
+        "specificity": 0.5567,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.38,
+        "sensitivity": 0.8032,
+        "specificity": 0.6297,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.42,
+        "sensitivity": 0.7581,
+        "specificity": 0.699,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.46,
+        "sensitivity": 0.72,
+        "specificity": 0.743,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.5,
+        "sensitivity": 0.6871,
+        "specificity": 0.7824,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.54,
+        "sensitivity": 0.6517,
+        "specificity": 0.8162,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.58,
+        "sensitivity": 0.6146,
+        "specificity": 0.8421,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.62,
+        "sensitivity": 0.5816,
+        "specificity": 0.8658,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.66,
+        "sensitivity": 0.5542,
+        "specificity": 0.8808,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.7,
+        "sensitivity": 0.5315,
+        "specificity": 0.89,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.74,
+        "sensitivity": 0.5085,
+        "specificity": 0.8984,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.78,
+        "sensitivity": 0.4815,
+        "specificity": 0.9071,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.82,
+        "sensitivity": 0.3646,
+        "specificity": 0.9345,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.86,
+        "sensitivity": 0.1334,
+        "specificity": 0.9818,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.9,
+        "sensitivity": 0.0,
+        "specificity": 0.9999,
+        "is_chosen": false
+      }
+    ]
+  },
+  "survey": {
+    "chosen_cutoff": 0.06,
+    "points": [
+      {
+        "cutoff": 0.02,
+        "sensitivity": 0.9717,
+        "specificity": 0.3658,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.06,
+        "sensitivity": 0.8992,
+        "specificity": 0.6019,
+        "is_chosen": true
+      },
+      {
+        "cutoff": 0.1,
+        "sensitivity": 0.8092,
+        "specificity": 0.7127,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.14,
+        "sensitivity": 0.7153,
+        "specificity": 0.7866,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.18,
+        "sensitivity": 0.6299,
+        "specificity": 0.8401,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.22,
+        "sensitivity": 0.5407,
+        "specificity": 0.885,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.26,
+        "sensitivity": 0.4511,
+        "specificity": 0.9162,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.3,
+        "sensitivity": 0.3777,
+        "specificity": 0.9386,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.34,
+        "sensitivity": 0.3087,
+        "specificity": 0.9559,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.38,
+        "sensitivity": 0.2419,
+        "specificity": 0.9687,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.42,
+        "sensitivity": 0.1843,
+        "specificity": 0.9793,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.46,
+        "sensitivity": 0.1337,
+        "specificity": 0.9868,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.5,
+        "sensitivity": 0.0953,
+        "specificity": 0.9918,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.54,
+        "sensitivity": 0.0677,
+        "specificity": 0.9952,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.58,
+        "sensitivity": 0.0439,
+        "specificity": 0.9974,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.62,
+        "sensitivity": 0.0274,
+        "specificity": 0.9988,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.66,
+        "sensitivity": 0.0141,
+        "specificity": 0.9994,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.7,
+        "sensitivity": 0.0057,
+        "specificity": 0.9998,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.74,
+        "sensitivity": 0.0015,
+        "specificity": 0.9999,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.78,
+        "sensitivity": 0.0002,
+        "specificity": 1.0,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.82,
+        "sensitivity": 0.0,
+        "specificity": 1.0,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.86,
+        "sensitivity": 0.0,
+        "specificity": 1.0,
+        "is_chosen": false
+      },
+      {
+        "cutoff": 0.9,
+        "sensitivity": 0.0,
+        "specificity": 1.0,
+        "is_chosen": false
+      }
+    ]
+  }
+}

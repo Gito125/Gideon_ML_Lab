@@ -4,7 +4,12 @@
  * Every live request times out after ~4 seconds.
  */
 
-import type { FootballMatchResult, FootballSeasonResult } from "./types";
+import type {
+  FootballMatchResult,
+  FootballSeasonResult,
+  HealthDatasetKey,
+  HealthPredictResult,
+} from "./types";
 
 export type ApiMode = "live" | "saved" | "unreachable";
 
@@ -112,4 +117,34 @@ export async function postFootballSeason(
     throw new Error(detail);
   }
   return (await res.json()) as FootballSeasonResult;
+}
+
+export interface HealthPredictPayload {
+  dataset: HealthDatasetKey;
+  fields: Record<string, number>;
+}
+
+export async function postHealthPredict(
+  payload: HealthPredictPayload
+): Promise<HealthPredictResult> {
+  const base = getApiBaseUrl();
+  if (!base) {
+    throw new Error("No local API address configured.");
+  }
+  const res = await fetchWithTimeout(`${base}/health/predict`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    let detail = `Request failed (${res.status})`;
+    try {
+      const err = (await res.json()) as { detail?: string };
+      if (err.detail) detail = err.detail;
+    } catch {
+      // keep fallback detail
+    }
+    throw new Error(detail);
+  }
+  return (await res.json()) as HealthPredictResult;
 }

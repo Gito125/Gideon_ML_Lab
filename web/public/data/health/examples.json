@@ -1,0 +1,260 @@
+{
+  "meta": {
+    "project": "02_HealthML",
+    "model_name": "Stacking (Clinic) / Optimal Weighted (Survey)",
+    "phase": "1 & 2",
+    "dataset_label": "Clinic exam & Health survey",
+    "git_commit": "bc9237e",
+    "generated_at_utc": "2026-12-27T19:12:39.284653+00:00",
+    "source_files": [
+      "02_HealthML/models/champion_phase1.joblib",
+      "02_HealthML/models/champion_phase2.joblib",
+      "02_HealthML/scripts/screening/common.py"
+    ]
+  },
+  "selection_rule": "All 3 repository demo profiles (DEMO-LOW, DEMO-MOD, DEMO-HIGH) plus 1 combined-modifiable counterfactual per dataset, scored via HealthEngine.",
+  "clinic": [
+    {
+      "id": "demo-low",
+      "label": "Active Normotensive Adult (42y Female)",
+      "result": {
+        "dataset": "clinic",
+        "model_name": "Ensemble: Stacking (Logit-OOF)",
+        "probability": 0.11475,
+        "cutoff": 0.265,
+        "flagged": false,
+        "risk_tier": "Low Risk",
+        "fields": {
+          "age_years": 42.0,
+          "sex": 0.0,
+          "height": 166.0,
+          "weight": 61.0,
+          "ap_hi": 114.0,
+          "ap_lo": 74.0,
+          "cholesterol": 1.0,
+          "gluc": 1.0,
+          "smoke": 0.0,
+          "alco": 0.0,
+          "active": 1.0
+        }
+      }
+    },
+    {
+      "id": "demo-mod",
+      "label": "Stage-1 Hypertensive Overweight Adult (53y Male)",
+      "result": {
+        "dataset": "clinic",
+        "model_name": "Ensemble: Stacking (Logit-OOF)",
+        "probability": 0.65392,
+        "cutoff": 0.265,
+        "flagged": true,
+        "risk_tier": "High Risk (Priority)",
+        "fields": {
+          "age_years": 53.0,
+          "sex": 1.0,
+          "height": 176.0,
+          "weight": 86.0,
+          "ap_hi": 134.0,
+          "ap_lo": 86.0,
+          "cholesterol": 2.0,
+          "gluc": 1.0,
+          "smoke": 0.0,
+          "alco": 0.0,
+          "active": 1.0
+        }
+      }
+    },
+    {
+      "id": "demo-high",
+      "label": "Stage-2 Hypertensive Smoker with Dyslipidemia (60y Male)",
+      "result": {
+        "dataset": "clinic",
+        "model_name": "Ensemble: Stacking (Logit-OOF)",
+        "probability": 0.87853,
+        "cutoff": 0.265,
+        "flagged": true,
+        "risk_tier": "High Risk (Priority)",
+        "fields": {
+          "age_years": 60.0,
+          "sex": 1.0,
+          "height": 174.0,
+          "weight": 97.0,
+          "ap_hi": 162.0,
+          "ap_lo": 98.0,
+          "cholesterol": 3.0,
+          "gluc": 2.0,
+          "smoke": 1.0,
+          "alco": 1.0,
+          "active": 0.0
+        }
+      }
+    },
+    {
+      "id": "demo-high-combined",
+      "label": "High-risk profile with normotensive BP, normal lipids, healthy BMI & active",
+      "result": {
+        "dataset": "clinic",
+        "model_name": "Ensemble: Stacking (Logit-OOF)",
+        "probability": 0.38197,
+        "cutoff": 0.265,
+        "flagged": true,
+        "risk_tier": "Elevated Risk (Refer)",
+        "fields": {
+          "age_years": 60.0,
+          "sex": 1.0,
+          "height": 174.0,
+          "weight": 71.1,
+          "ap_hi": 118.0,
+          "ap_lo": 76.0,
+          "cholesterol": 1.0,
+          "gluc": 1.0,
+          "smoke": 0.0,
+          "alco": 0.0,
+          "active": 1.0
+        }
+      }
+    }
+  ],
+  "survey": [
+    {
+      "id": "demo-low",
+      "label": "Active Healthy Adult (Age 35-39, Female)",
+      "result": {
+        "dataset": "survey",
+        "model_name": "Ensemble: Optimal Weighted (OOF)",
+        "probability": 0.00255,
+        "cutoff": 0.06,
+        "flagged": false,
+        "risk_tier": "Low Risk",
+        "fields": {
+          "diabetes_status": 0.0,
+          "high_bp": 0.0,
+          "high_chol": 0.0,
+          "chol_check": 1.0,
+          "bmi": 22.5,
+          "smoker": 0.0,
+          "stroke": 0.0,
+          "phys_activity": 1.0,
+          "fruits": 1.0,
+          "veggies": 1.0,
+          "hvy_alcohol_consump": 0.0,
+          "any_healthcare": 1.0,
+          "no_doc_bc_cost": 0.0,
+          "gen_hlth": 1.0,
+          "ment_hlth": 0.0,
+          "phys_hlth": 0.0,
+          "diff_walk": 0.0,
+          "sex": 0.0,
+          "age_bracket": 4.0,
+          "education": 6.0,
+          "income": 7.0
+        }
+      }
+    },
+    {
+      "id": "demo-mod",
+      "label": "Midlife Hypertensive Adult (Age 55-59, Male)",
+      "result": {
+        "dataset": "survey",
+        "model_name": "Ensemble: Optimal Weighted (OOF)",
+        "probability": 0.11934,
+        "cutoff": 0.06,
+        "flagged": true,
+        "risk_tier": "Elevated Risk (Refer)",
+        "fields": {
+          "diabetes_status": 0.0,
+          "high_bp": 1.0,
+          "high_chol": 1.0,
+          "chol_check": 1.0,
+          "bmi": 29.0,
+          "smoker": 0.0,
+          "stroke": 0.0,
+          "phys_activity": 1.0,
+          "fruits": 1.0,
+          "veggies": 1.0,
+          "hvy_alcohol_consump": 0.0,
+          "any_healthcare": 1.0,
+          "no_doc_bc_cost": 0.0,
+          "gen_hlth": 3.0,
+          "ment_hlth": 2.0,
+          "phys_hlth": 3.0,
+          "diff_walk": 0.0,
+          "sex": 1.0,
+          "age_bracket": 8.0,
+          "education": 5.0,
+          "income": 6.0
+        }
+      }
+    },
+    {
+      "id": "demo-high",
+      "label": "Older Multi-Morbidity Smoker (Age 70-74, Male)",
+      "result": {
+        "dataset": "survey",
+        "model_name": "Ensemble: Optimal Weighted (OOF)",
+        "probability": 0.47186,
+        "cutoff": 0.06,
+        "flagged": true,
+        "risk_tier": "Elevated Risk (Refer)",
+        "fields": {
+          "diabetes_status": 1.0,
+          "high_bp": 1.0,
+          "high_chol": 1.0,
+          "chol_check": 1.0,
+          "bmi": 34.5,
+          "smoker": 1.0,
+          "stroke": 0.0,
+          "phys_activity": 0.0,
+          "fruits": 0.0,
+          "veggies": 0.0,
+          "hvy_alcohol_consump": 0.0,
+          "any_healthcare": 1.0,
+          "no_doc_bc_cost": 0.0,
+          "gen_hlth": 4.0,
+          "ment_hlth": 4.0,
+          "phys_hlth": 14.0,
+          "diff_walk": 1.0,
+          "sex": 1.0,
+          "age_bracket": 11.0,
+          "education": 4.0,
+          "income": 4.0
+        }
+      }
+    },
+    {
+      "id": "demo-high-combined",
+      "label": "High-risk profile with normal BP/chol, BMI 24, non-smoker & active",
+      "result": {
+        "dataset": "survey",
+        "model_name": "Ensemble: Optimal Weighted (OOF)",
+        "probability": 0.11775,
+        "cutoff": 0.06,
+        "flagged": true,
+        "risk_tier": "Elevated Risk (Refer)",
+        "fields": {
+          "diabetes_status": 1.0,
+          "high_bp": 0.0,
+          "high_chol": 0.0,
+          "chol_check": 1.0,
+          "bmi": 24.0,
+          "smoker": 0.0,
+          "stroke": 0.0,
+          "phys_activity": 1.0,
+          "fruits": 0.0,
+          "veggies": 0.0,
+          "hvy_alcohol_consump": 0.0,
+          "any_healthcare": 1.0,
+          "no_doc_bc_cost": 0.0,
+          "gen_hlth": 2.0,
+          "ment_hlth": 4.0,
+          "phys_hlth": 14.0,
+          "diff_walk": 1.0,
+          "sex": 1.0,
+          "age_bracket": 11.0,
+          "education": 4.0,
+          "income": 4.0
+        }
+      }
+    }
+  ]
+}

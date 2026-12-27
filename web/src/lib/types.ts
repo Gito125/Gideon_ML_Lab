@@ -238,3 +238,174 @@ export interface CrossPhaseChart {
     sim_points_mae: number;
   }>;
 }
+
+/* ---------- HealthML (Stage 2) ---------- */
+
+export type HealthDatasetKey = "clinic" | "survey";
+
+export interface HealthCase {
+  id: string;
+  label: string;
+  fields: Record<string, number>;
+  model_prob: number;
+  actual: 0 | 1;
+}
+
+export interface HealthCasesFile {
+  meta: ExportMeta;
+  verified_full_test: {
+    n_test: number;
+    prevalence: number;
+    roc_auc: number;
+    brier: number;
+    pr_auc: number;
+    ece: number;
+    cutoff: number;
+    sensitivity: number;
+    specificity: number;
+  };
+  sample_size: number;
+  cases: HealthCase[];
+}
+
+export interface HealthDatasetSummary {
+  dataset: HealthDatasetKey;
+  label: string;
+  champion_name: string;
+  n_test: number;
+  prevalence: number;
+  test_roc_auc: number;
+  test_brier: number;
+  test_pr_auc: number;
+  test_ece: number;
+  cutoff: number;
+  sensitivity: number;
+  specificity: number;
+  xgboost_tie: {
+    roc_auc: number;
+    brier: number;
+  };
+  baselines: {
+    prevalence_prior_brier: number;
+    clinical_rule_roc_auc: number;
+  };
+}
+
+export interface HealthSummaryFile {
+  meta: ExportMeta;
+  datasets: {
+    clinic: HealthDatasetSummary;
+    survey: HealthDatasetSummary;
+  };
+  ranges: {
+    clinic: Record<string, [number, number]>;
+    survey: Record<string, [number, number]>;
+  };
+  pipeline_steps: Array<{
+    id: string;
+    label: string;
+    detail: string;
+  }>;
+}
+
+export interface HealthPredictResult {
+  dataset: HealthDatasetKey;
+  model_name: string;
+  probability: number;
+  cutoff: number;
+  flagged: boolean;
+  risk_tier: string;
+  fields: Record<string, number>;
+}
+
+export interface HealthExampleItem {
+  id: string;
+  label: string;
+  result: HealthPredictResult;
+}
+
+export interface HealthExamplesFile {
+  meta: ExportMeta;
+  selection_rule: string;
+  clinic: HealthExampleItem[];
+  survey: HealthExampleItem[];
+}
+
+export interface HealthModelComparisonChart {
+  meta: ExportMeta;
+  clinic: Array<{
+    name: string;
+    family: string;
+    roc_auc: number;
+    brier: number;
+    ece: number;
+  }>;
+  survey: Array<{
+    name: string;
+    family: string;
+    roc_auc: number;
+    brier: number;
+    ece: number;
+  }>;
+}
+
+export interface HealthReliabilityChart {
+  meta: ExportMeta;
+  clinic: {
+    ece: number;
+    bins: Array<{ bin: string; mean_pred: number; empirical_freq: number; count: number }>;
+  };
+  survey: {
+    ece: number;
+    bins: Array<{ bin: string; mean_pred: number; empirical_freq: number; count: number }>;
+  };
+}
+
+export interface HealthThresholdChart {
+  meta: ExportMeta;
+  clinic: {
+    chosen_cutoff: number;
+    points: Array<{
+      cutoff: number;
+      sensitivity: number;
+      specificity: number;
+      is_chosen: boolean;
+    }>;
+  };
+  survey: {
+    chosen_cutoff: number;
+    points: Array<{
+      cutoff: number;
+      sensitivity: number;
+      specificity: number;
+      is_chosen: boolean;
+    }>;
+  };
+}
+
+export interface HealthSubgroupFairnessChart {
+  meta: ExportMeta;
+  clinic: Array<{
+    axis: string;
+    subgroup: string;
+    n: number;
+    prevalence: number;
+    roc_auc: number;
+    sensitivity: number;
+    specificity: number;
+    sensitivity_gap: number;
+    flag: string;
+  }>;
+  survey: Array<{
+    axis: string;
+    subgroup: string;
+    n: number;
+    prevalence: number;
+    roc_auc: number;
+    sensitivity: number;
+    specificity: number;
+    sensitivity_gap: number;
+    flag: string;
+  }>;
+}
+

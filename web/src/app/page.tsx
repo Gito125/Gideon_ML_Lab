@@ -90,9 +90,9 @@ export default function HomePage() {
           </div>
         </article>
 
-        {/* Case 02: HealthML (Stage 2 preview) */}
+        {/* Case 02: HealthML (live in Stage 2) */}
         <article className="border-b border-ink pb-6 grid grid-cols-1 md:grid-cols-[1fr_auto] gap-6 items-start">
-          <div className="space-y-2">
+          <div className="space-y-3">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <p className="type-label-lg text-ink">02 / CARDIOVASCULAR RISK SCREENING</p>
               <span className="type-label-sm text-ink-muted">70K CLINIC EXAM + 253K SURVEY</span>
@@ -101,10 +101,36 @@ export default function HomePage() {
               Estimate calibrated binary heart-disease risk and audit high-sensitivity screening
               thresholds across demographic subgroups.
             </p>
-            <p className="type-label-sm text-ink-muted">
-              Clinic exam ROC-AUC 0.8001 (vs 0.5000 prior) | Survey ROC-AUC 0.8383, Brier 0.0764.
-            </p>
-            <p className="type-label-md text-ink-muted pt-1">Scheduled for Stage 2.</p>
+            <div className="border border-ink p-3 bg-paper grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <p className="type-label-sm text-ink-muted">CLINIC EXAM (70K TEST)</p>
+                <p className="type-stat text-ink">ROC-AUC 0.8001 | Brier 0.1808</p>
+              </div>
+              <div>
+                <p className="type-label-sm text-ink-muted">HEALTH SURVEY (253K TEST)</p>
+                <p className="type-stat text-ink">ROC-AUC 0.8383 | Brier 0.0764</p>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-3 pt-1">
+              <Link
+                href="/health/simulate?mode=challenge"
+                className="min-h-[44px] px-4 bg-ink text-paper type-label-md inline-flex items-center justify-center border border-ink hover:bg-ink/85"
+              >
+                Play a round
+              </Link>
+              <Link
+                href="/health"
+                className="min-h-[44px] px-4 bg-paper text-ink type-label-md inline-flex items-center justify-center border border-ink hover:bg-ink/10"
+              >
+                Open file
+              </Link>
+              <Link
+                href="/health/simulate"
+                className="min-h-[44px] px-4 bg-paper text-ink type-label-md inline-flex items-center justify-center border border-ink hover:bg-ink/10"
+              >
+                Simulate
+              </Link>
+            </div>
           </div>
 
           <div className="border border-ink p-3 w-full md:w-[164px] space-y-2">

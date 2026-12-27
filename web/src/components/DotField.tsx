@@ -6,7 +6,7 @@ export interface DotSegment {
   key: string;
   label: string;
   prob: number;
-  token: "home" | "draw" | "away" | "item-d";
+  token: "home" | "draw" | "away" | "item-d" | "hollow-muted";
 }
 
 interface DotFieldProps {
@@ -22,6 +22,7 @@ const DOT_STYLES: Record<DotSegment["token"], string> = {
   draw: "bg-draw border border-ink",
   away: "bg-away border border-ink",
   "item-d": "bg-item-d border border-ink",
+  "hollow-muted": "bg-transparent border border-ink-muted",
 };
 
 const SWATCH_STYLES: Record<DotSegment["token"], string> = {
@@ -29,6 +30,7 @@ const SWATCH_STYLES: Record<DotSegment["token"], string> = {
   draw: "bg-draw border border-ink",
   away: "bg-away border border-ink",
   "item-d": "bg-item-d border border-ink",
+  "hollow-muted": "bg-transparent border border-ink-muted",
 };
 
 export function DotField({ segments, hollow = false, caption, compact = false }: DotFieldProps) {
