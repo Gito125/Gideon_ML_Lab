@@ -1,0 +1,78 @@
+{
+  "meta": {
+    "project": "01_EPL_Predictor",
+    "model_name": "Ensemble: Stacking (Time-OOF)",
+    "phase": 3,
+    "dataset_label": "20 Seasons (2006-07 to 2025-26)",
+    "git_commit": "ed09af4",
+    "generated_at_utc": "2026-12-27T18:39:53.952565+00:00",
+    "source_files": [
+      "01_EPL_Predictor/models/xgboost_phase3.joblib",
+      "01_EPL_Predictor/data/processed/matches_features.parquet"
+    ],
+    "seed": 42
+  },
+  "model_note": "Permutation importance (log-loss drop, 10 repeats) on 2024-25 validation set for the XGBoost finalist.",
+  "rows": [
+    {
+      "feature": "elo_diff_pre",
+      "label": "Pre-match Elo difference",
+      "importance": 0.05895,
+      "std": 0.01002
+    },
+    {
+      "feature": "diff_ewm_sot_diff",
+      "label": "Diff ewm sot diff",
+      "importance": 0.01229,
+      "std": 0.00343
+    },
+    {
+      "feature": "diff_ewm_points",
+      "label": "Diff ewm points",
+      "importance": 0.00947,
+      "std": 0.00327
+    },
+    {
+      "feature": "expected_goal_threat_diff",
+      "label": "Expected goal threat diff",
+      "importance": 0.00745,
+      "std": 0.00246
+    },
+    {
+      "feature": "diff_roll5_shots_diff",
+      "label": "Diff roll5 shots diff",
+      "importance": 0.00639,
+      "std": 0.00504
+    },
+    {
+      "feature": "diff_venue_roll5_points",
+      "label": "Diff venue roll5 points",
+      "importance": 0.00505,
+      "std": 0.0017
+    },
+    {
+      "feature": "diff_elo_change_last5",
+      "label": "Diff elo change last5",
+      "importance": 0.00352,
+      "std": 0.0034
+    },
+    {
+      "feature": "diff_venue_roll5_gd",
+      "label": "Diff venue roll5 gd",
+      "importance": 0.00279,
+      "std": 0.00186
+    },
+    {
+      "feature": "elo_expected_home",
+      "label": "Elo expected home score",
+      "importance": 0.00125,
+      "std": 0.00187
+    },
+    {
+      "feature": "diff_rest_days",
+      "label": "Diff rest days",
+      "importance": 0.00051,
+      "std": 0.00098
+    }
+  ]
+}

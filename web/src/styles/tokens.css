@@ -1,0 +1,47 @@
+/* Single source of truth for Gideon ML Lab "Evidence File" design tokens.
+ * No raw hex values are allowed in any component; reference these tokens only.
+ */
+
+@font-face {
+  font-family: "Big Shoulders Stencil Lab";
+  font-style: normal;
+  font-display: swap;
+  font-weight: 800;
+  src: url("/fonts/big-shoulders-stencil-lab-800.woff2") format("woff2");
+}
+
+:root {
+  /* Palette */
+  --color-desk: #1a1815;
+  --color-paper: #e9e2d0;
+  --color-ink: #141210;
+  --color-ink-muted: #57524a;
+  --color-home: #1f3fbf;
+  --color-draw: #b7791f;
+  --color-away: #4fa095;
+  --color-item-d: #6b3a6e;
+  --color-vermilion: #d9381e;
+  --color-on-vermilion: #ffffff;
+
+  /* Typography */
+  --font-display: "Big Shoulders Stencil Lab", sans-serif;
+  --font-mono: "Martian Mono", monospace;
+
+  /* Spacing steps: 4, 8, 12, 16, 24px */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+
+  /* Motion */
+  --motion-state: 120ms ease-out;
+  --motion-tear: 280ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-state: 0ms linear;
+    --motion-tear: 0ms linear;
+  }
+}

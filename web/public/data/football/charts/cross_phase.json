@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "project": "01_EPL_Predictor",
+    "model_name": "Ensemble: Stacking (Time-OOF)",
+    "phase": 3,
+    "dataset_label": "20 Seasons (2006-07 to 2025-26)",
+    "git_commit": "ed09af4",
+    "generated_at_utc": "2026-12-27T18:39:53.962207+00:00",
+    "source_files": [
+      "01_EPL_Predictor/reports/generated/cross_phase_comparison.csv"
+    ]
+  },
+  "rows": [
+    {
+      "history": "5 seasons (1,140 train)",
+      "train_matches": 1140,
+      "champion": "Ensemble: Soft-Vote (Equal)",
+      "test_log_loss": 1.03041,
+      "test_brier": 0.61969,
+      "test_ece": 0.04189,
+      "sim_points_mae": 6.8
+    },
+    {
+      "history": "10 seasons (3,040 train)",
+      "train_matches": 3040,
+      "champion": "Ensemble: Stacking (Time-OOF)",
+      "test_log_loss": 1.031,
+      "test_brier": 0.6201,
+      "test_ece": 0.04471,
+      "sim_points_mae": 6.43
+    },
+    {
+      "history": "20 seasons (6,840 train)",
+      "train_matches": 6840,
+      "champion": "Ensemble: Stacking (Time-OOF)",
+      "test_log_loss": 1.02559,
+      "test_brier": 0.61713,
+      "test_ece": 0.03935,
+      "sim_points_mae": 6.33
+    }
+  ]
+}

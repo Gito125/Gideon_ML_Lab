@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "project": "01_EPL_Predictor",
+    "model_name": "Ensemble: Stacking (Time-OOF)",
+    "phase": 3,
+    "dataset_label": "20 Seasons (2006-07 to 2025-26)",
+    "git_commit": "ed09af4",
+    "generated_at_utc": "2026-12-27T18:39:49.989972+00:00",
+    "source_files": [
+      "01_EPL_Predictor/models/test_preds_champion_2025_26.csv"
+    ]
+  },
+  "macro_ece": 0.03935,
+  "bins": [
+    {
+      "bin": "0-10%",
+      "mean_pred": 0.0793,
+      "empirical_freq": 0.0,
+      "count": 17
+    },
+    {
+      "bin": "10-20%",
+      "mean_pred": 0.1573,
+      "empirical_freq": 0.1417,
+      "count": 127
+    },
+    {
+      "bin": "20-30%",
+      "mean_pred": 0.2535,
+      "empirical_freq": 0.2796,
+      "count": 515
+    },
+    {
+      "bin": "30-40%",
+      "mean_pred": 0.3493,
+      "empirical_freq": 0.3935,
+      "count": 155
+    },
+    {
+      "bin": "40-50%",
+      "mean_pred": 0.4481,
+      "empirical_freq": 0.3562,
+      "count": 146
+    },
+    {
+      "bin": "50-60%",
+      "mean_pred": 0.5478,
+      "empirical_freq": 0.5312,
+      "count": 96
+    },
+    {
+      "bin": "60-70%",
+      "mean_pred": 0.643,
+      "empirical_freq": 0.6308,
+      "count": 65
+    },
+    {
+      "bin": "70-80%",
+      "mean_pred": 0.7359,
+      "empirical_freq": 0.6471,
+      "count": 17
+    },
+    {
+      "bin": "80-90%",
+      "mean_pred": 0.8318,
+      "empirical_freq": 1.0,
+      "count": 2
+    }
+  ]
+}

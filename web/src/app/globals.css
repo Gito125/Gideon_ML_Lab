@@ -1,0 +1,188 @@
+@import "tailwindcss";
+@import "@fontsource/martian-mono/400.css";
+@import "@fontsource/martian-mono/500.css";
+@import "@fontsource/martian-mono/600.css";
+@import "@fontsource/martian-mono/700.css";
+@import "../styles/tokens.css";
+
+@theme inline {
+  --color-desk: var(--color-desk);
+  --color-paper: var(--color-paper);
+  --color-ink: var(--color-ink);
+  --color-ink-muted: var(--color-ink-muted);
+  --color-home: var(--color-home);
+  --color-draw: var(--color-draw);
+  --color-away: var(--color-away);
+  --color-item-d: var(--color-item-d);
+  --color-vermilion: var(--color-vermilion);
+  --color-on-vermilion: var(--color-on-vermilion);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+    border-radius: 0;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--color-desk);
+    color: var(--color-paper);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 18px;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  a {
+    color: inherit;
+  }
+
+  button,
+  input,
+  select {
+    font-family: var(--font-mono);
+  }
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.on-desk :focus-visible {
+  outline-color: var(--color-paper);
+}
+
+/* Evidence file typography classes */
+.type-team {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(32px, 5vw, 64px);
+  line-height: 0.94;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  overflow-wrap: break-word;
+}
+
+.type-verdict {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(32px, 6vw, 40px);
+  line-height: 1;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.type-label-lg {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+}
+
+.type-label-md {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.type-label-sm {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.type-stat {
+  font-family: var(--font-mono);
+  font-size: 16px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.type-brier-lg {
+  font-family: var(--font-mono);
+  font-size: clamp(28px, 6vw, 40px);
+  font-weight: 700;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Only the 10x10 dots are round */
+.dot-round {
+  border-radius: 9999px;
+}
+
+/* Seal tape tear animation */
+.seal-tape {
+  transition: transform var(--motion-tear), opacity var(--motion-tear);
+}
+
+.seal-tape-torn {
+  transform: translateX(18px) rotate(-2deg);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Verdict stamp */
+.verdict-stamp {
+  display: inline-block;
+  background-color: var(--color-vermilion);
+  color: var(--color-on-vermilion);
+  padding: 6px 14px;
+  transform: rotate(-3deg);
+  border: 2px solid var(--color-ink);
+}
+
+/* Range slider styled in flat ink/paper */
+input[type="range"].dossier-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].dossier-slider::-webkit-slider-runnable-track {
+  height: 4px;
+  background: var(--color-ink);
+}
+
+input[type="range"].dossier-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 28px;
+  background: var(--color-paper);
+  border: 2px solid var(--color-ink);
+  margin-top: -12px;
+}
+
+input[type="range"].dossier-slider::-moz-range-track {
+  height: 4px;
+  background: var(--color-ink);
+}
+
+input[type="range"].dossier-slider::-moz-range-thumb {
+  width: 20px;
+  height: 28px;
+  background: var(--color-paper);
+  border: 2px solid var(--color-ink);
+  border-radius: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}

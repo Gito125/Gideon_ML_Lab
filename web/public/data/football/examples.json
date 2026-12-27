@@ -1,0 +1,1145 @@
+{
+  "meta": {
+    "project": "01_EPL_Predictor",
+    "model_name": "Ensemble: Stacking (Time-OOF)",
+    "phase": 3,
+    "dataset_label": "20 Seasons (2006-07 to 2025-26)",
+    "git_commit": "ed09af4",
+    "generated_at_utc": "2026-12-27T18:39:49.961134+00:00",
+    "source_files": [
+      "01_EPL_Predictor/models/ensemble_stacking_phase3.joblib",
+      "01_EPL_Predictor/data/processed/matches_features.parquet",
+      "01_EPL_Predictor/reports/generated/live_2026_27_projected_table.csv",
+      "01_EPL_Predictor/reports/generated/live_2026_27_history.csv"
+    ],
+    "seed": 42
+  },
+  "selection_rule": "Match examples selected deterministically by Elo rank (#1 vs #2 baseline & shock, #1 vs #20, #10 vs #11) plus longest club names. Season examples use seed=42, n_runs=2000 for baseline and #4 Elo club +100 Elo / +0.4 form.",
+  "match_examples": [
+    {
+      "home_team": "Arsenal",
+      "away_team": "Manchester City",
+      "model_name": "Ensemble: Stacking (Time-OOF)",
+      "season": "2025-26",
+      "cutoff_date": "2026-05-24",
+      "original": {
+        "probs": {
+          "home": 0.43837,
+          "draw": 0.27102,
+          "away": 0.29061
+        },
+        "home_elo": 1736.0,
+        "away_elo": 1709.2,
+        "home_form_pts5": 3.0,
+        "away_form_pts5": 1.6,
+        "scorelines": [
+          {
+            "score": "1-1",
+            "prob": 0.1132
+          },
+          {
+            "score": "0-0",
+            "prob": 0.0995
+          },
+          {
+            "score": "1-0",
+            "prob": 0.0868
+          },
+          {
+            "score": "2-1",
+            "prob": 0.074
+          },
+          {
+            "score": "2-0",
+            "prob": 0.0735
+          }
+        ]
+      },
+      "adjusted": {
+        "probs": {
+          "home": 0.43837,
+          "draw": 0.27102,
+          "away": 0.29061
+        },
+        "home_elo": 1736.0,
+        "away_elo": 1709.2,
+        "home_form_pts5": 3.0,
+        "away_form_pts5": 1.6,
+        "scorelines": [
+          {
+            "score": "1-1",
+            "prob": 0.1132
+          },
+          {
+            "score": "0-0",
+            "prob": 0.0995
+          },
+          {
+            "score": "1-0",
+            "prob": 0.0868
+          },
+          {
+            "score": "2-1",
+            "prob": 0.074
+          },
+          {
+            "score": "2-0",
+            "prob": 0.0735
+          }
+        ]
+      },
+      "deltas": {
+        "home_elo_delta": 0.0,
+        "away_elo_delta": 0.0,
+        "home_form_delta": 0.0,
+        "away_form_delta": 0.0
+      },
+      "id": "top-clash",
+      "label": "Arsenal vs Manchester City (Top-two Elo)"
+    },
+    {
+      "home_team": "Arsenal",
+      "away_team": "Manchester City",
+      "model_name": "Ensemble: Stacking (Time-OOF)",
+      "season": "2025-26",
+      "cutoff_date": "2026-05-24",
+      "original": {
+        "probs": {
+          "home": 0.43837,
+          "draw": 0.27102,
+          "away": 0.29061
+        },
+        "home_elo": 1736.0,
+        "away_elo": 1709.2,
+        "home_form_pts5": 3.0,
+        "away_form_pts5": 1.6,
+        "scorelines": [
+          {
+            "score": "1-1",
+            "prob": 0.1132
+          },
+          {
+            "score": "0-0",
+            "prob": 0.0995
+          },
+          {
+            "score": "1-0",
+            "prob": 0.0868
+          },
+          {
+            "score": "2-1",
+            "prob": 0.074
+          },
+          {
+            "score": "2-0",
+            "prob": 0.0735
+          }
+        ]
+      },
+      "adjusted": {
+        "probs": {
+          "home": 0.36868,
+          "draw": 0.26996,
+          "away": 0.36136
+        },
+        "home_elo": 1736.0,
+        "away_elo": 1809.2,
+        "home_form_pts5": 3.0,
+        "away_form_pts5": 2.1,
+        "scorelines": [
+          {
+            "score": "1-1",
+            "prob": 0.1128
+          },
+          {
+            "score": "0-0",
+            "prob": 0.0978
+          },
+          {
+            "score": "1-0",
+            "prob": 0.0772
+          },
+          {
+            "score": "0-1",
+            "prob": 0.0762
+          },
+          {
+            "score": "2-1",
+            "prob": 0.0685
+          }
+        ]
+      },
+      "deltas": {
+        "home_elo_delta": 0.0,
+        "away_elo_delta": 100.0,
+        "home_form_delta": 0.0,
+        "away_form_delta": 0.5
+      },
+      "id": "top-clash-shock",
+      "label": "Arsenal vs Manchester City (Away +100 Elo, +0.5 form)"
+    },
+    {
+      "home_team": "Arsenal",
+      "away_team": "Burnley",
+      "model_name": "Ensemble: Stacking (Time-OOF)",
+      "season": "2025-26",
+      "cutoff_date": "2026-05-24",
+      "original": {
+        "probs": {
+          "home": 0.83231,
+          "draw": 0.12375,
+          "away": 0.04394
+        },
+        "home_elo": 1736.0,
+        "away_elo": 1317.8,
+        "home_form_pts5": 3.0,
+        "away_form_pts5": 0.4,
+        "scorelines": [
+          {
+            "score": "2-0",
+            "prob": 0.1541
+          },
+          {
+            "score": "1-0",
+            "prob": 0.1403
+          },
+          {
+            "score": "3-0",
+            "prob": 0.1235
+          },
+          {
+            "score": "4-0",
+            "prob": 0.0841
+          },
+          {
+            "score": "2-1",
+            "prob": 0.0666
+          }
+        ]
+      },
+      "adjusted": {
+        "probs": {
+          "home": 0.83231,
+          "draw": 0.12375,
+          "away": 0.04394
+        },
+        "home_elo": 1736.0,
+        "away_elo": 1317.8,
+        "home_form_pts5": 3.0,
+        "away_form_pts5": 0.4,
+        "scorelines": [
+          {
+            "score": "2-0",
+            "prob": 0.1541
+          },
+          {
+            "score": "1-0",
+            "prob": 0.1403
+          },
+          {
+            "score": "3-0",
+            "prob": 0.1235
+          },
+          {
+            "score": "4-0",
+            "prob": 0.0841
+          },
+          {
+            "score": "2-1",
+            "prob": 0.0666
+          }
+        ]
+      },
+      "deltas": {
+        "home_elo_delta": 0.0,
+        "away_elo_delta": 0.0,
+        "home_form_delta": 0.0,
+        "away_form_delta": 0.0
+      },
+      "id": "mismatch",
+      "label": "Arsenal vs Burnley (Top vs bottom Elo)"
+    },
+    {
+      "home_team": "Everton",
+      "away_team": "Newcastle United",
+      "model_name": "Ensemble: Stacking (Time-OOF)",
+      "season": "2025-26",
+      "cutoff_date": "2026-05-24",
+      "original": {
+        "probs": {
+          "home": 0.39406,
+          "draw": 0.27019,
+          "away": 0.33575
+        },
+        "home_elo": 1492.5,
+        "away_elo": 1516.9,
+        "home_form_pts5": 0.4,
+        "away_form_pts5": 1.4,
+        "scorelines": [
+          {
+            "score": "1-1",
+            "prob": 0.1129
+          },
+          {
+            "score": "0-0",
+            "prob": 0.0981
+          },
+          {
+            "score": "1-0",
+            "prob": 0.0807
+          },
+          {
+            "score": "0-1",
+            "prob": 0.0727
+          },
+          {
+            "score": "2-1",
+            "prob": 0.0708
+          }
+        ]
+      },
+      "adjusted": {
+        "probs": {
+          "home": 0.39406,
+          "draw": 0.27019,
+          "away": 0.33575
+        },
+        "home_elo": 1492.5,
+        "away_elo": 1516.9,
+        "home_form_pts5": 0.4,
+        "away_form_pts5": 1.4,
+        "scorelines": [
+          {
+            "score": "1-1",
+            "prob": 0.1129
+          },
+          {
+            "score": "0-0",
+            "prob": 0.0981
+          },
+          {
+            "score": "1-0",
+            "prob": 0.0807
+          },
+          {
+            "score": "0-1",
+            "prob": 0.0727
+          },
+          {
+            "score": "2-1",
+            "prob": 0.0708
+          }
+        ]
+      },
+      "deltas": {
+        "home_elo_delta": 0.0,
+        "away_elo_delta": 0.0,
+        "home_form_delta": 0.0,
+        "away_form_delta": 0.0
+      },
+      "id": "mid-table",
+      "label": "Everton vs Newcastle United (Mid-table pair)"
+    },
+    {
+      "home_team": "Wolverhampton Wanderers",
+      "away_team": "Brighton & Hove Albion",
+      "model_name": "Ensemble: Stacking (Time-OOF)",
+      "season": "2025-26",
+      "cutoff_date": "2026-05-24",
+      "original": {
+        "probs": {
+          "home": 0.17565,
+          "draw": 0.24364,
+          "away": 0.58072
+        },
+        "home_elo": 1352.1,
+        "away_elo": 1539.0,
+        "home_form_pts5": 0.6,
+        "away_form_pts5": 1.2,
+        "scorelines": [
+          {
+            "score": "0-1",
+            "prob": 0.1058
+          },
+          {
+            "score": "1-1",
+            "prob": 0.1012
+          },
+          {
+            "score": "0-2",
+            "prob": 0.1002
+          },
+          {
+            "score": "0-0",
+            "prob": 0.0959
+          },
+          {
+            "score": "1-2",
+            "prob": 0.0793
+          }
+        ]
+      },
+      "adjusted": {
+        "probs": {
+          "home": 0.17565,
+          "draw": 0.24364,
+          "away": 0.58072
+        },
+        "home_elo": 1352.1,
+        "away_elo": 1539.0,
+        "home_form_pts5": 0.6,
+        "away_form_pts5": 1.2,
+        "scorelines": [
+          {
+            "score": "0-1",
+            "prob": 0.1058
+          },
+          {
+            "score": "1-1",
+            "prob": 0.1012
+          },
+          {
+            "score": "0-2",
+            "prob": 0.1002
+          },
+          {
+            "score": "0-0",
+            "prob": 0.0959
+          },
+          {
+            "score": "1-2",
+            "prob": 0.0793
+          }
+        ]
+      },
+      "deltas": {
+        "home_elo_delta": 0.0,
+        "away_elo_delta": 0.0,
+        "home_form_delta": 0.0,
+        "away_form_delta": 0.0
+      },
+      "id": "long-names",
+      "label": "Wolverhampton Wanderers vs Brighton & Hove Albion"
+    }
+  ],
+  "season_examples": [
+    {
+      "model_name": "Ensemble: Stacking (Time-OOF)",
+      "season": "2025-26",
+      "cutoff_date": "2026-05-24",
+      "seed": 42,
+      "n_runs": 2000,
+      "club_changes": {},
+      "table": [
+        {
+          "rank": 1,
+          "team": "Arsenal",
+          "exp_points": 77.96,
+          "pts_p05": 66,
+          "pts_p95": 89,
+          "exp_gd": 43.6,
+          "title_pct": 52.05,
+          "top4_pct": 96.7,
+          "relegation_pct": 0.0
+        },
+        {
+          "rank": 2,
+          "team": "Manchester City",
+          "exp_points": 75.62,
+          "pts_p05": 64,
+          "pts_p95": 88,
+          "exp_gd": 39.4,
+          "title_pct": 35.35,
+          "top4_pct": 94.45,
+          "relegation_pct": 0.0
+        },
+        {
+          "rank": 3,
+          "team": "Liverpool",
+          "exp_points": 66.98,
+          "pts_p05": 55,
+          "pts_p95": 80,
+          "exp_gd": 24.7,
+          "title_pct": 7.85,
+          "top4_pct": 64.4,
+          "relegation_pct": 0.0
+        },
+        {
+          "rank": 4,
+          "team": "Chelsea",
+          "exp_points": 61.73,
+          "pts_p05": 49,
+          "pts_p95": 75,
+          "exp_gd": 15.8,
+          "title_pct": 1.9,
+          "top4_pct": 36.15,
+          "relegation_pct": 0.15
+        },
+        {
+          "rank": 5,
+          "team": "Aston Villa",
+          "exp_points": 58.7,
+          "pts_p05": 46,
+          "pts_p95": 71,
+          "exp_gd": 10.7,
+          "title_pct": 0.65,
+          "top4_pct": 23.1,
+          "relegation_pct": 0.65
+        },
+        {
+          "rank": 6,
+          "team": "Manchester United",
+          "exp_points": 58.34,
+          "pts_p05": 46,
+          "pts_p95": 71,
+          "exp_gd": 10.5,
+          "title_pct": 0.9,
+          "top4_pct": 22.15,
+          "relegation_pct": 0.1
+        },
+        {
+          "rank": 7,
+          "team": "Brighton & Hove Albion",
+          "exp_points": 57.12,
+          "pts_p05": 45,
+          "pts_p95": 70,
+          "exp_gd": 8.3,
+          "title_pct": 0.5,
+          "top4_pct": 17.95,
+          "relegation_pct": 0.45
+        },
+        {
+          "rank": 8,
+          "team": "Newcastle United",
+          "exp_points": 56.2,
+          "pts_p05": 43,
+          "pts_p95": 69,
+          "exp_gd": 6.9,
+          "title_pct": 0.35,
+          "top4_pct": 14.45,
+          "relegation_pct": 0.65
+        },
+        {
+          "rank": 9,
+          "team": "Crystal Palace",
+          "exp_points": 53.34,
+          "pts_p05": 41,
+          "pts_p95": 66,
+          "exp_gd": 2.2,
+          "title_pct": 0.15,
+          "top4_pct": 7.5,
+          "relegation_pct": 1.75
+        },
+        {
+          "rank": 10,
+          "team": "Bournemouth",
+          "exp_points": 53.32,
+          "pts_p05": 41,
+          "pts_p95": 66,
+          "exp_gd": 1.7,
+          "title_pct": 0.25,
+          "top4_pct": 8.3,
+          "relegation_pct": 1.1
+        },
+        {
+          "rank": 11,
+          "team": "Brentford",
+          "exp_points": 51.79,
+          "pts_p05": 39,
+          "pts_p95": 64,
+          "exp_gd": -0.5,
+          "title_pct": 0.05,
+          "top4_pct": 5.25,
+          "relegation_pct": 3.15
+        },
+        {
+          "rank": 12,
+          "team": "Fulham",
+          "exp_points": 48.99,
+          "pts_p05": 37,
+          "pts_p95": 62,
+          "exp_gd": -5.2,
+          "title_pct": 0.0,
+          "top4_pct": 3.85,
+          "relegation_pct": 5.75
+        },
+        {
+          "rank": 13,
+          "team": "Everton",
+          "exp_points": 48.9,
+          "pts_p05": 36,
+          "pts_p95": 62,
+          "exp_gd": -5.1,
+          "title_pct": 0.0,
+          "top4_pct": 2.2,
+          "relegation_pct": 5.85
+        },
+        {
+          "rank": 14,
+          "team": "Nottingham Forest",
+          "exp_points": 48.22,
+          "pts_p05": 36,
+          "pts_p95": 61,
+          "exp_gd": -6.5,
+          "title_pct": 0.0,
+          "top4_pct": 2.55,
+          "relegation_pct": 7.0
+        },
+        {
+          "rank": 15,
+          "team": "Tottenham Hotspur",
+          "exp_points": 44.94,
+          "pts_p05": 32,
+          "pts_p95": 58,
+          "exp_gd": -11.9,
+          "title_pct": 0.0,
+          "top4_pct": 0.55,
+          "relegation_pct": 14.2
+        },
+        {
+          "rank": 16,
+          "team": "Leeds United",
+          "exp_points": 41.57,
+          "pts_p05": 30,
+          "pts_p95": 54,
+          "exp_gd": -17.9,
+          "title_pct": 0.0,
+          "top4_pct": 0.25,
+          "relegation_pct": 26.2
+        },
+        {
+          "rank": 17,
+          "team": "Sunderland",
+          "exp_points": 38.99,
+          "pts_p05": 27,
+          "pts_p95": 51,
+          "exp_gd": -22.5,
+          "title_pct": 0.0,
+          "top4_pct": 0.15,
+          "relegation_pct": 39.15
+        },
+        {
+          "rank": 18,
+          "team": "West Ham United",
+          "exp_points": 38.7,
+          "pts_p05": 27,
+          "pts_p95": 52,
+          "exp_gd": -22.9,
+          "title_pct": 0.0,
+          "top4_pct": 0.05,
+          "relegation_pct": 41.85
+        },
+        {
+          "rank": 19,
+          "team": "Wolverhampton Wanderers",
+          "exp_points": 35.09,
+          "pts_p05": 24,
+          "pts_p95": 46,
+          "exp_gd": -29.6,
+          "title_pct": 0.0,
+          "top4_pct": 0.0,
+          "relegation_pct": 62.2
+        },
+        {
+          "rank": 20,
+          "team": "Burnley",
+          "exp_points": 28.56,
+          "pts_p05": 18,
+          "pts_p95": 40,
+          "exp_gd": -41.5,
+          "title_pct": 0.0,
+          "top4_pct": 0.0,
+          "relegation_pct": 89.8
+        }
+      ],
+      "id": "baseline",
+      "label": "2025-26 baseline (no changes)"
+    },
+    {
+      "model_name": "Ensemble: Stacking (Time-OOF)",
+      "season": "2025-26",
+      "cutoff_date": "2026-05-24",
+      "seed": 42,
+      "n_runs": 2000,
+      "club_changes": {
+        "Liverpool": {
+          "elo_delta": 100.0,
+          "form_delta": 0.4
+        }
+      },
+      "table": [
+        {
+          "rank": 1,
+          "team": "Arsenal",
+          "exp_points": 77.56,
+          "pts_p05": 65,
+          "pts_p95": 89,
+          "exp_gd": 42.9,
+          "title_pct": 43.1,
+          "top4_pct": 95.55,
+          "relegation_pct": 0.0
+        },
+        {
+          "rank": 2,
+          "team": "Manchester City",
+          "exp_points": 75.13,
+          "pts_p05": 63,
+          "pts_p95": 87,
+          "exp_gd": 38.5,
+          "title_pct": 28.7,
+          "top4_pct": 92.8,
+          "relegation_pct": 0.0
+        },
+        {
+          "rank": 3,
+          "team": "Liverpool",
+          "exp_points": 73.96,
+          "pts_p05": 61,
+          "pts_p95": 86,
+          "exp_gd": 36.6,
+          "title_pct": 25.15,
+          "top4_pct": 89.7,
+          "relegation_pct": 0.0
+        },
+        {
+          "rank": 4,
+          "team": "Chelsea",
+          "exp_points": 61.36,
+          "pts_p05": 49,
+          "pts_p95": 74,
+          "exp_gd": 15.1,
+          "title_pct": 1.6,
+          "top4_pct": 34.3,
+          "relegation_pct": 0.05
+        },
+        {
+          "rank": 5,
+          "team": "Aston Villa",
+          "exp_points": 58.19,
+          "pts_p05": 45,
+          "pts_p95": 70,
+          "exp_gd": 9.7,
+          "title_pct": 0.5,
+          "top4_pct": 19.2,
+          "relegation_pct": 0.55
+        },
+        {
+          "rank": 6,
+          "team": "Manchester United",
+          "exp_points": 58.02,
+          "pts_p05": 46,
+          "pts_p95": 70,
+          "exp_gd": 9.9,
+          "title_pct": 0.35,
+          "top4_pct": 18.15,
+          "relegation_pct": 0.05
+        },
+        {
+          "rank": 7,
+          "team": "Brighton & Hove Albion",
+          "exp_points": 56.73,
+          "pts_p05": 44,
+          "pts_p95": 69,
+          "exp_gd": 7.6,
+          "title_pct": 0.25,
+          "top4_pct": 13.75,
+          "relegation_pct": 0.65
+        },
+        {
+          "rank": 8,
+          "team": "Newcastle United",
+          "exp_points": 55.86,
+          "pts_p05": 43,
+          "pts_p95": 68,
+          "exp_gd": 6.3,
+          "title_pct": 0.2,
+          "top4_pct": 12.5,
+          "relegation_pct": 0.6
+        },
+        {
+          "rank": 9,
+          "team": "Bournemouth",
+          "exp_points": 53.05,
+          "pts_p05": 41,
+          "pts_p95": 66,
+          "exp_gd": 1.2,
+          "title_pct": 0.15,
+          "top4_pct": 6.15,
+          "relegation_pct": 1.15
+        },
+        {
+          "rank": 10,
+          "team": "Crystal Palace",
+          "exp_points": 52.99,
+          "pts_p05": 40,
+          "pts_p95": 66,
+          "exp_gd": 1.5,
+          "title_pct": 0.0,
+          "top4_pct": 6.2,
+          "relegation_pct": 1.7
+        },
+        {
+          "rank": 11,
+          "team": "Brentford",
+          "exp_points": 51.41,
+          "pts_p05": 38,
+          "pts_p95": 64,
+          "exp_gd": -1.2,
+          "title_pct": 0.0,
+          "top4_pct": 4.4,
+          "relegation_pct": 3.4
+        },
+        {
+          "rank": 12,
+          "team": "Fulham",
+          "exp_points": 48.66,
+          "pts_p05": 36,
+          "pts_p95": 62,
+          "exp_gd": -5.8,
+          "title_pct": 0.0,
+          "top4_pct": 2.8,
+          "relegation_pct": 5.8
+        },
+        {
+          "rank": 13,
+          "team": "Everton",
+          "exp_points": 48.64,
+          "pts_p05": 36,
+          "pts_p95": 61,
+          "exp_gd": -5.6,
+          "title_pct": 0.0,
+          "top4_pct": 1.8,
+          "relegation_pct": 6.0
+        },
+        {
+          "rank": 14,
+          "team": "Nottingham Forest",
+          "exp_points": 47.85,
+          "pts_p05": 35,
+          "pts_p95": 61,
+          "exp_gd": -7.3,
+          "title_pct": 0.0,
+          "top4_pct": 1.85,
+          "relegation_pct": 6.9
+        },
+        {
+          "rank": 15,
+          "team": "Tottenham Hotspur",
+          "exp_points": 44.67,
+          "pts_p05": 32,
+          "pts_p95": 58,
+          "exp_gd": -12.4,
+          "title_pct": 0.0,
+          "top4_pct": 0.5,
+          "relegation_pct": 14.5
+        },
+        {
+          "rank": 16,
+          "team": "Leeds United",
+          "exp_points": 41.32,
+          "pts_p05": 30,
+          "pts_p95": 54,
+          "exp_gd": -18.4,
+          "title_pct": 0.0,
+          "top4_pct": 0.2,
+          "relegation_pct": 25.4
+        },
+        {
+          "rank": 17,
+          "team": "Sunderland",
+          "exp_points": 38.67,
+          "pts_p05": 27,
+          "pts_p95": 51,
+          "exp_gd": -23.1,
+          "title_pct": 0.0,
+          "top4_pct": 0.1,
+          "relegation_pct": 40.05
+        },
+        {
+          "rank": 18,
+          "team": "West Ham United",
+          "exp_points": 38.47,
+          "pts_p05": 27,
+          "pts_p95": 51,
+          "exp_gd": -23.4,
+          "title_pct": 0.0,
+          "top4_pct": 0.05,
+          "relegation_pct": 41.2
+        },
+        {
+          "rank": 19,
+          "team": "Wolverhampton Wanderers",
+          "exp_points": 34.85,
+          "pts_p05": 24,
+          "pts_p95": 46,
+          "exp_gd": -30.1,
+          "title_pct": 0.0,
+          "top4_pct": 0.0,
+          "relegation_pct": 62.3
+        },
+        {
+          "rank": 20,
+          "team": "Burnley",
+          "exp_points": 28.37,
+          "pts_p05": 18,
+          "pts_p95": 40,
+          "exp_gd": -41.9,
+          "title_pct": 0.0,
+          "top4_pct": 0.0,
+          "relegation_pct": 89.7
+        }
+      ],
+      "id": "elo-boost",
+      "label": "Liverpool +100 Elo, +0.4 form"
+    }
+  ],
+  "projection_2026_27": {
+    "as_of_utc": "2026-12-25T21:59:59.646434Z",
+    "as_of_date": "2026-12-25",
+    "matches_played": 160,
+    "matches_remaining": 220,
+    "model_name": "Ensemble: Stacking (Time-OOF)",
+    "table": [
+      {
+        "rank": 1,
+        "team": "Arsenal",
+        "played": 16,
+        "current_points": 37,
+        "exp_points": 80.55,
+        "pts_p05": 71,
+        "pts_p95": 90,
+        "title_pct": 72.11,
+        "top4_pct": 99.35,
+        "relegation_pct": 0.0
+      },
+      {
+        "rank": 2,
+        "team": "Manchester City",
+        "played": 16,
+        "current_points": 31,
+        "exp_points": 72.97,
+        "pts_p05": 63,
+        "pts_p95": 82,
+        "title_pct": 14.95,
+        "top4_pct": 90.13,
+        "relegation_pct": 0.0
+      },
+      {
+        "rank": 3,
+        "team": "Brighton & Hove Albion",
+        "played": 16,
+        "current_points": 30,
+        "exp_points": 71.48,
+        "pts_p05": 62,
+        "pts_p95": 81,
+        "title_pct": 10.64,
+        "top4_pct": 87.23,
+        "relegation_pct": 0.0
+      },
+      {
+        "rank": 4,
+        "team": "Liverpool",
+        "played": 16,
+        "current_points": 29,
+        "exp_points": 65.59,
+        "pts_p05": 56,
+        "pts_p95": 75,
+        "title_pct": 1.42,
+        "top4_pct": 49.99,
+        "relegation_pct": 0.0
+      },
+      {
+        "rank": 5,
+        "team": "Leeds United",
+        "played": 16,
+        "current_points": 27,
+        "exp_points": 61.62,
+        "pts_p05": 52,
+        "pts_p95": 72,
+        "title_pct": 0.48,
+        "top4_pct": 24.65,
+        "relegation_pct": 0.0
+      },
+      {
+        "rank": 6,
+        "team": "Aston Villa",
+        "played": 16,
+        "current_points": 25,
+        "exp_points": 60.64,
+        "pts_p05": 51,
+        "pts_p95": 70,
+        "title_pct": 0.2,
+        "top4_pct": 19.77,
+        "relegation_pct": 0.0
+      },
+      {
+        "rank": 7,
+        "team": "Bournemouth",
+        "played": 16,
+        "current_points": 23,
+        "exp_points": 59.29,
+        "pts_p05": 50,
+        "pts_p95": 69,
+        "title_pct": 0.15,
+        "top4_pct": 13.31,
+        "relegation_pct": 0.0
+      },
+      {
+        "rank": 8,
+        "team": "Chelsea",
+        "played": 16,
+        "current_points": 23,
+        "exp_points": 56.87,
+        "pts_p05": 47,
+        "pts_p95": 67,
+        "title_pct": 0.02,
+        "top4_pct": 6.78,
+        "relegation_pct": 0.04
+      },
+      {
+        "rank": 9,
+        "team": "Newcastle United",
+        "played": 16,
+        "current_points": 25,
+        "exp_points": 55.51,
+        "pts_p05": 46,
+        "pts_p95": 65,
+        "title_pct": 0.01,
+        "top4_pct": 4.04,
+        "relegation_pct": 0.03
+      },
+      {
+        "rank": 10,
+        "team": "Brentford",
+        "played": 16,
+        "current_points": 25,
+        "exp_points": 55.13,
+        "pts_p05": 46,
+        "pts_p95": 65,
+        "title_pct": 0.01,
+        "top4_pct": 3.93,
+        "relegation_pct": 0.04
+      },
+      {
+        "rank": 11,
+        "team": "Tottenham Hotspur",
+        "played": 16,
+        "current_points": 20,
+        "exp_points": 48.33,
+        "pts_p05": 39,
+        "pts_p95": 58,
+        "title_pct": 0.0,
+        "top4_pct": 0.29,
+        "relegation_pct": 1.02
+      },
+      {
+        "rank": 12,
+        "team": "Nottingham Forest",
+        "played": 16,
+        "current_points": 18,
+        "exp_points": 48.27,
+        "pts_p05": 39,
+        "pts_p95": 58,
+        "title_pct": 0.01,
+        "top4_pct": 0.28,
+        "relegation_pct": 1.03
+      },
+      {
+        "rank": 13,
+        "team": "Hull City",
+        "played": 16,
+        "current_points": 24,
+        "exp_points": 47.28,
+        "pts_p05": 38,
+        "pts_p95": 57,
+        "title_pct": 0.0,
+        "top4_pct": 0.19,
+        "relegation_pct": 1.31
+      },
+      {
+        "rank": 14,
+        "team": "Everton",
+        "played": 16,
+        "current_points": 18,
+        "exp_points": 44.28,
+        "pts_p05": 35,
+        "pts_p95": 54,
+        "title_pct": 0.0,
+        "top4_pct": 0.05,
+        "relegation_pct": 4.24
+      },
+      {
+        "rank": 15,
+        "team": "Manchester United",
+        "played": 16,
+        "current_points": 11,
+        "exp_points": 42.22,
+        "pts_p05": 33,
+        "pts_p95": 52,
+        "title_pct": 0.0,
+        "top4_pct": 0.01,
+        "relegation_pct": 8.89
+      },
+      {
+        "rank": 16,
+        "team": "Fulham",
+        "played": 16,
+        "current_points": 13,
+        "exp_points": 38.53,
+        "pts_p05": 29,
+        "pts_p95": 48,
+        "title_pct": 0.0,
+        "top4_pct": 0.0,
+        "relegation_pct": 22.25
+      },
+      {
+        "rank": 17,
+        "team": "Sunderland",
+        "played": 16,
+        "current_points": 14,
+        "exp_points": 37.44,
+        "pts_p05": 29,
+        "pts_p95": 47,
+        "title_pct": 0.0,
+        "top4_pct": 0.0,
+        "relegation_pct": 30.14
+      },
+      {
+        "rank": 18,
+        "team": "Coventry City",
+        "played": 16,
+        "current_points": 16,
+        "exp_points": 33.0,
+        "pts_p05": 25,
+        "pts_p95": 42,
+        "title_pct": 0.0,
+        "top4_pct": 0.0,
+        "relegation_pct": 67.44
+      },
+      {
+        "rank": 19,
+        "team": "Crystal Palace",
+        "played": 16,
+        "current_points": 12,
+        "exp_points": 31.37,
+        "pts_p05": 23,
+        "pts_p95": 40,
+        "title_pct": 0.0,
+        "top4_pct": 0.0,
+        "relegation_pct": 75.7
+      },
+      {
+        "rank": 20,
+        "team": "Ipswich Town",
+        "played": 16,
+        "current_points": 12,
+        "exp_points": 29.0,
+        "pts_p05": 21,
+        "pts_p95": 38,
+        "title_pct": 0.0,
+        "top4_pct": 0.0,
+        "relegation_pct": 87.87
+      }
+    ]
+  }
+}
