@@ -1,0 +1,21 @@
+[project]
+name = "gideon-ml-lab-api"
+version = "0.1.0"
+description = "Local model serving and static data export for Gideon ML Lab"
+requires-python = "==3.15.*"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.34.0",
+    "pydantic>=2.10.0",
+    "numpy==2.5.5",
+    "pandas==3.1.2",
+    "scipy==1.18.1",
+    "scikit-learn==1.10.0",
+    "xgboost==3.5.0",
+    "joblib==1.6.0",
+    "pyarrow==27.0.0",
+    "implicit==0.7.3",
+    "rich==15.0.0",
+    "matplotlib==3.11.2",
+    "seaborn==0.13.2",
+]
