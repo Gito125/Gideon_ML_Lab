@@ -19,7 +19,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-WORKER_SCRIPT = Path(__file__).resolve().parent / "football_worker.py"
+FOOTBALL_WORKER_SCRIPT = Path(__file__).resolve().parent / "football_worker.py"
+HEALTH_WORKER_SCRIPT = Path(__file__).resolve().parent / "health_worker.py"
 
 
 class SubprocessWorker:
@@ -71,7 +72,8 @@ class SubprocessWorker:
             self._proc = None
 
 
-football_worker = SubprocessWorker(WORKER_SCRIPT)
+football_worker = SubprocessWorker(FOOTBALL_WORKER_SCRIPT)
+health_worker = SubprocessWorker(HEALTH_WORKER_SCRIPT)
 
 app = FastAPI(title="Gideon ML Lab Local API", version="0.1.0")
 app.add_middleware(
@@ -86,6 +88,7 @@ app.add_middleware(
 @app.on_event("shutdown")
 def _shutdown() -> None:
     football_worker.close()
+    health_worker.close()
 
 
 class FootballMatchRequest(BaseModel):
@@ -108,6 +111,11 @@ class FootballSeasonRequest(BaseModel):
     n_runs: int = Field(default=2000, ge=200, le=10_000)
 
 
+class HealthPredictRequest(BaseModel):
+    dataset: str = Field(pattern="^(clinic|survey)$")
+    fields: dict[str, float]
+
+
 @app.get("/health")
 def health() -> dict[str, Any]:
     return {
@@ -118,9 +126,19 @@ def health() -> dict[str, Any]:
                 "loaded": football_worker.loaded,
                 "phase": 3,
                 "model_name": "Ensemble: Stacking (Time-OOF)",
-            }
+            },
+            "health": {
+                "available": True,
+                "loaded": health_worker.loaded,
+                "datasets": ["clinic", "survey"],
+            },
         },
     }
+
+
+@app.post("/health/predict")
+def health_predict(req: HealthPredictRequest) -> dict[str, Any]:
+    return health_worker.call("predict", req.model_dump())
 
 
 @app.post("/football/match")
