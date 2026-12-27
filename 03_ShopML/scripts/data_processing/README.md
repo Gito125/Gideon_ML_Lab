@@ -1,6 +1,6 @@
 # Data Processing Pipeline (`scripts/data_processing/`)
 
-Run stages `01` through `05` in order for the active `SHOP_PHASE` (`1` or `2`):
+Run stages `01` through `05` in order for the active `SHOP_PHASE` (`1`, `2`, or `3`):
 
 1. `01_download_data.py`: Streams public HTTPS archives into `data/raw/` and writes a SHA-256 provenance manifest.
 2. `02_load_data.py`: Parses UCI Online Retail II Excel sheets or UCSD Amazon 2023 gzipped JSONL files into standardized staging Parquet tables.

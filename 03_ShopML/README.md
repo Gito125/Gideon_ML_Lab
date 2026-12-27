@@ -2,12 +2,13 @@
 
 ## 1. Project overview
 
-`03_ShopML` is an educational e-commerce recommendation and learning-to-rank benchmark studying new-item discovery, repeat-purchase behavior, catalog cold start, popularity bias, counterfactual shopping-cart re-ranking, and two-stage hybrid retrieval across two contrasting real-world online retail regimes:
+`03_ShopML` is an educational e-commerce recommendation and learning-to-rank benchmark studying new-item discovery, repeat-purchase behavior, catalog cold start, popularity bias, counterfactual shopping-cart re-ranking, and two-stage hybrid retrieval across three contrasting real-world online retail regimes:
 
 | Phase | E-Commerce Regime & Public Source | Raw Scale | Matrix Sparsity | Signals Available | Primary ML Question |
 |---|---|---:|---:|---|---|
 | **Phase 1** *(default)* | Multi-Item Basket & Repeat Retail (`UCI Online Retail II`, `UCI ID 502`, `CC BY 4.0`) | `1,067,371` invoice line items (`~5.9k` shoppers, `~5.1k` products) | `~98.42%` (moderate, dense repeat baskets) | Implicit purchase quantities, `InvoiceNo` baskets, unit prices, product descriptions, exact timestamps | How well do collaborative filtering, basket co-occurrence, and two-stage `XGBoost` hybrid re-ranking predict future product discovery vs. repeat replenishment? |
 | **Phase 2** | High-Sparsity Marketplace Discovery (`UCSD Amazon Reviews 2023 All_Beauty + Catalog Metadata`) | `701,528` timestamped interactions + `112,590` catalog products | `~99.999%` (ultra-sparse marketplace) | Explicit `1-5` star ratings, verified-purchase flags, timestamps, product titles, brands, categories, prices, attributes | Under extreme marketplace sparsity and cold-start churn, how much do TF-IDF/SVD content representations and two-stage hybrid re-ranking rescue long-tail discovery and catalog coverage? |
+| **Phase 3** | Modern 5-Year High-Volume Marketplace (`UCSD Amazon Reviews 2023 Appliances`, `2019-2023`) | `1,341,915` in-window reviews (`2019-2023`, from `~2.13M` raw) + `94,327` appliance products | `~99.9988%` (ultra-sparse 5-year catalog) | Explicit `1-5` star ratings, verified-purchase flags, timestamps, brand, manufacturer, model/part specs, prices | At 2x to 3x volume over a clean modern 5-year window (`2019-2023`), how well do hybrid retrieval and structured product metadata scale with recent catalog turnover? |
 
 > **Important scope notice:** This repository is for educational offline ranking research only. Offline Top-K metrics (`NDCG@10`, `Recall@10`, `Catalog Coverage@10`) measure alignment with historical shopper interactions and do not substitute for randomized online A/B testing or guarantee live conversion lift.
 
@@ -21,7 +22,7 @@ uv venv
 uv pip install -r requirements.txt
 ```
 
-Switching between **Phase 1** (`1.07M` UCI Online Retail II baskets) and **Phase 2** (`701k` UCSD Amazon 2023 `All_Beauty` + `112k` catalog metadata) is controlled in one place at line 26 of `scripts/config.py` (`ACTIVE_PHASE = os.getenv("SHOP_PHASE", "1")`), or by prefixing any command with `SHOP_PHASE=2`. Every processed Parquet dataset, `.joblib` model bundle, log file, generated report, and visualization directory (`visualizations/phase1/`, `visualizations/phase2/`, `visualizations/cross_phase/`) is phase-scoped so phases never overwrite one another.
+Switching between **Phase 1** (`1.07M` UCI Online Retail II baskets), **Phase 2** (`701k` UCSD Amazon 2023 `All_Beauty`), and **Phase 3** (`2.13M` UCSD Amazon 2023 `Appliances`, `2019-2023` 5-year window) is controlled in one place at line 29 of `scripts/config.py` (`ACTIVE_PHASE = os.getenv("SHOP_PHASE", "1")`), or by prefixing any command with `SHOP_PHASE=2` or `SHOP_PHASE=3`. Every processed Parquet dataset, `.joblib` model bundle, log file, generated report, and visualization directory (`visualizations/phase1/`, `visualizations/phase2/`, `visualizations/phase3/`, `visualizations/cross_phase/`) is phase-scoped so phases never overwrite one another.
 
 ---
 
@@ -108,7 +109,7 @@ uv run python scripts/data_processing/01_download_data.py \
   && uv run python scripts/visualization/07_plot_phase_comparison.py
 ```
 
-*(Prefix the chain with `SHOP_PHASE=2` to run the entire Phase 2 Amazon 2023 marketplace pipeline.)*
+*(Prefix the chain with `SHOP_PHASE=2` for Amazon 2023 `All_Beauty`, or `SHOP_PHASE=3` for the 5-year `2019-2023` Amazon 2023 `Appliances` pipeline.)*
 
 ---
 

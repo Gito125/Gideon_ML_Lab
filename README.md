@@ -12,7 +12,7 @@ Every project in this repository is built around the same engineering backbone: 
 |---|---|---|---|---|
 | [`01_EPL_Predictor`](01_EPL_Predictor/README.md) | 3-Class Probabilistic Forecasting + 10,000-Run Season Simulation | `EPL_PHASE=1\|2\|3` (5, 10, and 20 EPL seasons; locked `2025-26` Test) | `Ensemble: Soft-Vote (Equal)` | `Log Loss = 1.0305`, `Brier = 0.6197`, `ECE = 0.0400` (matches betting-market calibration) |
 | [`02_HealthML`](02_HealthML/README.md) | Imbalanced Binary Risk Classification + Threshold & Fairness Auditing | `HEALTH_PHASE=1\|2` (70k Clinical Exam vs. 253k CDC Survey) | `Stacking (Logit-OOF)` (P1) / `Optimal Weighted (OOF)` (P2) | `ROC-AUC = 0.8001` (P1) / `0.8383` (P2), `Brier = 0.0764` (P2), `~90%` screening sensitivity |
-| [`03_ShopML`](03_ShopML/README.md) | Top-K E-Commerce Ranking + Two-Stage Hybrid Retrieval & LTR | `SHOP_PHASE=1\|2` (1.07M Retail II Baskets vs. 701k Amazon 2023 Catalog) | `Two-Stage XGBoost Hybrid LTR` (Both Phases) | `Discovery NDCG@10 = 0.1223` (`+218%` vs. Pop, P1) / `0.0345` (`4.2x` Best Pure, P2) |
+| [`03_ShopML`](03_ShopML/README.md) | Top-K E-Commerce Ranking + Two-Stage Hybrid Retrieval & LTR | `SHOP_PHASE=1\|2\|3` (1.07M Retail II, 701k Beauty, 1.34M Appliances 2019-2023) | `Two-Stage XGBoost Hybrid LTR` (All 3 Phases) | `Discovery NDCG@10`: `0.1213` (P1, `+216%`), `0.0345` (P2, `4.2x` Pure), `0.0427` (P3, `+297%`, `28.4%` Cov) |
 
 ---
 
@@ -60,7 +60,7 @@ Every project in this repository is built around the same engineering backbone: 
 
 ### How it works (plain-English summary)
 - **The task:** Unlike Projects 01 and 02 (which classify 2 to 3 fixed labels), `03_ShopML` solves **Top-K Ranking**: selecting and ordering the best 10 new products for each shopper out of `5,100` to `112,590` catalog items from a mostly empty interaction grid.
-- **Data & phases (`SHOP_PHASE=1|2`):** Contrasts two opposite online retail regimes: **Phase 1** (`1.07M` UCI Online Retail II basket transactions, `98.42%` sparsity, strong repeat purchasing) vs. **Phase 2** (`701k` UCSD Amazon Reviews 2023 `All_Beauty` interactions across `112,590` rich metadata products, `99.999%` sparsity, intense cold-start churn).
+- **Data & phases (`SHOP_PHASE=1|2|3`):** Contrasts three online retail regimes: **Phase 1** (`1.07M` UCI Online Retail II basket transactions, `98.42%` sparsity, strong repeat purchasing), **Phase 2** (`701k` UCSD Amazon Reviews 2023 `All_Beauty` across `112,590` products, `99.999%` sparsity), and **Phase 3** (`1.34M` modern 5-year `2019-2023` interactions from UCSD Amazon Reviews 2023 `Appliances` across `94,327` products, `99.9988%` sparsity, where `Two-Stage XGBoost Hybrid LTR` reaches `0.0427` `NDCG@10` and `28.37%` catalog coverage vs. `0.0289` for `Implicit ALS` and `0.0108` for `Global Popularity`).
 - **Models & key features:** Combines product text embeddings (`TF-IDF` + `SVD`), strictly historical shopper `RFM` (Recency, Frequency, Monetary/value), and 4 model families (Popularity/Basket baselines, Content-Based kNN/Profiles, Collaborative Filtering `BM25`/`User-kNN`/`SVD`/`Implicit ALS`/`BPR`, and a **Two-Stage `XGBoost` Hybrid LTR Re-Ranker** trained out-of-time on 24 candidate clues).
 - **Everyday CLI tools:** Generate personalized Top-K slates, onboard brand-new cold-start shoppers via free-text queries, query complementary products, or simulate live shopping-cart edits using `recommend_products.py` and `cart_what_if_simulator.py` with zero retraining.
 

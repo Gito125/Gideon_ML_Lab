@@ -46,7 +46,7 @@ from scripts.visualization.viz_style import (
 
 def _collect_test_summaries() -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
-    for p_key in ("1", "2"):
+    for p_key in sorted(PHASE_SPECS.keys()):
         p = GENERATED_REPORTS_DIR / f"test_finalists_summary_phase{p_key}.json"
         if p.exists():
             out.append(json.loads(p.read_text(encoding="utf-8")))
@@ -58,15 +58,23 @@ def _plot_17_cross_phase_val_models(lb_df: pd.DataFrame, out_dir: Path, logger: 
     mean_series = pd.Series(lb_df.groupby("display_name")["val_ndcg_at_10"].mean())
     mean_order = [str(idx) for idx in mean_series.sort_values(ascending=True).index.tolist()]
     y_pos = np.arange(len(mean_order))
-    phase_colors = {"1": NAVY_COLOR, "2": TEAL_COLOR}
+    phase_colors = {"1": NAVY_COLOR, "2": TEAL_COLOR, "3": AMBER_COLOR}
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.2, 6.8), sharey=True)
-    fig.subplots_adjust(top=0.79, bottom=0.13, left=0.23, right=0.96, wspace=0.14)
+    fig_h = 7.6 if len(phases_present) >= 3 else 6.8
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.4, fig_h), sharey=True)
+    fig.subplots_adjust(top=0.79, bottom=0.12, left=0.23, right=0.96, wspace=0.14)
     style_bar_axes(ax1, "horizontal")
     style_bar_axes(ax2, "horizontal")
 
-    offsets = [0.0] if len(phases_present) == 1 else [0.19, -0.19]
-    bar_h = 0.56 if len(phases_present) == 1 else 0.35
+    if len(phases_present) == 1:
+        offsets = [0.0]
+        bar_h = 0.56
+    elif len(phases_present) == 2:
+        offsets = [0.19, -0.19]
+        bar_h = 0.35
+    else:
+        offsets = [0.25, 0.0, -0.25]
+        bar_h = 0.23
 
     handles: list[Any] = []
     labels: list[str] = []
@@ -106,10 +114,11 @@ def _plot_17_cross_phase_val_models(lb_df: pd.DataFrame, out_dir: Path, logger: 
     ax2.set_title("Catalog Coverage@10 Across Regimes", pad=10)
 
     fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.56, 0.885), ncol=len(labels), frameon=True)
+    phase_list_txt = " | ".join(str(PHASE_SPECS[p]["short_label"]) for p in phases_present if p in PHASE_SPECS)
     add_header_and_footer(
         fig,
-        "Cross-Phase Validation Benchmark: Dense Basket Retail vs. Sparse Marketplace Catalog",
-        "Comparing all 13 models across UCI Online Retail II (Phase 1) and UCSD Amazon 2023 All_Beauty (Phase 2)",
+        "Cross-Phase Validation Benchmark: Dense Basket Retail vs. Sparse Marketplace Catalogs",
+        f"Comparing all 13 models across active regimes: {phase_list_txt}",
         footer=f"Source: UCI ID 502 & UCSD Amazon 2023 | Gideon ML Lab: 03_ShopML Cross-Phase Summary | {RECOMMENDER_DISCLAIMER}",
     )
     return save_fig(fig, out_dir / "17_cross_phase_validation_families.png", logger=logger)
@@ -217,6 +226,7 @@ def _write_cross_phase_markdown(lb_df: pd.DataFrame, summaries: list[dict[str, A
             "",
             "- Phase 1 (UCI Online Retail II) captures dense repeat-customer giftware baskets where item-to-item collaborative overlap and basket co-occurrence provide strong collaborative signal, and repeat-inclusive metrics run substantially higher than strict new-item discovery.",
             "- Phase 2 (UCSD Amazon Reviews 2023 All_Beauty) tests high-sparsity marketplace discovery (>99.9% sparsity with rich product text, brand, category, and price attributes), where content representations and two-stage hybrid re-ranking expand catalog coverage and rescue cold/long-tail discovery.",
+            "- Phase 3 (UCSD Amazon Reviews 2023 Appliances, 2019-2023 5-Year Window) scales up to ~2.13M raw reviews across ~94k appliance products and parts, testing modern multi-year catalog turnover and structured brand/model/part metadata matching at 2x to 3x volume.",
             f"- Scope Note: {RECOMMENDER_DISCLAIMER}",
             "",
         ]

@@ -116,7 +116,7 @@ def main() -> None:
         extra_df = pd.DataFrame({"raw_item_id": missing_from_meta})
         extra_df["title"] = extra_df["raw_item_id"].map(fallback_titles).fillna("Catalog Product")
         extra_df["brand_or_store"] = "Marketplace Seller"
-        extra_df["category"] = "All Beauty"
+        extra_df["category"] = str(PHASE_CONFIG.get("default_category", "General"))
         extra_df["description_text"] = extra_df["title"]
         extra_df["unit_price"] = extra_df["raw_item_id"].map(fallback_prices)
         extra_df["avg_catalog_rating"] = np.nan
