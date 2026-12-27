@@ -84,12 +84,13 @@ function formatPatientFacts(dataset: HealthDatasetKey, f: Record<string, number>
       ],
     ];
   }
+  const bmiStr = typeof f.bmi === "number" ? f.bmi.toFixed(1) : "—";
   return [
-    ["Age / Sex", `${AGE_BRACKET_LABEL[f.age_bracket] ?? f.age_bracket}, ${f.sex === 1 ? "Male" : "Female"}`],
-    ["BMI / General health", `BMI ${f.bmi.toFixed(1)}, ${GEN_HLTH_LABEL[f.gen_hlth] ?? f.gen_hlth}`],
+    ["Age / Sex", `${AGE_BRACKET_LABEL[f.age_bracket] ?? f.age_bracket ?? "—"}, ${f.sex === 1 ? "Male" : "Female"}`],
+    ["BMI / General health", `BMI ${bmiStr}, ${GEN_HLTH_LABEL[f.gen_hlth] ?? f.gen_hlth ?? "—"}`],
     ["BP / Cholesterol", `${f.high_bp ? "High BP" : "Normal BP"}, ${f.high_chol ? "High chol" : "Normal chol"}`],
     ["Diabetes / Stroke", `${f.diabetes_status ? "Diabetes" : "No diabetes"}, ${f.stroke ? "Prior stroke" : "No stroke"}`],
-    ["Mobility / Days ill", `${f.diff_walk ? "Diff walking" : "No walk diff"}, ${Math.round(f.phys_hlth)} phys / ${Math.round(f.ment_hlth)} ment days`],
+    ["Mobility / Days ill", `${f.diff_walk ? "Diff walking" : "No walk diff"}, ${Math.round(f.phys_hlth ?? 0)} phys / ${Math.round(f.ment_hlth ?? 0)} ment days`],
     ["Lifestyle", `${f.smoker ? "Smoker" : "Non-smoker"}, ${f.phys_activity ? "Active" : "Inactive"}`],
   ];
 }
@@ -101,6 +102,7 @@ export function HealthChallenge({
   onExitToSimulate,
 }: HealthChallengeProps) {
   const [casesData, setCasesData] = useState<HealthCasesFile | null>(null);
+  const [loadedDataset, setLoadedDataset] = useState<HealthDatasetKey | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
   const [deck, setDeck] = useState<HealthCase[]>([]);
@@ -125,6 +127,7 @@ export function HealthChallenge({
       .then((data) => {
         if (!active) return;
         setCasesData(data);
+        setLoadedDataset(dataset);
         setLoadError(null);
         setDeck(shuffleItems(data.cases));
         setCursor(0);
@@ -143,7 +146,7 @@ export function HealthChallenge({
     };
   }, [dataset]);
 
-  const currentRecord = deck[cursor] ?? null;
+  const currentRecord = loadedDataset === dataset ? (deck[cursor] ?? null) : null;
   const dsSummary = summary.datasets[dataset];
 
   const [userPosProb, userNegProb] = buildBinaryProbsFromSlider(sliderVal);
