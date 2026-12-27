@@ -16,7 +16,12 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from scripts.config import ACTIVE_PHASE, PHASE_CONFIG, ensure_project_dirs, phase_log_stem
+from scripts.config import (
+    ACTIVE_PHASE,
+    PHASE_CONFIG,
+    ensure_project_dirs,
+    phase_log_stem,
+)
 from scripts.evaluation.splits import build_ground_truth_window, load_temporal_split
 from scripts.models.common import (
     BaseRecommender,

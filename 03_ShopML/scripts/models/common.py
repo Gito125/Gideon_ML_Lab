@@ -7,9 +7,11 @@
 
 from __future__ import annotations
 
+import json
 import os
 import time
-from typing import Any
+from pathlib import Path
+from typing import Any, cast
 
 os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
 
@@ -17,11 +19,11 @@ import implicit
 import joblib
 import numpy as np
 import pandas as pd
+import threadpoolctl
+import xgboost as xgb
 from scipy import sparse
 from sklearn.decomposition import TruncatedSVD
 from sklearn.preprocessing import normalize
-import threadpoolctl
-import xgboost as xgb
 
 from scripts.config import (
     ACTIVE_PHASE,
@@ -41,7 +43,11 @@ from scripts.config import (
 )
 from scripts.evaluation.beyond_accuracy import compute_beyond_accuracy_metrics
 from scripts.evaluation.metrics import compute_ranking_metrics_at_ks
-from scripts.evaluation.splits import GroundTruthWindow, TemporalRecSplit, split_train_for_ltr
+from scripts.evaluation.splits import (
+    GroundTruthWindow,
+    TemporalRecSplit,
+    split_train_for_ltr,
+)
 from scripts.feature_engineering import (
     compute_item_historical_features,
     compute_user_historical_features,
@@ -51,6 +57,18 @@ from scripts.feature_engineering import (
 # ------------------------------------------------------------------------------
 # 1. SPARSE MATRIX & NORMALIZATION UTILITIES
 # ------------------------------------------------------------------------------
+def _as_csr(mat: Any) -> sparse.csr_matrix:
+    """Narrow SciPy sparse matrix conversions cleanly for static type checkers."""
+    return cast(sparse.csr_matrix, mat.tocsr())
+
+
+def _item_prices_array(items_df: pd.DataFrame) -> np.ndarray:
+    """Return a clean float64 array of item unit prices with missing values set to 0.0."""
+    return pd.Series(pd.to_numeric(items_df["unit_price"], errors="coerce")).fillna(0.0).to_numpy(
+        dtype=np.float64
+    )
+
+
 def build_user_item_csr(
     history_df: pd.DataFrame,
     n_users: int,
@@ -79,7 +97,7 @@ def build_user_item_csr(
         decay = np.exp(-np.log(2.0) * np.clip(days_ago, 0.0, 3650.0) / float(half_life_days))
         w = (w * decay).astype(np.float32)
 
-    mat = sparse.coo_matrix((w, (u, i)), shape=(n_users, n_items), dtype=np.float32).tocsr()
+    mat = _as_csr(sparse.coo_matrix((w, (u, i)), shape=(n_users, n_items), dtype=np.float32))
     if weight_mode == "binary":
         mat.data[:] = 1.0
     else:
@@ -95,9 +113,9 @@ def bm25_weight_user_item(
     """Apply Okapi BM25 weighting to an (n_users, n_items) CSR matrix."""
     mat = ui_csr.tocoo(copy=True)
     if mat.nnz == 0:
-        return mat.tocsr()
+        return _as_csr(mat)
 
-    n_users, n_items = mat.shape
+    n_users, n_items = cast(tuple[int, int], mat.shape)
     doc_freq = np.bincount(mat.col, minlength=n_items).astype(np.float64)
     idf = np.log((float(n_users) - doc_freq + 0.5) / (doc_freq + 0.5) + 1.0)
 
@@ -110,17 +128,18 @@ def bm25_weight_user_item(
     denom = tf + k1 * len_norm[mat.row]
     bm25_vals = (tf * (k1 + 1.0) / np.maximum(1e-8, denom)) * idf[mat.col]
     mat.data = bm25_vals.astype(np.float32)
-    return mat.tocsr()
+    return _as_csr(mat)
 
 
 def prune_sparse_topk_per_row(mat: sparse.csr_matrix, top_k: int = 80, zero_diag: bool = True) -> sparse.csr_matrix:
     """Retain only Top-K largest entries per row of a CSR similarity matrix."""
-    mat = mat.tocsr(copy=True)
-    if zero_diag and mat.shape[0] == mat.shape[1]:
+    mat = _as_csr(mat.copy())
+    shape_2d = cast(tuple[int, int], mat.shape)
+    if zero_diag and shape_2d[0] == shape_2d[1]:
         mat.setdiag(0.0)
         mat.eliminate_zeros()
 
-    n_rows = mat.shape[0]
+    n_rows = shape_2d[0]
     rows_list: list[np.ndarray] = []
     cols_list: list[np.ndarray] = []
     vals_list: list[np.ndarray] = []
@@ -145,12 +164,12 @@ def prune_sparse_topk_per_row(mat: sparse.csr_matrix, top_k: int = 80, zero_diag
         vals_list.append(r_vals.astype(np.float32))
 
     if not rows_list:
-        return sparse.csr_matrix(mat.shape, dtype=np.float32)
+        return sparse.csr_matrix(shape_2d, dtype=np.float32)
 
     all_r = np.concatenate(rows_list)
     all_c = np.concatenate(cols_list)
     all_v = np.concatenate(vals_list)
-    return sparse.coo_matrix((all_v, (all_r, all_c)), shape=mat.shape, dtype=np.float32).tocsr()
+    return _as_csr(sparse.coo_matrix((all_v, (all_r, all_c)), shape=shape_2d, dtype=np.float32))
 
 
 def rowwise_zscore(scores: np.ndarray) -> np.ndarray:
@@ -200,7 +219,7 @@ class BaseRecommender:
         """Score all catalog items for an arbitrary live shopping cart or cold-start query."""
         scores = self.fallback_scores_.copy()
         if max_price is not None and max_price > 0:
-            prices = pd.to_numeric(items_df["unit_price"], errors="coerce").fillna(0.0).to_numpy()
+            prices = _item_prices_array(items_df)
             over_mask = (prices > max_price) & (prices > 0)
             scores[over_mask] -= 1e4
         return scores
@@ -489,9 +508,9 @@ class CoPurchaseBasketRecommender(BaseRecommender):
             for idx, w in seed_items:
                 if 0 <= idx < self.n_items_:
                     vec[0, idx] += float(w)
-            scores += np.asarray((sparse.csr_matrix(vec) @ self.co_sim_).toarray()).ravel()
+            scores += np.asarray(cast(Any, sparse.csr_matrix(vec) @ self.co_sim_).toarray()).ravel()
         if max_price is not None and max_price > 0:
-            prices = pd.to_numeric(items_df["unit_price"], errors="coerce").fillna(0.0).to_numpy()
+            prices = _item_prices_array(items_df)
             scores[(prices > max_price) & (prices > 0)] -= 1e4
         return scores
 
@@ -544,11 +563,13 @@ class TfidfItemKnnContentRecommender(BaseRecommender):
             # Zero out self-diagonal entries inside this block
             sub_coo = sub_sim.tocoo()
             keep_diag = (sub_coo.row + start) != sub_coo.col
-            sub_clean = sparse.coo_matrix(
-                (sub_coo.data[keep_diag], (sub_coo.row[keep_diag], sub_coo.col[keep_diag])),
-                shape=sub_sim.shape,
-                dtype=np.float32,
-            ).tocsr()
+            sub_clean = _as_csr(
+                sparse.coo_matrix(
+                    (sub_coo.data[keep_diag], (sub_coo.row[keep_diag], sub_coo.col[keep_diag])),
+                    shape=sub_sim.shape,
+                    dtype=np.float32,
+                )
+            )
             sim_blocks.append(prune_sparse_topk_per_row(sub_clean, top_k=self.top_neighbors, zero_diag=False))
         self.content_sim_ = sparse.vstack(sim_blocks, format="csr")
         return self
@@ -572,13 +593,13 @@ class TfidfItemKnnContentRecommender(BaseRecommender):
             for idx, w in seed_items:
                 if 0 <= idx < self.n_items_:
                     vec[0, idx] += float(w)
-            scores += np.asarray((sparse.csr_matrix(vec) @ self.content_sim_).toarray()).ravel()
+            scores += np.asarray(cast(Any, sparse.csr_matrix(vec) @ self.content_sim_).toarray()).ravel()
         if query_text and query_text.strip():
             q_tfidf = feature_bundle["vectorizer"].transform([query_text.strip()])
-            q_sim = np.asarray((q_tfidf @ feature_bundle["tfidf_matrix"].T).toarray()).ravel()
+            q_sim = np.asarray(cast(Any, q_tfidf @ feature_bundle["tfidf_matrix"].T).toarray()).ravel()
             scores += 1.5 * q_sim.astype(np.float32)
         if max_price is not None and max_price > 0:
-            prices = pd.to_numeric(items_df["unit_price"], errors="coerce").fillna(0.0).to_numpy()
+            prices = _item_prices_array(items_df)
             scores[(prices > max_price) & (prices > 0)] -= 1e4
         return scores
 
@@ -639,7 +660,7 @@ class SvdMetadataProfileContentRecommender(BaseRecommender):
                 shape=(self.n_users_, self.n_brands_),
                 dtype=np.float32,
             ).tocsr()
-            self.user_brand_csr_ = normalize(ub, norm="l1", axis=1)
+            self.user_brand_csr_: sparse.csr_matrix | None = _as_csr(normalize(ub, norm="l1", axis=1))
         else:
             self.user_brand_csr_ = None
         return self
@@ -653,7 +674,7 @@ class SvdMetadataProfileContentRecommender(BaseRecommender):
             - self.price_weight * price_diff
         )
         if self.user_brand_csr_ is not None:
-            ub_dense = self.user_brand_csr_[user_indices].toarray()
+            ub_dense = cast(Any, self.user_brand_csr_[user_indices]).toarray()
             scores += 0.18 * ub_dense[:, self.item_brand_idx_]
         return scores.astype(np.float32)
 
@@ -681,7 +702,7 @@ class SvdMetadataProfileContentRecommender(BaseRecommender):
             scores = self.fallback_scores_.copy()
 
         if max_price is not None and max_price > 0:
-            prices = pd.to_numeric(items_df["unit_price"], errors="coerce").fillna(0.0).to_numpy()
+            prices = _item_prices_array(items_df)
             scores[(prices > max_price) & (prices > 0)] -= 1e4
         return scores.astype(np.float32)
 
@@ -757,9 +778,9 @@ class ItemKnnBM25CollaborativeRecommender(BaseRecommender):
             for idx, w in seed_items:
                 if 0 <= idx < self.n_items_:
                     vec[0, idx] += float(w)
-            scores += np.asarray((sparse.csr_matrix(vec) @ self.item_sim_).toarray()).ravel()
+            scores += np.asarray(cast(Any, sparse.csr_matrix(vec) @ self.item_sim_).toarray()).ravel()
         if max_price is not None and max_price > 0:
-            prices = pd.to_numeric(items_df["unit_price"], errors="coerce").fillna(0.0).to_numpy()
+            prices = _item_prices_array(items_df)
             scores[(prices > max_price) & (prices > 0)] -= 1e4
         return scores
 
@@ -800,12 +821,12 @@ class UserKnnCollaborativeRecommender(BaseRecommender):
             half_life_days=180.0,
         )
         ui_bm25 = bm25_weight_user_item(ui_raw, k1=1.2, b=0.75)
-        self.ui_norm_ = normalize(ui_bm25, norm="l2", axis=1)
+        self.ui_norm_: sparse.csr_matrix = _as_csr(normalize(ui_bm25, norm="l2", axis=1))
         return self
 
     def score_all_items_batch(self, user_indices: np.ndarray) -> np.ndarray:
         u_sub = self.ui_norm_[user_indices]
-        u_sim = (u_sub @ self.ui_norm_.T).toarray()
+        u_sim = cast(Any, u_sub @ self.ui_norm_.T).toarray()
         # Zero self-similarity and keep Top-K peer shoppers per row
         for r_idx, u_raw in enumerate(user_indices):
             u_sim[r_idx, int(u_raw)] = 0.0
@@ -819,7 +840,7 @@ class UserKnnCollaborativeRecommender(BaseRecommender):
         else:
             u_sim_sparse = sparse.csr_matrix(u_sim.astype(np.float32))
 
-        scores = (u_sim_sparse @ self.ui_norm_).toarray().astype(np.float32)
+        scores = cast(Any, u_sim_sparse @ self.ui_norm_).toarray().astype(np.float32)
         return scores + 1e-4 * self.fallback_scores_[None, :]
 
 
@@ -859,10 +880,11 @@ class TruncatedSVDCollaborativeRecommender(BaseRecommender):
             half_life_days=210.0,
         )
         ui_bm25 = bm25_weight_user_item(ui_raw, k1=1.3, b=0.7)
-        max_k = max(4, min(self.n_factors, min(ui_bm25.shape) - 2))
+        bm25_shape = cast(tuple[int, int], ui_bm25.shape)
+        max_k = max(4, min(self.n_factors, min(bm25_shape) - 2))
         svd = TruncatedSVD(n_components=max_k, random_state=RANDOM_SEED)
         self.user_factors_ = svd.fit_transform(ui_bm25).astype(np.float32)
-        self.item_factors_ = svd.components_.T.astype(np.float32)
+        self.item_factors_ = np.asarray(svd.components_, dtype=np.float32).T
         return self
 
     def score_all_items_batch(self, user_indices: np.ndarray) -> np.ndarray:
@@ -885,7 +907,7 @@ class TruncatedSVDCollaborativeRecommender(BaseRecommender):
                     u_vec += float(w) * self.item_factors_[idx]
             scores += (u_vec @ self.item_factors_.T).astype(np.float32)
         if max_price is not None and max_price > 0:
-            prices = pd.to_numeric(items_df["unit_price"], errors="coerce").fillna(0.0).to_numpy()
+            prices = _item_prices_array(items_df)
             scores[(prices > max_price) & (prices > 0)] -= 1e4
         return scores
 
@@ -970,7 +992,7 @@ class ImplicitALSRecommender(BaseRecommender):
                     u_vec += float(w) * self.item_factors_[idx]
             scores += (u_vec @ self.item_factors_.T).astype(np.float32)
         if max_price is not None and max_price > 0:
-            prices = pd.to_numeric(items_df["unit_price"], errors="coerce").fillna(0.0).to_numpy()
+            prices = _item_prices_array(items_df)
             scores[(prices > max_price) & (prices > 0)] -= 1e4
         return scores
 
@@ -1137,7 +1159,7 @@ class RankScoreFusionHybridRecommender(BaseRecommender):
                 + self.w_trending * s_trd
             )
         if max_price is not None and max_price > 0:
-            prices = pd.to_numeric(items_df["unit_price"], errors="coerce").fillna(0.0).to_numpy()
+            prices = _item_prices_array(items_df)
             out[(prices > max_price) & (prices > 0)] -= 1e4
         return out.astype(np.float32)
 
@@ -1410,7 +1432,7 @@ class TwoStageXGBoostHybridRecommender(BaseRecommender):
 
         # 1. Internal out-of-time split: Train_Base (82%) -> Train_LTR (18%)
         base_df, ltr_df = split_train_for_ltr(history_df, base_frac=0.82)
-        base_cutoff = pd.Timestamp(base_df[TIMESTAMP_COL].max())
+        base_cutoff = cast(pd.Timestamp, pd.Timestamp(cast(Any, base_df[TIMESTAMP_COL].max())))
         base_comp = self._fit_stage1_components(
             base_df, items_df, users_df, feature_bundle, base_cutoff
         )
@@ -1418,15 +1440,15 @@ class TwoStageXGBoostHybridRecommender(BaseRecommender):
         # Build out-of-time seen & discovery targets on Train_LTR
         base_seen: dict[int, set[int]] = {}
         for u_idx, grp in base_df.groupby(USER_IDX_COL, sort=False)[ITEM_IDX_COL]:
-            base_seen[int(u_idx)] = set(int(x) for x in grp.to_numpy())
+            base_seen[int(cast(Any, u_idx))] = {int(x) for x in grp.to_numpy()}
 
         ltr_targets: dict[int, set[int]] = {}
         for u_idx, grp in ltr_df.groupby(USER_IDX_COL, sort=False)[ITEM_IDX_COL]:
-            u = int(u_idx)
+            u = int(cast(Any, u_idx))
             seen = base_seen.get(u, set())
             if not seen:
                 continue
-            novel = set(int(x) for x in grp.to_numpy()) - seen
+            novel = {int(x) for x in grp.to_numpy()} - seen
             if novel:
                 ltr_targets[u] = novel
 
@@ -1694,7 +1716,7 @@ class TwoStageXGBoostHybridRecommender(BaseRecommender):
             blend[cands] = 5.0 + ltr_s + 0.10 * blend[cands]
 
         if max_price is not None and max_price > 0:
-            prices = pd.to_numeric(items_df["unit_price"], errors="coerce").fillna(0.0).to_numpy()
+            prices = _item_prices_array(items_df)
             blend[(prices > max_price) & (prices > 0)] -= 1e4
         return blend.astype(np.float32)
 
@@ -1786,8 +1808,8 @@ def evaluate_recommender_on_window(
         "repeat_inclusive_recall_at_10": rep_metrics["repeat_inclusive_recall_at_10"],
         "repeat_inclusive_hit_rate_at_10": rep_metrics["repeat_inclusive_hit_rate_at_10"],
         **beyond,
-        "eval_users_discovery": int(len(gt_window.eval_users_discovery)),
-        "eval_users_all": int(len(gt_window.eval_users_all)),
+        "eval_users_discovery": len(gt_window.eval_users_discovery),
+        "eval_users_all": len(gt_window.eval_users_all),
         "eval_seconds": eval_sec,
     }
     return combined
@@ -1867,7 +1889,7 @@ def upsert_leaderboard_row(
         "val_cold_item_share_at_10": val_metrics["cold_item_share_at_10"],
         "val_diversity_at_10": val_metrics["intra_list_diversity_at_10"],
         "fit_seconds": round(fit_seconds, 3),
-        "params_json": pd.Series([params]).to_json(orient="records")[1:-1],
+        "params_json": json.dumps(params, sort_keys=True),
     }
 
     new_df = pd.DataFrame([row])

@@ -8,7 +8,7 @@ from __future__ import annotations
 import logging
 import sys
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
@@ -32,11 +32,11 @@ def get_logger(name: str, log_filename: str, debug_mode: bool = False) -> loggin
 
     console_handler = logging.StreamHandler()
     console_handler.setLevel(log_level)
-    setattr(console_handler, "_logging_setup_managed", True)
+    cast(Any, console_handler)._logging_setup_managed = True
 
     file_handler = logging.FileHandler(LOGS_DIR / f"{log_filename}.log", encoding="utf-8")
     file_handler.setLevel(log_level)
-    setattr(file_handler, "_logging_setup_managed", True)
+    cast(Any, file_handler)._logging_setup_managed = True
 
     formatter = logging.Formatter(
         "%(asctime)s | %(levelname)-8s | %(name)s | %(message)s",

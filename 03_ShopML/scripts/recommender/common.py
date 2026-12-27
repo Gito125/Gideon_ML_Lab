@@ -15,16 +15,15 @@ import pandas as pd
 from scripts.config import (
     ACTIVE_PHASE,
     EVENT_VALUE_COL,
-    ITEM_IDX_COL,
     ITEM_ID_COL,
+    ITEM_IDX_COL,
     LEADERBOARD_CSV,
     PHASE_CONFIG,
     TIMESTAMP_COL,
     USER_IDX_COL,
-    USER_ID_COL,
     model_artifact_path,
 )
-from scripts.models.common import BaseRecommender, load_feature_bundle
+from scripts.models.common import BaseRecommender
 
 
 def load_champion_or_best_bundle() -> dict[str, Any]:
@@ -78,7 +77,7 @@ def pick_showcase_user_idx(history_df: pd.DataFrame, users_df: pd.DataFrame) -> 
     vc = history_df[USER_IDX_COL].value_counts()
     warm = vc.loc[(vc >= 5) & (vc <= 14)]
     if not warm.empty:
-        return int(sorted(warm.index.tolist())[0])
+        return int(min(warm.index.tolist()))
     if not vc.empty:
         return int(vc.index[0])
     return int(users_df[USER_IDX_COL].iloc[0])
@@ -95,7 +94,7 @@ def explain_recommendation_driver(
     if is_repeat:
         return "Repeat staple from shopper purchase history"
 
-    cand_idx = int(item_row[ITEM_IDX_COL])
+    cand_idx = int(np.asarray(item_row[ITEM_IDX_COL]).item())
     if bool(item_row.get("is_cold_catalog_item", False)):
         return "Cold catalog discovery matched via text & price profile"
 

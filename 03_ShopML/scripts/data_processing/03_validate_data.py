@@ -6,10 +6,10 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
 import json
 import sys
 import time
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -67,34 +67,34 @@ def main() -> None:
     inter_df = pd.read_parquet(STAGING_INTERACTIONS_PARQUET)
     items_df = pd.read_parquet(STAGING_ITEMS_PARQUET)
 
-    total_rows = int(len(inter_df))
-    missing_user_rows = int(inter_df["raw_user_id"].isna().sum())
-    missing_item_rows = int(inter_df["raw_item_id"].isna().sum())
-    missing_ts_rows = int(inter_df["timestamp"].isna().sum())
+    total_rows = len(inter_df)
+    missing_user_rows = int(np.sum(inter_df["raw_user_id"].isna().to_numpy()))
+    missing_item_rows = int(np.sum(inter_df["raw_item_id"].isna().to_numpy()))
+    missing_ts_rows = int(np.sum(inter_df["timestamp"].isna().to_numpy()))
 
     valid_ts = inter_df["timestamp"].dropna()
     ts_min = valid_ts.min().strftime("%Y-%m-%d %H:%M UTC") if len(valid_ts) else "N/A"
     ts_max = valid_ts.max().strftime("%Y-%m-%d %H:%M UTC") if len(valid_ts) else "N/A"
 
     identified = inter_df.dropna(subset=["raw_user_id", "raw_item_id", "timestamp"])
-    n_raw_users = int(identified["raw_user_id"].nunique())
-    n_raw_items_interacted = int(identified["raw_item_id"].nunique())
-    n_catalog_items = int(items_df["raw_item_id"].nunique())
+    n_raw_users = int(pd.Series(identified["raw_user_id"]).nunique())
+    n_raw_items_interacted = int(pd.Series(identified["raw_item_id"]).nunique())
+    n_catalog_items = int(pd.Series(items_df["raw_item_id"]).nunique())
 
     # Exact duplicate user-item-timestamp rows
-    exact_dups = int(identified.duplicated(subset=["raw_user_id", "raw_item_id", "timestamp"]).sum())
+    exact_dups = int(np.sum(identified.duplicated(subset=["raw_user_id", "raw_item_id", "timestamp"]).to_numpy()))
 
     # Phase-specific anomaly counts
-    cancel_rows = int(inter_df["invoice_id"].astype(str).str.startswith("C").sum())
-    non_pos_qty_rows = int((inter_df["quantity"].fillna(0) <= 0).sum())
-    non_pos_price_rows = int((inter_df["unit_price"].fillna(0) <= 0).sum())
-    admin_sku_rows = int(inter_df["raw_item_id"].isin(RETAIL_NON_PRODUCT_CODES).sum())
+    cancel_rows = int(np.sum(inter_df["invoice_id"].astype(str).str.startswith("C").to_numpy()))
+    non_pos_qty_rows = int(np.sum((inter_df["quantity"].fillna(0) <= 0).to_numpy()))
+    non_pos_price_rows = int(np.sum((inter_df["unit_price"].fillna(0) <= 0).to_numpy()))
+    admin_sku_rows = int(np.sum(inter_df["raw_item_id"].isin(list(RETAIL_NON_PRODUCT_CODES)).to_numpy()))
 
     low_rating_rows = 0
     verified_share_pct = 100.0
     if PHASE_CONFIG["interaction_kind"] == "explicit_and_implicit_review":
-        low_rating_rows = int((inter_df["rating"].fillna(0) < 3.0).sum())
-        verified_share_pct = round(float(inter_df["verified_purchase"].mean() * 100.0), 2)
+        low_rating_rows = int(np.sum((inter_df["rating"].fillna(0) < 3.0).to_numpy()))
+        verified_share_pct = round(float(np.mean(inter_df["verified_purchase"].to_numpy(dtype=float)) * 100.0), 2)
 
     # Sparsity & cold-start metrics on identified positive events
     user_counts = identified.groupby("raw_user_id")["raw_item_id"].count().to_numpy()
@@ -112,16 +112,16 @@ def main() -> None:
     item_gini = compute_gini(item_counts)
 
     sorted_items = np.sort(item_counts)[::-1]
-    top10_n = max(1, int(round(0.10 * len(sorted_items))))
+    top10_n = max(1, round(0.10 * len(sorted_items)))
     top10_item_share_pct = (
         float(sorted_items[:top10_n].sum() / max(1, sorted_items.sum()) * 100.0)
         if len(sorted_items) > 0
         else 0.0
     )
 
-    catalog_price_coverage_pct = round(float(items_df["unit_price"].notna().mean() * 100.0), 2)
+    catalog_price_coverage_pct = round(float(np.mean(items_df["unit_price"].notna().to_numpy(dtype=float)) * 100.0), 2)
     catalog_text_coverage_pct = round(
-        float((items_df["description_text"].fillna("").str.len() >= 8).mean() * 100.0), 2
+        float(np.mean((items_df["description_text"].fillna("").str.len() >= 8).to_numpy(dtype=float)) * 100.0), 2
     )
     zero_history_catalog_items = max(0, n_catalog_items - n_raw_items_interacted)
 
@@ -130,7 +130,7 @@ def main() -> None:
         "phase_name": PHASE_CONFIG["name"],
         "dataset_name": PHASE_CONFIG["dataset_name"],
         "license": PHASE_CONFIG["license"],
-        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "generated_at_utc": datetime.now(UTC).isoformat(),
         "total_raw_rows": total_rows,
         "timestamp_min_utc": ts_min,
         "timestamp_max_utc": ts_max,

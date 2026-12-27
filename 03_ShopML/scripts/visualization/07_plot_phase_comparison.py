@@ -7,10 +7,10 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
 import json
 import sys
 import time
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -55,12 +55,8 @@ def _collect_test_summaries() -> list[dict[str, Any]]:
 
 def _plot_17_cross_phase_val_models(lb_df: pd.DataFrame, out_dir: Path, logger: Any) -> Path:
     phases_present = sorted(lb_df["phase"].astype(str).unique().tolist())
-    mean_order = (
-        lb_df.groupby("display_name")["val_ndcg_at_10"]
-        .mean()
-        .sort_values(ascending=True)
-        .index.tolist()
-    )
+    mean_series = pd.Series(lb_df.groupby("display_name")["val_ndcg_at_10"].mean())
+    mean_order = [str(idx) for idx in mean_series.sort_values(ascending=True).index.tolist()]
     y_pos = np.arange(len(mean_order))
     phase_colors = {"1": NAVY_COLOR, "2": TEAL_COLOR}
 
@@ -74,8 +70,8 @@ def _plot_17_cross_phase_val_models(lb_df: pd.DataFrame, out_dir: Path, logger: 
 
     handles: list[Any] = []
     labels: list[str] = []
-    max_ndcg = max(0.02, float(lb_df["val_ndcg_at_10"].max()))
-    max_cov = max(5.0, float(lb_df["val_catalog_coverage_at_10"].max() * 100.0))
+    max_ndcg = max(0.02, float(np.max(lb_df["val_ndcg_at_10"].to_numpy(dtype=float))))
+    max_cov = max(5.0, float(np.max(lb_df["val_catalog_coverage_at_10"].to_numpy(dtype=float)) * 100.0))
 
     for idx, p_key in enumerate(phases_present):
         sub = lb_df.loc[lb_df["phase"].astype(str) == p_key].set_index("display_name")
@@ -193,7 +189,7 @@ def _write_cross_phase_markdown(lb_df: pd.DataFrame, summaries: list[dict[str, A
     lines = [
         "# Cross-Phase E-Commerce Recommendation Benchmark Report",
         "",
-        f"Generated UTC: {datetime.now(timezone.utc).isoformat()}",
+        f"Generated UTC: {datetime.now(UTC).isoformat()}",
         "",
         "## 1. Locked Test Finalist Showdown Across E-Commerce Regimes",
         "",

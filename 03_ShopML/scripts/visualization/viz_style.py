@@ -13,10 +13,10 @@ from typing import Any
 import matplotlib
 
 matplotlib.use("Agg")
-from matplotlib.colors import LinearSegmentedColormap
-from matplotlib.figure import Figure
 import matplotlib.pyplot as plt
 import seaborn as sns
+from matplotlib.colors import LinearSegmentedColormap
+from matplotlib.figure import Figure
 
 from scripts.config import ACTIVE_PHASE, PHASE_CONFIG
 

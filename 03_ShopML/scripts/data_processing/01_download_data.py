@@ -7,11 +7,11 @@
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
 import hashlib
 import json
 import sys
 import time
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -29,7 +29,13 @@ from scripts.config import (
     ensure_project_dirs,
     phase_log_stem,
 )
-from scripts.utils.terminal_ui import console, get_file_logger, make_progress, make_table, print_banner
+from scripts.utils.terminal_ui import (
+    console,
+    get_file_logger,
+    make_progress,
+    make_table,
+    print_banner,
+)
 
 
 def compute_sha256(file_path: Path, chunk_size: int = 1024 * 1024) -> str:
@@ -156,7 +162,7 @@ def main() -> None:
         "phase_name": PHASE_CONFIG["name"],
         "dataset_name": PHASE_CONFIG["dataset_name"],
         "license": PHASE_CONFIG["license"],
-        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "generated_at_utc": datetime.now(UTC).isoformat(),
         "files": records,
     }
     PROVENANCE_MANIFEST_PATH.write_text(json.dumps(manifest, indent=2), encoding="utf-8")

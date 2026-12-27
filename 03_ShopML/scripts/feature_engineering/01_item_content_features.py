@@ -6,7 +6,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
@@ -56,15 +56,16 @@ def fit_item_content_representations(
         min_df=2,
         stop_words="english",
         sublinear_tf=True,
-        dtype=np.float32,
+        dtype=cast(Any, np.float32),
     )
-    tfidf_matrix: sparse.csr_matrix = vectorizer.fit_transform(corpus).tocsr()
-    tfidf_matrix = normalize(tfidf_matrix, norm="l2", axis=1, copy=False)
+    tfidf_raw = cast(sparse.csr_matrix, vectorizer.fit_transform(corpus).tocsr())
+    tfidf_matrix = cast(sparse.csr_matrix, normalize(tfidf_raw, norm="l2", axis=1, copy=False))
+    tfidf_shape = cast(tuple[int, int], tfidf_matrix.shape)
 
-    max_comp = max(4, min(n_components, tfidf_matrix.shape[1] - 1, tfidf_matrix.shape[0] - 1))
+    max_comp = max(4, min(n_components, tfidf_shape[1] - 1, tfidf_shape[0] - 1))
     svd = TruncatedSVD(n_components=max_comp, random_state=seed)
     svd_raw = svd.fit_transform(tfidf_matrix).astype(np.float32)
-    svd_normed = normalize(svd_raw, norm="l2", axis=1, copy=False).astype(np.float32)
+    svd_normed = np.asarray(normalize(svd_raw, norm="l2", axis=1, copy=False), dtype=np.float32)
 
     return {
         "vectorizer": vectorizer,
@@ -85,7 +86,7 @@ def compute_item_historical_features(
     events with timestamp <= cutoff_utc.
     """
     if len(history_df) > 0:
-        max_ts = pd.Timestamp(history_df[TIMESTAMP_COL].max())
+        max_ts = cast(pd.Timestamp, pd.Timestamp(cast(Any, history_df[TIMESTAMP_COL].max())))
         if max_ts > cutoff_utc:
             raise ValueError(
                 f"Temporal leakage detected in item features: max_ts={max_ts} > cutoff={cutoff_utc}"
@@ -102,9 +103,9 @@ def compute_item_historical_features(
 
     if len(history_df) > 0:
         grp = history_df.groupby(ITEM_IDX_COL, sort=False)
-        ev_cnt = grp[USER_IDX_COL].count()
-        uu_cnt = grp[USER_IDX_COL].nunique()
-        mv_val = grp[EVENT_VALUE_COL].mean()
+        ev_cnt = pd.Series(grp[USER_IDX_COL].count())
+        uu_cnt = pd.Series(grp[USER_IDX_COL].nunique())
+        mv_val = pd.Series(grp[EVENT_VALUE_COL].mean())
 
         idx_arr = ev_cnt.index.to_numpy(dtype=np.int32)
         hist_events[idx_arr] = ev_cnt.to_numpy(dtype=np.int32)
@@ -130,7 +131,9 @@ def compute_item_historical_features(
     log_popularity = np.log1p(hist_events.astype(np.float32)).astype(np.float32)
 
     # Price imputation & tiering fit strictly on items observed in history_df
-    raw_prices = pd.to_numeric(ordered["unit_price"], errors="coerce").to_numpy(dtype=np.float64)
+    raw_prices = pd.Series(pd.to_numeric(ordered["unit_price"], errors="coerce")).to_numpy(
+        dtype=np.float64
+    )
     observed_mask = (hist_events > 0) & np.isfinite(raw_prices) & (raw_prices > 0)
     if np.any(observed_mask):
         obs_prices = raw_prices[observed_mask]

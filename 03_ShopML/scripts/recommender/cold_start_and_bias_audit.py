@@ -7,10 +7,10 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
 import json
 import sys
 import time
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -92,7 +92,7 @@ def _evaluate_dedicated_2event_cold_holdout(
         items_seq = grp[ITEM_IDX_COL].to_numpy(dtype=np.int32)
         vals_seq = grp[EVENT_VALUE_COL].to_numpy(dtype=np.float32)
         seed_item = int(items_seq[0])
-        novel_targets = set(int(x) for x in items_seq[1:]) - {seed_item}
+        novel_targets = {int(x) for x in items_seq[1:]} - {seed_item}
         if not novel_targets:
             continue
 
@@ -119,7 +119,7 @@ def _evaluate_dedicated_2event_cold_holdout(
         "model_name": model_name,
         "slice_dimension": "user_activity_tier",
         "slice_label": "Holdout 1-Seed Shoppers",
-        "n_users": int(len(eval_arr)),
+        "n_users": len(eval_arr),
         "ndcg_at_10": met["ndcg_at_10"],
         "recall_at_10": met["recall_at_10"],
         "hit_rate_at_10": met["hit_rate_at_10"],
@@ -253,7 +253,7 @@ def main() -> None:
     payload = {
         "phase": str(ACTIVE_PHASE),
         "phase_label": str(PHASE_CONFIG["short_label"]),
-        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "generated_at_utc": datetime.now(UTC).isoformat(),
         "exposure_and_bias_summary": bias_summary,
         "slice_rows": all_slice_rows,
     }

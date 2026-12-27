@@ -10,11 +10,13 @@ from __future__ import annotations
 from typing import Any
 
 import numpy as np
-import pandas as pd
 
 from scripts.config import PRIMARY_K
 from scripts.evaluation.metrics import per_user_ndcg_and_recall_at_k
-from scripts.evaluation.splits import build_item_popularity_tiers, classify_user_activity_tier
+from scripts.evaluation.splits import (
+    build_item_popularity_tiers,
+    classify_user_activity_tier,
+)
 
 
 def compute_exposure_gini(exposure_counts: np.ndarray) -> float:
@@ -178,7 +180,7 @@ def evaluate_item_tier_recall_slices(
         gt = targets_dict.get(int(u_raw))
         if not gt:
             continue
-        rec_set = set(int(x) for x in recs_matrix[row_idx, :k])
+        rec_set = {int(x) for x in recs_matrix[row_idx, :k]}
         for gt_item in gt:
             t_lbl = str(item_tiers[gt_item])
             if t_lbl in tier_totals:

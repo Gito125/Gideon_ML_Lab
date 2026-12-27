@@ -187,7 +187,7 @@ def _plot_15_exposure_bias_and_novelty(bias_rows: list[dict[str, Any]], out_dir:
         ax1.text(w + 0.018, rect.get_y() + rect.get_height() / 2.0, f"{w:.3f}", va="center", fontsize=8.4, color=CHARCOAL)
 
     b2 = ax2.barh(y_pos, bdf["novelty_at_10"], color=m_cols, height=0.56, edgecolor="white")
-    max_nov = max(1.0, float(bdf["novelty_at_10"].max()))
+    max_nov = max(1.0, float(np.max(bdf["novelty_at_10"].to_numpy(dtype=float))))
     ax2.set_xlim(0, max_nov * 1.18)
     ax2.set_xlabel("Mean Self-Information Novelty@10 in Bits (Higher = More Novel)")
     ax2.set_title("Recommendation Novelty & Discovery Depth")

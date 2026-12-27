@@ -8,10 +8,10 @@
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
 import json
 import sys
 import time
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -25,12 +25,12 @@ if str(PROJECT_ROOT) not in sys.path:
 from scripts.config import (
     ACTIVE_PHASE,
     EVENT_VALUE_COL,
-    ITEM_IDX_COL,
     ITEM_ID_COL,
+    ITEM_IDX_COL,
     PHASE_CONFIG,
     RECOMMENDER_DISCLAIMER,
-    USER_IDX_COL,
     USER_ID_COL,
+    USER_IDX_COL,
     ensure_project_dirs,
     phase_log_stem,
     phase_report_path,
@@ -106,7 +106,7 @@ def run_cart_what_if_simulation(
 
     user_events = history_df.loc[history_df[USER_IDX_COL] == u_idx]
     base_seeds = [(int(r[ITEM_IDX_COL]), float(r[EVENT_VALUE_COL])) for _, r in user_events.iterrows()]
-    seen_set = set(idx for idx, _ in base_seeds)
+    seen_set = {idx for idx, _ in base_seeds}
 
     if add_item_id_arg and add_item_id_arg.strip() in item_id_to_idx:
         anchor_idx = int(item_id_to_idx[add_item_id_arg.strip()])
@@ -114,8 +114,13 @@ def run_cart_what_if_simulation(
         anchor_idx = _pick_contrasting_anchor_item(seen_set, items_indexed, history_df)
     anchor_meta = items_indexed.loc[anchor_idx]
 
-    valid_prices = pd.to_numeric(split.items_df["unit_price"], errors="coerce").dropna()
-    budget_cap = round(float(np.percentile(valid_prices[valid_prices > 0], 35)), 2) if not valid_prices.empty else 10.0
+    valid_prices = (
+        pd.Series(pd.to_numeric(split.items_df["unit_price"], errors="coerce"))
+        .dropna()
+        .to_numpy(dtype=np.float64)
+    )
+    pos_prices = valid_prices[valid_prices > 0]
+    budget_cap = round(float(np.percentile(pos_prices, 35)), 2) if pos_prices.size > 0 else 10.0
 
     hist_weight_sum = sum(w for _, w in base_seeds) if base_seeds else 6.0
     live_cart_weight = max(8.0, 0.90 * hist_weight_sum)
@@ -155,14 +160,14 @@ def run_cart_what_if_simulation(
         top_k=10,
     )
 
-    base_top10_ids = set(r["item_id"] for r in s1_base)
+    base_top10_ids = {r["item_id"] for r in s1_base}
 
     def _summarize_scenario(key: str, label: str, recs: list[dict[str, Any]]) -> dict[str, Any]:
-        ids = set(r["item_id"] for r in recs)
+        ids = {r["item_id"] for r in recs}
         turnover_pct = round((1.0 - len(ids & base_top10_ids) / max(1, len(base_top10_ids))) * 100.0, 1)
         prices = [r["unit_price"] for r in recs if r["unit_price"] is not None and r["unit_price"] > 0]
         median_p = round(float(np.median(prices)), 2) if prices else 0.0
-        n_cats = len(set(r["category"] for r in recs))
+        n_cats = len({r["category"] for r in recs})
         return {
             "scenario_key": key,
             "scenario_label": label,
@@ -199,12 +204,12 @@ def run_cart_what_if_simulation(
         "phase_label": str(PHASE_CONFIG["short_label"]),
         "dataset_name": str(PHASE_CONFIG["dataset_name"]),
         "currency_label": str(PHASE_CONFIG["currency_label"]),
-        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "generated_at_utc": datetime.now(UTC).isoformat(),
         "model_name": str(bundle["display_name"]),
         "model_slug": str(bundle["slug"]),
         "disclaimer": RECOMMENDER_DISCLAIMER,
         "shopper_user_id": uid,
-        "shopper_prior_events": int(len(user_events)),
+        "shopper_prior_events": len(user_events),
         "shopper_recent_history": get_user_recent_history(u_idx, history_df, items_indexed, limit=5),
         "injected_cart_anchor": {
             "item_id": str(anchor_meta[ITEM_ID_COL]),
@@ -251,8 +256,8 @@ def main() -> None:
             f"Active Phase   : {PHASE_CONFIG['name']}",
             f"Champion Model : {payload['model_name']}",
             f"Shopper ID     : {payload['shopper_user_id']} ({payload['shopper_prior_events']} prior events)",
-            f"Cart Anchor    : [{payload['injected_cart_anchor']['item_id']}] "
-            f"{truncate_clean(payload['injected_cart_anchor']['title'], 44)}",
+            (f"Cart Anchor    : [{payload['injected_cart_anchor']['item_id']}] "
+            f"{truncate_clean(payload['injected_cart_anchor']['title'], 44)}"),
         ],
     )
 

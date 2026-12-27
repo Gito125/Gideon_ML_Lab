@@ -9,10 +9,10 @@
 from __future__ import annotations
 
 import argparse
-from datetime import datetime, timezone
 import json
 import sys
 import time
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -230,11 +230,9 @@ def _run_locked_test_showdown_and_learning_curve(logger: Any) -> None:
     hybrid_params = json.loads(str(best_hybrid_row["params_json"])) if best_hybrid_row.get("params_json") else {}
 
     # Refit Reference Baseline + Two Principled Finalists on Train + Val
-    t_b = time.perf_counter()
     pop_ref = GlobalPopularityRecommender().fit(
         split.train_val_df, split.items_df, split.users_df, feature_bundle, split.val_cutoff_utc
     )
-    pop_fit_sec = time.perf_counter() - t_b
     pop_test_metrics = evaluate_recommender_on_window(pop_ref, split, test_gt, feature_bundle)
 
     t_p = time.perf_counter()
@@ -314,9 +312,9 @@ def _run_locked_test_showdown_and_learning_curve(logger: Any) -> None:
     lc_rows: list[dict[str, Any]] = []
 
     for frac in fractions:
-        keep_n = max(500, int(round(n_tv * frac)))
+        keep_n = max(500, round(n_tv * frac))
         sub_hist = ordered_tv.iloc[n_tv - keep_n :].copy()
-        sub_gt = build_ground_truth_window(
+        build_ground_truth_window(
             sub_hist,
             split.test_df,
             split.n_users,
@@ -355,7 +353,7 @@ def _run_locked_test_showdown_and_learning_curve(logger: Any) -> None:
                 {
                     "phase": str(ACTIVE_PHASE),
                     "history_fraction": frac,
-                    "history_events": int(len(sub_hist)),
+                    "history_events": len(sub_hist),
                     "model_label": label,
                     "test_ndcg_at_10": m_res["ndcg_at_10"],
                     "test_recall_at_10": m_res["recall_at_10"],
@@ -369,7 +367,7 @@ def _run_locked_test_showdown_and_learning_curve(logger: Any) -> None:
         "phase": str(ACTIVE_PHASE),
         "phase_name": str(PHASE_CONFIG["name"]),
         "phase_short_label": str(PHASE_CONFIG["short_label"]),
-        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "generated_at_utc": datetime.now(UTC).isoformat(),
         "champion_slug": champion_model.slug,
         "champion_display_name": champion_model.display_name,
         "champion_role": champion_role,

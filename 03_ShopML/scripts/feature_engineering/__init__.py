@@ -28,7 +28,7 @@ compute_item_historical_features = _item_mod.compute_item_historical_features
 compute_user_historical_features = _user_mod.compute_user_historical_features
 
 __all__ = [
-    "fit_item_content_representations",
     "compute_item_historical_features",
     "compute_user_historical_features",
+    "fit_item_content_representations",
 ]

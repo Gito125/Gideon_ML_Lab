@@ -7,11 +7,12 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
 import json
 import sys
 import time
+from datetime import UTC, datetime
 from pathlib import Path
+from typing import Any, cast
 
 import joblib
 import numpy as np
@@ -25,11 +26,9 @@ from scripts.config import (
     ACTIVE_PHASE,
     FEATURE_BUNDLE_JOBLIB,
     ITEM_FEATURES_PARQUET,
-    ITEM_IDX_COL,
     PHASE_CONFIG,
     TIMESTAMP_COL,
     USER_FEATURES_PARQUET,
-    USER_IDX_COL,
     ensure_project_dirs,
     phase_log_stem,
     phase_report_path,
@@ -56,21 +55,21 @@ def run_temporal_leakage_audit(
     checks: dict[str, bool] = {}
 
     # 1. Strict timestamp ordering across splits
-    max_train_ts = pd.Timestamp(split_train_df[TIMESTAMP_COL].max())
-    min_val_ts = pd.Timestamp(split_val_df[TIMESTAMP_COL].min())
-    min_test_ts = pd.Timestamp(split_test_df[TIMESTAMP_COL].min())
+    max_train_ts = cast(pd.Timestamp, pd.Timestamp(cast(Any, split_train_df[TIMESTAMP_COL].max())))
+    min_val_ts = cast(pd.Timestamp, pd.Timestamp(cast(Any, split_val_df[TIMESTAMP_COL].min())))
+    min_test_ts = cast(pd.Timestamp, pd.Timestamp(cast(Any, split_test_df[TIMESTAMP_COL].min())))
     checks["chronological_split_disjoint"] = bool(
         max_train_ts <= train_cutoff_utc < min_val_ts < min_test_ts
     )
 
     # 2. Sum of item historical events equals exact Train row count
     checks["item_event_sum_matches_train"] = bool(
-        int(item_feat_df["item_hist_events"].sum()) == int(len(split_train_df))
+        int(np.sum(item_feat_df["item_hist_events"].to_numpy())) == len(split_train_df)
     )
 
     # 3. Sum of user historical events equals exact Train row count
     checks["user_event_sum_matches_train"] = bool(
-        int(user_feat_df["user_hist_events"].sum()) == int(len(split_train_df))
+        int(np.sum(user_feat_df["user_hist_events"].to_numpy())) == len(split_train_df)
     )
 
     # 4. Zero-history cold catalog items carry exactly 0 historical events
@@ -173,10 +172,10 @@ def main() -> None:
     manifest = {
         "phase": ACTIVE_PHASE,
         "phase_name": PHASE_CONFIG["name"],
-        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "train_rows": int(len(split.train_df)),
-        "val_rows": int(len(split.val_df)),
-        "test_rows": int(len(split.test_df)),
+        "generated_at_utc": datetime.now(UTC).isoformat(),
+        "train_rows": len(split.train_df),
+        "val_rows": len(split.val_df),
+        "test_rows": len(split.test_df),
         "train_cutoff_utc": str(split.train_cutoff_utc),
         "val_cutoff_utc": str(split.val_cutoff_utc),
         "tfidf_vocab_size": int(content_rep["tfidf_matrix"].shape[1]),

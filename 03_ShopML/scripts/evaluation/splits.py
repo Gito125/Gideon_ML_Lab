@@ -8,21 +8,21 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
 
 from scripts.config import (
     INTERACTIONS_CLEAN_PARQUET,
-    ITEMS_CLEAN_PARQUET,
     ITEM_IDX_COL,
+    ITEMS_CLEAN_PARQUET,
     MAX_EVAL_USERS,
     PHASE_CONFIG,
     RANDOM_SEED,
     TIMESTAMP_COL,
-    USERS_CLEAN_PARQUET,
     USER_IDX_COL,
+    USERS_CLEAN_PARQUET,
 )
 
 
@@ -75,7 +75,7 @@ def build_ground_truth_window(
     """
     user_seen_items: dict[int, set[int]] = {}
     for u_idx, grp in history_df.groupby(USER_IDX_COL, sort=False)[ITEM_IDX_COL]:
-        user_seen_items[int(u_idx)] = set(int(x) for x in grp.to_numpy())
+        user_seen_items[int(cast(Any, u_idx))] = {int(x) for x in grp.to_numpy()}
 
     user_hist_counts = np.zeros(n_users, dtype=np.int32)
     u_vc = history_df[USER_IDX_COL].value_counts()
@@ -92,8 +92,8 @@ def build_ground_truth_window(
     cold_user_targets: dict[int, set[int]] = {}
 
     for u_raw, grp in target_df.groupby(USER_IDX_COL, sort=False)[ITEM_IDX_COL]:
-        u = int(u_raw)
-        tgt_items = set(int(x) for x in grp.to_numpy())
+        u = int(cast(Any, u_raw))
+        tgt_items = {int(x) for x in grp.to_numpy()}
         if not tgt_items:
             continue
         seen = user_seen_items.get(u, set())
@@ -153,11 +153,11 @@ def load_temporal_split() -> TemporalRecSplit:
     train_frac = float(PHASE_CONFIG["train_frac"])
     val_frac = float(PHASE_CONFIG["val_frac"])
 
-    train_end_idx = int(round(n_total * train_frac)) - 1
-    val_end_idx = int(round(n_total * (train_frac + val_frac))) - 1
+    train_end_idx = round(n_total * train_frac) - 1
+    val_end_idx = round(n_total * (train_frac + val_frac)) - 1
 
-    train_cutoff = pd.Timestamp(inter_df.iloc[train_end_idx][TIMESTAMP_COL])
-    val_cutoff = pd.Timestamp(inter_df.iloc[val_end_idx][TIMESTAMP_COL])
+    train_cutoff = cast(pd.Timestamp, pd.Timestamp(cast(Any, inter_df.iloc[train_end_idx][TIMESTAMP_COL])))
+    val_cutoff = cast(pd.Timestamp, pd.Timestamp(cast(Any, inter_df.iloc[val_end_idx][TIMESTAMP_COL])))
 
     train_df = inter_df.loc[inter_df[TIMESTAMP_COL] <= train_cutoff].copy()
     val_df = inter_df.loc[
@@ -181,8 +181,8 @@ def load_temporal_split() -> TemporalRecSplit:
         train_val_df=train_val_df,
         train_cutoff_utc=train_cutoff,
         val_cutoff_utc=val_cutoff,
-        n_users=int(len(users_df)),
-        n_items=int(len(items_df)),
+        n_users=len(users_df),
+        n_items=len(items_df),
     )
 
 
@@ -192,7 +192,7 @@ def split_train_for_ltr(train_df: pd.DataFrame, base_frac: float = 0.82) -> tupl
     Two-Stage XGBoost Hybrid Re-Ranking fits out-of-time without touching Validation!
     """
     ordered = train_df.sort_values([TIMESTAMP_COL, "interaction_id"], kind="mergesort")
-    cut_idx = int(round(len(ordered) * base_frac)) - 1
+    cut_idx = round(len(ordered) * base_frac) - 1
     cutoff_ts = pd.Timestamp(ordered.iloc[cut_idx][TIMESTAMP_COL])
     base_df = ordered.loc[ordered[TIMESTAMP_COL] <= cutoff_ts].copy()
     ltr_df = ordered.loc[ordered[TIMESTAMP_COL] > cutoff_ts].copy()

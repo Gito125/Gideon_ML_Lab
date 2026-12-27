@@ -167,3 +167,17 @@ uv run python scripts/recommender/cart_what_if_simulator.py --user-id CUST-12375
 - `models/`: phase-scoped `*_phase{1|2}.joblib` bundles including `champion_phase{1|2}.joblib`.
 - `visualizations/`: 300-DPI editorial PNGs under `phase1/`, `phase2/`, and `cross_phase/`.
 - `reports/generated/`: validation audits, `model_leaderboard_all_phases.csv`, finalist JSON summaries, learning curves, cold-start bias audits, and cart What-If outputs.
+
+---
+
+## 7. How it works in simple terms
+
+- **Why the models differ from Projects 01 and 02:** Projects 01 and 02 solve *classification* (picking 1 label out of 2 or 3 classes). `03_ShopML` solves *ranking* (picking and ordering the best 10 products out of 5,100 to 112,590 products from a mostly empty `Users x Products` interaction grid).
+- **The 2 phases (`SHOP_PHASE=1|2`):** Phase 1 (UCI Online Retail II, 1.07M rows) represents a repeat-customer online gift store where shoppers buy multi-item baskets and often re-order favorites. Phase 2 (UCSD Amazon Reviews 2023 `All_Beauty`, 701k reviews + 112k product catalog) represents an ultra-sparse marketplace (`99.999%` empty) with rich product text, brands, and prices where cold-start discovery dominates.
+- **Key features:** Product titles, brands, categories, and descriptions are converted into numeric vectors (`TF-IDF` + `SVD`) so similar products sit close together even with zero sales. Shopper histories are summarized strictly before the time cutoff using `RFM` (Recency, Frequency, Monetary/value), price preference, and category diversity.
+- **The 4 model families & hyperparameters:**
+  - *Popularity & Basket Baselines:* All-time bestsellers, recent trending items (`half_life_days`), price/category segment popularity, and "Frequently Bought Together" co-purchase counts (`shrinkage`).
+  - *Content-Based:* Recommends products whose text, brand, and price match a shopper's past items (`TF-IDF Item-kNN`, `SVD User-Profile`), which works even for brand-new zero-history products.
+  - *Collaborative Filtering:* Learns purely from "who bought what" using nearest neighbors (`BM25 Item-kNN`, `User-User CF`, tuned via `top_neighbors`) and Matrix Factorization (`TruncatedSVD`, `Implicit ALS`, `Implicit BPR`, tuned via latent `factors` and `regularization`).
+  - *Two-Stage `XGBoost` Hybrid LTR (Champion):* Stage 1 uses fast base models to shortlist 100 candidate products per shopper (reserving 12 seats for Content picks so cold products enter). Stage 2 uses `XGBRanker` (trained out-of-time on 24 clues like model agreement, 30-day velocity, price match, and cold-item content boost, tuned via `max_depth` and `n_estimators`) to sort the best 10 to the top.
+- **How we grade recommenders:** `NDCG@10` rewards putting true future purchases near Rank #1 (not just anywhere in Top 10); `Recall@10` and `HitRate@10` measure how many relevant items and shoppers we hit; `Catalog Coverage@10` and `Exposure Gini` check that the system surfaces diverse products instead of repeating the same 10 bestsellers to everyone.

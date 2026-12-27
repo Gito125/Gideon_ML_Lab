@@ -7,14 +7,14 @@
 from __future__ import annotations
 
 import gzip
-from io import BytesIO
 import json
 import re
 import sys
 import time
 import zipfile
+from io import BytesIO
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
@@ -33,7 +33,13 @@ from scripts.config import (
     phase_log_stem,
 )
 from scripts.utils.logging_setup import log_dataframe_summary
-from scripts.utils.terminal_ui import console, get_file_logger, make_progress, make_table, print_banner
+from scripts.utils.terminal_ui import (
+    console,
+    get_file_logger,
+    make_progress,
+    make_table,
+    print_banner,
+)
 
 _PRICE_RE = re.compile(r"([0-9]+(?:\.[0-9]+)?)")
 
@@ -122,44 +128,47 @@ def _load_phase1_uci_retail(logger: Any) -> tuple[pd.DataFrame, pd.DataFrame]:
     raw_df["unit_price"] = pd.to_numeric(raw_df["unit_price"], errors="coerce")
     raw_df["timestamp"] = pd.to_datetime(raw_df["timestamp"], errors="coerce", utc=True)
 
-    user_num = pd.to_numeric(raw_df["raw_user_id"], errors="coerce")
+    user_num = pd.Series(pd.to_numeric(raw_df["raw_user_id"], errors="coerce"))
     raw_df["raw_user_id"] = np.where(
-        user_num.notna(),
-        "CUST-" + user_num.fillna(-1).astype(np.int64).astype(str),
-        None,
+        user_num.notna().to_numpy(dtype=bool),
+        ("CUST-" + user_num.fillna(-1).astype(np.int64).astype(str)).to_numpy(dtype=object),
+        np.full(len(raw_df), None, dtype=object),
     )
     raw_df["country"] = raw_df["country"].fillna("Unknown").astype(str).str.strip()
     raw_df["rating"] = np.nan
     raw_df["verified_purchase"] = True
     raw_df["helpful_vote"] = 0
 
-    interactions_df = raw_df[
-        [
-            "invoice_id",
-            "raw_user_id",
-            "raw_item_id",
-            "title",
-            "quantity",
-            "unit_price",
-            "rating",
-            "verified_purchase",
-            "helpful_vote",
-            "timestamp",
-            "country",
-            "source_sheet",
-        ]
-    ].copy()
+    interactions_df = cast(
+        pd.DataFrame,
+        raw_df[
+            [
+                "invoice_id",
+                "raw_user_id",
+                "raw_item_id",
+                "title",
+                "quantity",
+                "unit_price",
+                "rating",
+                "verified_purchase",
+                "helpful_vote",
+                "timestamp",
+                "country",
+                "source_sheet",
+            ]
+        ].copy(),
+    )
 
     # Build item catalog summary from valid positive-price descriptions
     pos_mask = interactions_df["unit_price"] > 0
-    valid_titles = interactions_df.loc[interactions_df["title"].str.len() > 1]
+    valid_titles = interactions_df.loc[interactions_df["title"].astype(str).str.len() > 1]
     title_mode = (
         valid_titles.groupby("raw_item_id")["title"]
         .agg(lambda s: s.value_counts().index[0] if len(s) > 0 else "Untitled Retail Item")
     )
     median_price = interactions_df.loc[pos_mask].groupby("raw_item_id")["unit_price"].median()
 
-    all_items = pd.Index(interactions_df["raw_item_id"].dropna().unique(), name="raw_item_id")
+    all_items = pd.Index(pd.Series(interactions_df["raw_item_id"]).dropna().unique(), name="raw_item_id")
     items_df = pd.DataFrame({"raw_item_id": all_items})
     items_df["title"] = items_df["raw_item_id"].map(title_mode).fillna("Untitled Retail Item")
     items_df["brand_or_store"] = "UK Specialty Giftware"
@@ -220,7 +229,7 @@ def _load_phase2_amazon_beauty(logger: Any) -> tuple[pd.DataFrame, pd.DataFrame]
                     progress.update(t_rev, completed=idx)
 
     interactions_df = pd.DataFrame(review_rows)
-    ts_num = pd.to_numeric(interactions_df["ts_raw"], errors="coerce")
+    ts_num = pd.Series(pd.to_numeric(interactions_df["ts_raw"], errors="coerce")).to_numpy(dtype=np.float64)
     # UCSD Amazon 2023 timestamps are Unix milliseconds (> 1e11)
     ts_ms = np.where(ts_num > 1e11, ts_num, ts_num * 1000.0)
     interactions_df["timestamp"] = pd.to_datetime(ts_ms, unit="ms", errors="coerce", utc=True)
@@ -291,10 +300,10 @@ def _load_phase2_amazon_beauty(logger: Any) -> tuple[pd.DataFrame, pd.DataFrame]
     items_df = pd.DataFrame(meta_rows).drop_duplicates(subset=["raw_item_id"], keep="first")
 
     # Backfill item unit_price and product title onto staging interactions for EDA convenience
-    price_lookup = items_df.set_index("raw_item_id")["unit_price"]
-    title_lookup = items_df.set_index("raw_item_id")["title"]
-    interactions_df["unit_price"] = interactions_df["raw_item_id"].map(price_lookup)
-    interactions_df["title"] = interactions_df["raw_item_id"].map(title_lookup).fillna(
+    price_lookup = dict(zip(items_df["raw_item_id"], items_df["unit_price"]))
+    title_lookup = dict(zip(items_df["raw_item_id"], items_df["title"]))
+    interactions_df["unit_price"] = interactions_df["raw_item_id"].map(cast(Any, price_lookup))
+    interactions_df["title"] = interactions_df["raw_item_id"].map(cast(Any, title_lookup)).fillna(
         interactions_df["title"]
     )
     logger.info(

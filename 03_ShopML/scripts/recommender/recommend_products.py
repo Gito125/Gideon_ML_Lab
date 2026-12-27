@@ -22,11 +22,11 @@ if str(PROJECT_ROOT) not in sys.path:
 from scripts.config import (
     ACTIVE_PHASE,
     EVENT_VALUE_COL,
-    ITEM_IDX_COL,
     ITEM_ID_COL,
+    ITEM_IDX_COL,
     PHASE_CONFIG,
-    USER_IDX_COL,
     USER_ID_COL,
+    USER_IDX_COL,
     ensure_project_dirs,
     phase_log_stem,
     phase_report_path,
@@ -90,7 +90,7 @@ def _recommend_for_known_user(
     max_price: float | None,
 ) -> list[dict[str, Any]]:
     user_events = history_df.loc[history_df[USER_IDX_COL] == int(u_idx)]
-    seen_set = set(int(x) for x in user_events[ITEM_IDX_COL].to_numpy())
+    seen_set = {int(x) for x in user_events[ITEM_IDX_COL].to_numpy()}
 
     if max_price is not None:
         seeds = [
@@ -174,7 +174,12 @@ def main() -> None:
         for row_num, r in in_df.iterrows():
             uid = str(r.get("user_id", "")).strip()
             c_query = str(r.get("cold_query", "")).strip()
-            m_price = float(r["max_price"]) if "max_price" in r and pd.notna(r["max_price"]) else args.max_price
+            raw_mp: Any = r.get("max_price", None)
+            m_price = (
+                float(np.asarray(raw_mp).item())
+                if raw_mp is not None and bool(pd.notna(raw_mp))
+                else args.max_price
+            )
             if uid and uid in user_id_to_idx:
                 recs = _recommend_for_known_user(
                     int(user_id_to_idx[uid]),

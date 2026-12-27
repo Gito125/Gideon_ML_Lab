@@ -9,6 +9,7 @@ from __future__ import annotations
 import sys
 import time
 from pathlib import Path
+from typing import Any, cast
 
 import numpy as np
 import pandas as pd
@@ -23,17 +24,17 @@ from scripts.config import (
     COLD_START_INTERACTIONS_PARQUET,
     EVENT_VALUE_COL,
     INTERACTIONS_CLEAN_PARQUET,
-    ITEMS_CLEAN_PARQUET,
-    ITEM_IDX_COL,
     ITEM_ID_COL,
+    ITEM_IDX_COL,
+    ITEMS_CLEAN_PARQUET,
     PHASE_CONFIG,
     RANDOM_SEED,
     RETAIL_NON_PRODUCT_CODES,
     STAGING_ITEMS_PARQUET,
     TIMESTAMP_COL,
-    USERS_CLEAN_PARQUET,
-    USER_IDX_COL,
     USER_ID_COL,
+    USER_IDX_COL,
+    USERS_CLEAN_PARQUET,
     ensure_project_dirs,
     phase_log_stem,
 )
@@ -97,8 +98,7 @@ def main() -> None:
     active_item_ids = sorted(active_df["raw_item_id"].unique().tolist())
     active_item_set = set(active_item_ids)
 
-    items_lookup = staging_items.set_index("raw_item_id")
-    active_items_meta = staging_items.loc[staging_items["raw_item_id"].isin(active_item_set)].copy()
+    active_items_meta = staging_items.loc[staging_items["raw_item_id"].isin(active_item_ids)].copy()
 
     # Ensure every active item appears even if absent from external metadata file
     missing_from_meta = sorted(active_item_set - set(active_items_meta["raw_item_id"].tolist()))
@@ -128,8 +128,8 @@ def main() -> None:
 
     # Sample clean zero-history cold catalog items for new-product cold-start discovery
     cold_candidates = staging_items.loc[
-        (~staging_items["raw_item_id"].isin(active_item_set))
-        & (~staging_items["raw_item_id"].isin(RETAIL_NON_PRODUCT_CODES))
+        (~staging_items["raw_item_id"].isin(active_item_ids))
+        & (~staging_items["raw_item_id"].isin(list(RETAIL_NON_PRODUCT_CODES)))
         & (staging_items["title"].fillna("").str.len() >= 6)
     ].copy()
     cold_cap = int(PHASE_CONFIG["cold_catalog_sample_cap"])
@@ -177,35 +177,38 @@ def main() -> None:
             "quantity": "raw_quantity",
         }
     ).copy()
-    inter_df[USER_IDX_COL] = inter_df[USER_ID_COL].map(user_to_idx).astype(np.int32)
-    inter_df[ITEM_IDX_COL] = inter_df[ITEM_ID_COL].map(item_to_idx).astype(np.int32)
+    inter_df[USER_IDX_COL] = inter_df[USER_ID_COL].map(cast(Any, user_to_idx)).astype(np.int32)
+    inter_df[ITEM_IDX_COL] = inter_df[ITEM_ID_COL].map(cast(Any, item_to_idx)).astype(np.int32)
     inter_df = inter_df.sort_values(
         [TIMESTAMP_COL, USER_IDX_COL, ITEM_IDX_COL],
         kind="mergesort",
     ).reset_index(drop=True)
     inter_df["interaction_id"] = np.arange(len(inter_df), dtype=np.int64)
 
-    inter_df = inter_df[
-        [
-            "interaction_id",
-            USER_IDX_COL,
-            ITEM_IDX_COL,
-            USER_ID_COL,
-            ITEM_ID_COL,
-            "session_or_basket_id",
-            TIMESTAMP_COL,
-            EVENT_VALUE_COL,
-            "raw_quantity",
-            "unit_price",
-            "rating",
-            "verified_purchase",
-        ]
-    ].copy()
+    inter_df = cast(
+        pd.DataFrame,
+        inter_df[
+            [
+                "interaction_id",
+                USER_IDX_COL,
+                ITEM_IDX_COL,
+                USER_ID_COL,
+                ITEM_ID_COL,
+                "session_or_basket_id",
+                TIMESTAMP_COL,
+                EVENT_VALUE_COL,
+                "raw_quantity",
+                "unit_price",
+                "rating",
+                "verified_purchase",
+            ]
+        ].copy(),
+    )
 
     # Enrich cold-start user table with mapped item_idx where available
     if COLD_START_INTERACTIONS_PARQUET.exists():
         cold_df = pd.read_parquet(COLD_START_INTERACTIONS_PARQUET)
-        cold_df[ITEM_IDX_COL] = cold_df["raw_item_id"].map(item_to_idx).fillna(-1).astype(np.int32)
+        cold_df[ITEM_IDX_COL] = cold_df["raw_item_id"].map(cast(Any, item_to_idx)).fillna(-1).astype(np.int32)
         cold_df.to_parquet(COLD_START_INTERACTIONS_PARQUET, index=False)
 
     users_df.to_parquet(USERS_CLEAN_PARQUET, index=False)
@@ -216,9 +219,9 @@ def main() -> None:
     log_dataframe_summary(logger, items_df, "items_clean")
     log_dataframe_summary(logger, inter_df, "interactions_clean")
 
-    n_active_items = int((~items_df["is_cold_catalog_item"]).sum())
-    n_cold_items = int(items_df["is_cold_catalog_item"].sum())
-    repeat_pairs = len(inter_df) - len(inter_df.drop_duplicates([USER_IDX_COL, ITEM_IDX_COL]))
+    n_active_items = int(np.sum(~np.asarray(items_df["is_cold_catalog_item"], dtype=bool)))
+    n_cold_items = int(np.sum(np.asarray(items_df["is_cold_catalog_item"], dtype=bool)))
+    repeat_pairs = len(inter_df) - len(inter_df.drop_duplicates(subset=[USER_IDX_COL, ITEM_IDX_COL]))
     repeat_share_pct = (repeat_pairs / max(1, len(inter_df))) * 100.0
 
     table = make_table(
@@ -232,7 +235,7 @@ def main() -> None:
     table.add_row(
         "users_clean",
         f"{len(users_df):,}",
-        f"Median {int(users_df['total_clean_events'].median())} events/user",
+        f"Median {int(np.median(np.asarray(users_df['total_clean_events'], dtype=np.float64)))} events/user",
     )
     table.add_row(
         "items_clean",

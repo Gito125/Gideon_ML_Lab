@@ -13,18 +13,19 @@ import time
 from pathlib import Path
 from typing import Any
 
-from matplotlib.patches import Patch
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.patches import Patch
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
+import joblib
+
 from scripts.config import (
     ACTIVE_PHASE,
-    K_VALUES,
     LEADERBOARD_CSV,
     PHASE_CONFIG,
     PHASE_VISUALIZATIONS_DIR,
@@ -41,7 +42,6 @@ from scripts.visualization.viz_style import (
     CRIMSON_COLOR,
     FAMILY_LABELS,
     FAMILY_PALETTE,
-    MUTED_GRAY,
     NAVY_COLOR,
     TEAL_COLOR,
     add_header_and_footer,
@@ -49,7 +49,6 @@ from scripts.visualization.viz_style import (
     save_fig,
     style_bar_axes,
 )
-import joblib
 
 
 def _plot_08_val_leaderboard(phase_lb: pd.DataFrame, out_dir: Path, logger: Any) -> Path:
@@ -65,7 +64,7 @@ def _plot_08_val_leaderboard(phase_lb: pd.DataFrame, out_dir: Path, logger: Any)
     b1 = ax1.barh(y_pos, ordered["val_ndcg_at_10"], color=colors, height=0.64, edgecolor="white")
     ax1.set_yticks(y_pos)
     ax1.set_yticklabels(ordered["display_name"].tolist(), fontsize=9.2)
-    max_d = max(0.01, float(ordered["val_ndcg_at_10"].max()))
+    max_d = max(0.01, float(np.max(ordered["val_ndcg_at_10"].to_numpy(dtype=float))))
     ax1.set_xlim(0, max_d * 1.22)
     ax1.set_xlabel("Validation New-Item Discovery NDCG@10 (Primary)")
     ax1.set_title("Primary Metric: New-Item Discovery NDCG@10", pad=10)
@@ -74,7 +73,7 @@ def _plot_08_val_leaderboard(phase_lb: pd.DataFrame, out_dir: Path, logger: Any)
         ax1.text(v + max_d * 0.016, rect.get_y() + rect.get_height() / 2.0, f"{v:.4f}", va="center", fontsize=8.2, color=CHARCOAL)
 
     b2 = ax2.barh(y_pos, ordered["val_repeat_ndcg_at_10"], color=colors, height=0.64, edgecolor="white", alpha=0.88)
-    max_r = max(0.01, float(ordered["val_repeat_ndcg_at_10"].max()))
+    max_r = max(0.01, float(np.max(ordered["val_repeat_ndcg_at_10"].to_numpy(dtype=float))))
     ax2.set_xlim(0, max_r * 1.22)
     ax2.set_xlabel("Validation Repeat-Inclusive NDCG@10 (Secondary)")
     ax2.set_title("Secondary Metric: All Next Interactions (Incl. Repeats)", pad=10)
@@ -105,8 +104,8 @@ def _plot_09_accuracy_coverage_pareto(phase_lb: pd.DataFrame, out_dir: Path, log
     sorted_by_cov = df.sort_values("cov_pct", ascending=False)
     best_ndcg_so_far = -1.0
     for _, r in sorted_by_cov.iterrows():
-        nd = float(r["val_ndcg_at_10"])
-        cv = float(r["cov_pct"])
+        nd = float(np.asarray(r["val_ndcg_at_10"]).item())
+        cv = float(np.asarray(r["cov_pct"]).item())
         if nd >= best_ndcg_so_far:
             pareto_pts.append((cv, nd))
             best_ndcg_so_far = nd
@@ -134,8 +133,8 @@ def _plot_09_accuracy_coverage_pareto(phase_lb: pd.DataFrame, out_dir: Path, log
         px, py = zip(*pareto_pts)
         ax.plot(px, py, color=TEAL_COLOR, linestyle="--", linewidth=1.6, alpha=0.75, label="Accuracy-Coverage Pareto Frontier", zorder=3)
 
-    max_x = max(5.0, float(df["cov_pct"].max()))
-    max_y = max(0.01, float(df["val_ndcg_at_10"].max()))
+    max_x = max(5.0, float(np.max(df["cov_pct"].to_numpy(dtype=float))))
+    max_y = max(0.01, float(np.max(df["val_ndcg_at_10"].to_numpy(dtype=float))))
     ax.set_xlim(-max_x * 0.10, max_x * 1.26)
     ax.set_ylim(0, max_y * 1.22)
 
@@ -153,8 +152,8 @@ def _plot_09_accuracy_coverage_pareto(phase_lb: pd.DataFrame, out_dir: Path, log
     placed_norm: list[tuple[float, float]] = []
     ordered_lbl = df.sort_values("val_ndcg_at_10", ascending=False).reset_index(drop=True)
     for _, r in ordered_lbl.iterrows():
-        x_val = float(r["cov_pct"])
-        y_val = float(r["val_ndcg_at_10"])
+        x_val = float(np.asarray(r["cov_pct"]).item())
+        y_val = float(np.asarray(r["val_ndcg_at_10"]).item())
         xn = x_val / max_x
         yn = y_val / max_y
 

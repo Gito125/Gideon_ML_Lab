@@ -35,7 +35,6 @@ from scripts.config import (
     ensure_project_dirs,
     phase_log_stem,
 )
-from scripts.data_processing import __init__ as _dp_init  # noqa: F401
 from scripts.evaluation.splits import load_temporal_split
 from scripts.utils.terminal_ui import console, get_file_logger, make_table, print_banner
 from scripts.visualization.viz_style import (
@@ -169,8 +168,8 @@ def _plot_03_shopper_activity_and_cohorts(split: Any, out_dir: Path, logger: Any
     cold_events = 0
     if COLD_START_INTERACTIONS_PARQUET.exists():
         cdf = pd.read_parquet(COLD_START_INTERACTIONS_PARQUET)
-        cold_users = int(cdf["raw_user_id"].nunique())
-        cold_events = int(len(cdf))
+        cold_users = int(pd.Series(cdf["raw_user_id"]).nunique())
+        cold_events = len(cdf)
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.2, 5.7))
     fig.subplots_adjust(top=0.80, bottom=0.14, left=0.08, right=0.96, wspace=0.24)
@@ -226,7 +225,7 @@ def _plot_03_shopper_activity_and_cohorts(split: Any, out_dir: Path, logger: Any
 
 
 def _plot_04_price_and_signal_distributions(split: Any, out_dir: Path, logger: Any) -> Path:
-    prices = pd.to_numeric(split.items_df["unit_price"], errors="coerce").dropna()
+    prices = pd.Series(pd.to_numeric(split.items_df["unit_price"], errors="coerce")).dropna()
     prices = prices.loc[prices > 0]
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.2, 5.7))

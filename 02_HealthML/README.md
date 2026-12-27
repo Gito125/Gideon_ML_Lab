@@ -165,3 +165,13 @@ uv run python scripts/screening/what_if_simulator.py --patient-id P1-000012 \
 - `models/`: phase-scoped `*_phase{1|2}.joblib` bundles.
 - `visualizations/`: 300-DPI editorial PNGs under `phase1/`, `phase2/`, and `cross_phase/`.
 - `reports/generated/`: validation audits, leaderboards, finalist JSON summaries, fairness reports, and What-If CSVs.
+
+---
+
+## 7. How it works in simple terms
+
+- **The goal (binary risk classification):** Estimate the probability of cardiovascular disease (`0` or `1`) on public research cohorts, then study how calibration, screening thresholds, and subgroup fairness behave at different dataset scales.
+- **The 2 phases (`HEALTH_PHASE=1|2`):** Phase 1 uses a 70,000-patient clinical exam dataset (~49.5% positive, roughly balanced). Phase 2 uses a 253,680-record CDC health survey (~9.4% positive, strongly imbalanced), showing how rare outcomes change evaluation and thresholding.
+- **Key features:** Raw measurements (height, weight, blood pressure, cholesterol, glucose, age, lifestyle habits) are transformed into clean domain features such as BMI, pulse pressure, mean arterial pressure, and combined cardiometabolic risk counts. Duplicates are removed before splitting so identical profiles cannot leak between Train and Test.
+- **Models & hyperparameters:** We benchmark 3 simple baselines against 7 classifiers (Logistic Regression, KNN, SVM, Decision Tree, Random Forest, Gradient Boosting, XGBoost) and 3 out-of-fold ensembles. Hyperparameters (tree depth, learning rate, `C`, neighbor count `k`) are tuned on Training/Validation folds before touching the locked 20% Test set.
+- **Calibration, thresholds & fairness:** Raw model scores are calibrated so a predicted "30% risk" actually matches ~30% historical frequency. Because missing a high-risk case is costly in screening, we tune the decision cutoff to reach `>=90%` sensitivity, then audit error rates across sex and age groups and run "What-If" feature simulations to see how predicted risk shifts when modifiable inputs change.
