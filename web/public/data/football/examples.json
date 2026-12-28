@@ -894,8 +894,8 @@
     }
   ],
   "projection_2026_27": {
-    "as_of_utc": "2026-12-25T21:59:59.646434Z",
-    "as_of_date": "2026-12-25",
+    "as_of_utc": "2026-12-28T07:45:14.159092+00:00",
+    "as_of_date": "2026-12-28",
     "matches_played": 160,
     "matches_remaining": 220,
     "model_name": "Ensemble: Stacking (Time-OOF)",
@@ -905,11 +905,11 @@
         "team": "Arsenal",
         "played": 16,
         "current_points": 37,
-        "exp_points": 80.55,
-        "pts_p05": 71,
+        "exp_points": 80.45,
+        "pts_p05": 70,
         "pts_p95": 90,
-        "title_pct": 72.11,
-        "top4_pct": 99.35,
+        "title_pct": 70.6,
+        "top4_pct": 99.8,
         "relegation_pct": 0.0
       },
       {
@@ -917,11 +917,11 @@
         "team": "Manchester City",
         "played": 16,
         "current_points": 31,
-        "exp_points": 72.97,
+        "exp_points": 73.04,
         "pts_p05": 63,
         "pts_p95": 82,
-        "title_pct": 14.95,
-        "top4_pct": 90.13,
+        "title_pct": 17.2,
+        "top4_pct": 89.4,
         "relegation_pct": 0.0
       },
       {
@@ -929,11 +929,11 @@
         "team": "Brighton & Hove Albion",
         "played": 16,
         "current_points": 30,
-        "exp_points": 71.48,
-        "pts_p05": 62,
-        "pts_p95": 81,
-        "title_pct": 10.64,
-        "top4_pct": 87.23,
+        "exp_points": 71.58,
+        "pts_p05": 63,
+        "pts_p95": 80,
+        "title_pct": 9.6,
+        "top4_pct": 90.8,
         "relegation_pct": 0.0
       },
       {
@@ -941,11 +941,11 @@
         "team": "Liverpool",
         "played": 16,
         "current_points": 29,
-        "exp_points": 65.59,
-        "pts_p05": 56,
-        "pts_p95": 75,
-        "title_pct": 1.42,
-        "top4_pct": 49.99,
+        "exp_points": 66.04,
+        "pts_p05": 57,
+        "pts_p95": 76,
+        "title_pct": 1.6,
+        "top4_pct": 55.0,
         "relegation_pct": 0.0
       },
       {
@@ -953,11 +953,11 @@
         "team": "Leeds United",
         "played": 16,
         "current_points": 27,
-        "exp_points": 61.62,
+        "exp_points": 61.34,
         "pts_p05": 52,
-        "pts_p95": 72,
-        "title_pct": 0.48,
-        "top4_pct": 24.65,
+        "pts_p95": 71,
+        "title_pct": 0.6,
+        "top4_pct": 22.6,
         "relegation_pct": 0.0
       },
       {
@@ -965,11 +965,11 @@
         "team": "Aston Villa",
         "played": 16,
         "current_points": 25,
-        "exp_points": 60.64,
-        "pts_p05": 51,
+        "exp_points": 59.78,
+        "pts_p05": 50,
         "pts_p95": 70,
         "title_pct": 0.2,
-        "top4_pct": 19.77,
+        "top4_pct": 15.2,
         "relegation_pct": 0.0
       },
       {
@@ -977,11 +977,11 @@
         "team": "Bournemouth",
         "played": 16,
         "current_points": 23,
-        "exp_points": 59.29,
-        "pts_p05": 50,
-        "pts_p95": 69,
-        "title_pct": 0.15,
-        "top4_pct": 13.31,
+        "exp_points": 59.14,
+        "pts_p05": 49,
+        "pts_p95": 68,
+        "title_pct": 0.2,
+        "top4_pct": 12.0,
         "relegation_pct": 0.0
       },
       {
@@ -989,156 +989,156 @@
         "team": "Chelsea",
         "played": 16,
         "current_points": 23,
-        "exp_points": 56.87,
-        "pts_p05": 47,
-        "pts_p95": 67,
-        "title_pct": 0.02,
-        "top4_pct": 6.78,
-        "relegation_pct": 0.04
+        "exp_points": 56.69,
+        "pts_p05": 48,
+        "pts_p95": 66,
+        "title_pct": 0.0,
+        "top4_pct": 6.4,
+        "relegation_pct": 0.0
       },
       {
         "rank": 9,
         "team": "Newcastle United",
         "played": 16,
         "current_points": 25,
-        "exp_points": 55.51,
-        "pts_p05": 46,
-        "pts_p95": 65,
-        "title_pct": 0.01,
-        "top4_pct": 4.04,
-        "relegation_pct": 0.03
+        "exp_points": 55.99,
+        "pts_p05": 47,
+        "pts_p95": 66,
+        "title_pct": 0.0,
+        "top4_pct": 5.2,
+        "relegation_pct": 0.0
       },
       {
         "rank": 10,
         "team": "Brentford",
         "played": 16,
         "current_points": 25,
-        "exp_points": 55.13,
-        "pts_p05": 46,
+        "exp_points": 55.05,
+        "pts_p05": 45,
         "pts_p95": 65,
-        "title_pct": 0.01,
-        "top4_pct": 3.93,
-        "relegation_pct": 0.04
+        "title_pct": 0.0,
+        "top4_pct": 2.8,
+        "relegation_pct": 0.0
       },
       {
         "rank": 11,
         "team": "Tottenham Hotspur",
         "played": 16,
         "current_points": 20,
-        "exp_points": 48.33,
+        "exp_points": 48.71,
         "pts_p05": 39,
         "pts_p95": 58,
         "title_pct": 0.0,
-        "top4_pct": 0.29,
-        "relegation_pct": 1.02
+        "top4_pct": 0.2,
+        "relegation_pct": 1.2
       },
       {
         "rank": 12,
         "team": "Nottingham Forest",
         "played": 16,
         "current_points": 18,
-        "exp_points": 48.27,
+        "exp_points": 48.61,
         "pts_p05": 39,
         "pts_p95": 58,
-        "title_pct": 0.01,
-        "top4_pct": 0.28,
-        "relegation_pct": 1.03
+        "title_pct": 0.0,
+        "top4_pct": 0.4,
+        "relegation_pct": 1.2
       },
       {
         "rank": 13,
         "team": "Hull City",
         "played": 16,
         "current_points": 24,
-        "exp_points": 47.28,
+        "exp_points": 47.44,
         "pts_p05": 38,
         "pts_p95": 57,
         "title_pct": 0.0,
-        "top4_pct": 0.19,
-        "relegation_pct": 1.31
+        "top4_pct": 0.0,
+        "relegation_pct": 2.0
       },
       {
         "rank": 14,
         "team": "Everton",
         "played": 16,
         "current_points": 18,
-        "exp_points": 44.28,
+        "exp_points": 44.15,
         "pts_p05": 35,
-        "pts_p95": 54,
+        "pts_p95": 55,
         "title_pct": 0.0,
-        "top4_pct": 0.05,
-        "relegation_pct": 4.24
+        "top4_pct": 0.2,
+        "relegation_pct": 4.2
       },
       {
         "rank": 15,
         "team": "Manchester United",
         "played": 16,
         "current_points": 11,
-        "exp_points": 42.22,
+        "exp_points": 42.44,
         "pts_p05": 33,
         "pts_p95": 52,
         "title_pct": 0.0,
-        "top4_pct": 0.01,
-        "relegation_pct": 8.89
+        "top4_pct": 0.0,
+        "relegation_pct": 9.2
       },
       {
         "rank": 16,
         "team": "Fulham",
         "played": 16,
         "current_points": 13,
-        "exp_points": 38.53,
+        "exp_points": 38.34,
         "pts_p05": 29,
         "pts_p95": 48,
         "title_pct": 0.0,
         "top4_pct": 0.0,
-        "relegation_pct": 22.25
+        "relegation_pct": 24.6
       },
       {
         "rank": 17,
         "team": "Sunderland",
         "played": 16,
         "current_points": 14,
-        "exp_points": 37.44,
+        "exp_points": 37.15,
         "pts_p05": 29,
-        "pts_p95": 47,
+        "pts_p95": 46,
         "title_pct": 0.0,
         "top4_pct": 0.0,
-        "relegation_pct": 30.14
+        "relegation_pct": 32.2
       },
       {
         "rank": 18,
         "team": "Coventry City",
         "played": 16,
         "current_points": 16,
-        "exp_points": 33.0,
+        "exp_points": 33.22,
         "pts_p05": 25,
         "pts_p95": 42,
         "title_pct": 0.0,
         "top4_pct": 0.0,
-        "relegation_pct": 67.44
+        "relegation_pct": 63.8
       },
       {
         "rank": 19,
         "team": "Crystal Palace",
         "played": 16,
         "current_points": 12,
-        "exp_points": 31.37,
+        "exp_points": 31.52,
         "pts_p05": 23,
-        "pts_p95": 40,
+        "pts_p95": 41,
         "title_pct": 0.0,
         "top4_pct": 0.0,
-        "relegation_pct": 75.7
+        "relegation_pct": 73.4
       },
       {
         "rank": 20,
         "team": "Ipswich Town",
         "played": 16,
         "current_points": 12,
-        "exp_points": 29.0,
+        "exp_points": 28.8,
         "pts_p05": 21,
-        "pts_p95": 38,
+        "pts_p95": 37,
         "title_pct": 0.0,
         "top4_pct": 0.0,
-        "relegation_pct": 87.87
+        "relegation_pct": 88.2
       }
     ]
   }

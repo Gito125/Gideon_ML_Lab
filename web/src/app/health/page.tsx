@@ -1,9 +1,16 @@
 import fs from "node:fs";
 import path from "node:path";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { DossierShell } from "../../components/DossierShell";
 import { HealthMedicalNotice } from "../../components/HealthMedicalNotice";
 import type { HealthSummaryFile } from "../../lib/types";
+
+export const metadata: Metadata = {
+  title: "Cardiovascular Risk Screening",
+  description:
+    "Calibrated binary cardiovascular risk screening, ~90% sensitivity cutoffs, and subgroup fairness auditing across 70k clinic and 253k survey cohorts.",
+};
 
 function readSummary(): HealthSummaryFile {
   const p = path.join(process.cwd(), "public/data/health/summary.json");

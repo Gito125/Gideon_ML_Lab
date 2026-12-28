@@ -1,8 +1,15 @@
 import fs from "node:fs";
 import path from "node:path";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { DossierShell } from "../../components/DossierShell";
 import type { FootballSummaryFile } from "../../lib/types";
+
+export const metadata: Metadata = {
+  title: "Football Forecaster",
+  description:
+    "Premier League 3-class pre-match forecasting and 10,000-run Dixon-Coles Monte Carlo season simulator.",
+};
 
 function readSummary(): FootballSummaryFile {
   const p = path.join(process.cwd(), "public/data/football/summary.json");

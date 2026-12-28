@@ -5,6 +5,7 @@
  */
 
 import type {
+  FootballExamplesFile,
   FootballMatchResult,
   FootballSeasonResult,
   HealthDatasetKey,
@@ -119,6 +120,35 @@ export async function postFootballSeason(
     throw new Error(detail);
   }
   return (await res.json()) as FootballSeasonResult;
+}
+
+export async function postFootballProjectionRefresh(
+  nRuns = 2000
+): Promise<FootballExamplesFile["projection_2026_27"]> {
+  const base = getApiBaseUrl();
+  if (!base) {
+    throw new Error("No local API address configured.");
+  }
+  const res = await fetchWithTimeout(
+    `${base}/football/projection/refresh`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ n_runs: nRuns, download: true }),
+    },
+    25000
+  );
+  if (!res.ok) {
+    let detail = `Request failed (${res.status})`;
+    try {
+      const err = (await res.json()) as { detail?: string };
+      if (err.detail) detail = err.detail;
+    } catch {
+      // keep fallback detail
+    }
+    throw new Error(detail);
+  }
+  return (await res.json()) as FootballExamplesFile["projection_2026_27"];
 }
 
 export interface HealthPredictPayload {

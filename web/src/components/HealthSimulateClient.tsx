@@ -183,6 +183,10 @@ export function HealthSimulateClient({ summary, examples }: HealthSimulateClient
 
                     {dataset === "clinic" ? (
                       <div className="space-y-3">
+                        <p className="text-ink-muted">
+                          Systolic (pumping) and diastolic (resting) blood pressure in mm Hg;
+                          typical normal is ~120/80.
+                        </p>
                         <div className="grid grid-cols-2 gap-3">
                           <label className="space-y-1 block">
                             <span className="type-label-sm block">Systolic BP (70-240)</span>
@@ -236,6 +240,10 @@ export function HealthSimulateClient({ summary, examples }: HealthSimulateClient
                             />
                           </label>
                         </div>
+                        <p className="text-ink-muted">
+                          Cholesterol and glucose are recorded as lab tiers (1 normal to 3 well
+                          above normal).
+                        </p>
                         <div className="grid grid-cols-2 gap-3">
                           <label className="space-y-1 block">
                             <span className="type-label-sm block">Cholesterol</span>
@@ -286,6 +294,10 @@ export function HealthSimulateClient({ summary, examples }: HealthSimulateClient
                       </div>
                     ) : (
                       <div className="space-y-3">
+                        <p className="text-ink-muted">
+                          BMI is weight/height² (kg/m²); general health is self-rated from 1
+                          (excellent) to 5 (poor).
+                        </p>
                         <div className="grid grid-cols-2 gap-3">
                           <label className="space-y-1 block">
                             <span className="type-label-sm block">BMI (12-98)</span>
@@ -419,7 +431,8 @@ export function HealthSimulateClient({ summary, examples }: HealthSimulateClient
                     <strong>{displayed.flagged ? "FLAGGED FOR FOLLOW-UP" : "BELOW CUTOFF"}</strong>
                   </p>
                   <p className="type-label-sm text-ink-muted">
-                    {displayed.risk_tier} | {displayed.model_name}
+                    {displayed.risk_tier} | {displayed.model_name}. Screening cutoff is tuned on
+                    validation for ~90% sensitivity.
                   </p>
                 </div>
 

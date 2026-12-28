@@ -1,8 +1,15 @@
 import fs from "node:fs";
 import path from "node:path";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { DossierShell } from "../../components/DossierShell";
 import type { ShopSummaryFile } from "../../lib/types";
+
+export const metadata: Metadata = {
+  title: "E-Commerce Product Ranking",
+  description:
+    "Two-stage XGBoost hybrid learning-to-rank recommender across Online Retail, Beauty, and Appliances catalogues.",
+};
 
 function readSummary(): ShopSummaryFile {
   const p = path.join(process.cwd(), "public/data/shop/summary.json");

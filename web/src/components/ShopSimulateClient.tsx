@@ -233,6 +233,10 @@ export function ShopSimulateClient({ summary, examples }: ShopSimulateClientProp
 
                   {/* Browse catalogue */}
                   <div className="border-t border-ink pt-3 space-y-2">
+                    <p className="text-ink-muted">
+                      Adding or removing items re-scores the full catalogue for new-item
+                      discoveries (items already in your cart are excluded).
+                    </p>
                     <label className="block space-y-1">
                       <span className="type-label-sm block">Filter catalogue ({dsData.catalog.length} items)</span>
                       <input
@@ -323,6 +327,10 @@ export function ShopSimulateClient({ summary, examples }: ShopSimulateClientProp
                     : `SAVED EXAMPLE (${examples.meta.generated_at_utc.slice(0, 10)})`}
                 </p>
                 <p className="type-label-lg text-ink">TOP RECOMMENDATIONS</p>
+                <p className="text-ink-muted">
+                  Numbers on the right are Stage-2 XGBoost relevance scores (higher ranks first;
+                  not a probability).
+                </p>
               </div>
 
               {loading && (

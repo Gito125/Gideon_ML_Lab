@@ -2,7 +2,12 @@
 
 import { useCallback, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { postFootballMatch, postFootballSeason, type ApiMode } from "../lib/api";
+import {
+  postFootballMatch,
+  postFootballProjectionRefresh,
+  postFootballSeason,
+  type ApiMode,
+} from "../lib/api";
 import type {
   FootballExamplesFile,
   FootballMatchResult,
@@ -56,6 +61,11 @@ export function FootballSimulateClient({ summary, examples }: FootballSimulateCl
   const [liveSeason, setLiveSeason] = useState<FootballSeasonResult | null>(null);
   const [seasonLoading, setSeasonLoading] = useState(false);
   const [seasonError, setSeasonError] = useState<string | null>(null);
+
+  // Live 2026-27 Projection refresh state
+  const [projectionData, setProjectionData] = useState(examples.projection_2026_27);
+  const [projLoading, setProjLoading] = useState(false);
+  const [projError, setProjError] = useState<string | null>(null);
 
   const handleModeResolved = useCallback((mode: ApiMode) => {
     setApiMode(mode);
@@ -112,6 +122,20 @@ export function FootballSimulateClient({ summary, examples }: FootballSimulateCl
       setSeasonError(err instanceof Error ? err.message : "Live season request failed.");
     } finally {
       setSeasonLoading(false);
+    }
+  }
+
+  async function runRefreshProjection() {
+    if (!isLive) return;
+    setProjLoading(true);
+    setProjError(null);
+    try {
+      const updated = await postFootballProjectionRefresh(2000);
+      setProjectionData(updated);
+    } catch (err: unknown) {
+      setProjError(err instanceof Error ? err.message : "Could not refresh 2026-27 projection.");
+    } finally {
+      setProjLoading(false);
     }
   }
 
@@ -247,6 +271,10 @@ export function FootballSimulateClient({ summary, examples }: FootballSimulateCl
                     </div>
 
                     <div className="space-y-2">
+                      <p className="text-ink-muted">
+                        Elo is a long-term club strength rating (+100 is roughly the gap between a
+                        title contender and upper mid-table).
+                      </p>
                       <div className="flex justify-between">
                         <label htmlFor="home-elo" className="type-label-sm">
                           Home Elo change
@@ -285,6 +313,10 @@ export function FootballSimulateClient({ summary, examples }: FootballSimulateCl
                         className="dossier-slider"
                       />
 
+                      <p className="text-ink-muted pt-1">
+                        Form is recent 5-match momentum in points per game (+1.0 equals +5 extra
+                        points over the last 5 matches).
+                      </p>
                       <div className="flex justify-between">
                         <label htmlFor="home-form" className="type-label-sm">
                           Home form (pts/game)
@@ -463,7 +495,12 @@ export function FootballSimulateClient({ summary, examples }: FootballSimulateCl
 
                 {/* Likely scorelines */}
                 <div className="border-t border-ink pt-3 space-y-2">
-                  <p className="type-label-md text-ink">Likely scorelines (Dixon-Coles grid)</p>
+                  <div>
+                    <p className="type-label-md text-ink">Likely scorelines (Dixon-Coles grid)</p>
+                    <p className="text-ink-muted">
+                      Most probable exact scores calibrated to match the H/D/A odds above.
+                    </p>
+                  </div>
                   <div className="flex flex-wrap gap-2">
                     {displayedMatch.adjusted.scorelines.map((sc) => (
                       <div key={sc.score} className="border border-ink px-2.5 py-1.5">
@@ -498,6 +535,9 @@ export function FootballSimulateClient({ summary, examples }: FootballSimulateCl
 
                     <label className="space-y-1 block">
                       <span className="type-label-sm block">Club to adjust</span>
+                      <span className="text-ink-muted block">
+                        Applies your strength and form shift to all 38 fixtures for this club.
+                      </span>
                       <select
                         value={seasonClub}
                         onChange={(e) => setSeasonClub(e.target.value)}
@@ -520,6 +560,9 @@ export function FootballSimulateClient({ summary, examples }: FootballSimulateCl
                           {seasonEloDelta >= 0 ? `+${seasonEloDelta}` : seasonEloDelta}
                         </span>
                       </div>
+                      <p className="text-ink-muted">
+                        Long-term club strength (+100 is roughly title contender vs upper mid-table).
+                      </p>
                       <input
                         id="season-elo"
                         type="range"
@@ -541,6 +584,9 @@ export function FootballSimulateClient({ summary, examples }: FootballSimulateCl
                             : seasonFormDelta.toFixed(1)}
                         </span>
                       </div>
+                      <p className="text-ink-muted">
+                        Recent 5-match momentum in points per game (+1.0 is +5 pts over 5 matches).
+                      </p>
                       <input
                         id="season-form"
                         type="range"
@@ -554,6 +600,9 @@ export function FootballSimulateClient({ summary, examples }: FootballSimulateCl
 
                       <label className="space-y-1 block">
                         <span className="type-label-sm block">Simulation runs</span>
+                        <span className="text-ink-muted block">
+                          How many full 380-match seasons to replay; more runs give steadier odds.
+                        </span>
                         <select
                           value={seasonRuns}
                           onChange={(e) => setSeasonRuns(Number(e.target.value))}
@@ -673,16 +722,43 @@ export function FootballSimulateClient({ summary, examples }: FootballSimulateCl
           {/* 2026-27 PROJECTION SNAPSHOT */}
           {simTab === "projection" && (
             <div className="border border-ink p-4 space-y-3">
-              <div className="border-b border-ink pb-2 space-y-1">
-                <p className="type-label-lg text-ink">
-                  Projection as of {examples.projection_2026_27.as_of_date}
-                </p>
-                <p className="text-ink-muted">
-                  Saved 2026-27 snapshot ({examples.projection_2026_27.matches_played} matches
-                  played, {examples.projection_2026_27.matches_remaining} remaining) using{" "}
-                  {examples.projection_2026_27.model_name}.
-                </p>
+              <div className="border-b border-ink pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <p className="type-label-lg text-ink">
+                    Projection as of {projectionData.as_of_date}
+                  </p>
+                  <p className="text-ink-muted">
+                    2026-27 season ({projectionData.matches_played} matches played,{" "}
+                    {projectionData.matches_remaining} remaining) using{" "}
+                    {projectionData.model_name}. Locks played results and simulates remaining
+                    fixtures.
+                  </p>
+                </div>
+                {isLive && (
+                  <button
+                    type="button"
+                    disabled={projLoading}
+                    onClick={runRefreshProjection}
+                    className="min-h-[44px] px-4 bg-ink text-paper border border-ink type-label-md cursor-pointer hover:bg-ink/85 disabled:opacity-40 shrink-0"
+                  >
+                    {projLoading ? "Updating..." : "Refresh from latest results"}
+                  </button>
+                )}
               </div>
+
+              {projError && (
+                <div role="alert" className="border border-ink p-2.5 space-y-2">
+                  <p className="type-label-sm">Refresh failed: {projError}</p>
+                  <button
+                    type="button"
+                    onClick={runRefreshProjection}
+                    className="min-h-[44px] px-3 border border-ink type-label-sm cursor-pointer"
+                  >
+                    Retry
+                  </button>
+                </div>
+              )}
+
               <div className="overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
@@ -698,7 +774,7 @@ export function FootballSimulateClient({ summary, examples }: FootballSimulateCl
                     </tr>
                   </thead>
                   <tbody>
-                    {examples.projection_2026_27.table.map((row) => (
+                    {projectionData.table.map((row) => (
                       <tr key={row.team} className="border-b border-ink/30">
                         <td className="py-1 pr-2 tabular-nums">{row.rank}</td>
                         <td className="py-1 px-2">{row.team}</td>
