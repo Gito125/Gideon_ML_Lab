@@ -32,6 +32,8 @@ All three historical windows are built into `scripts/config.py` (with all 44 his
 | **Phase 2** | `EPL_PHASE=2` | 10 completed seasons | `2016-17` through `2025-26` | 3,800 | Test whether broader 10-year history + recency decay improves calibration and generalization |
 | **Phase 3** | `EPL_PHASE=3` | 20 completed seasons | `2006-07` through `2025-26` | 7,600 | Test 20-year long-horizon history vs. tactical/era drift with exponential recency weighting |
 
+> **Locked 2025-26 Test Headline (Phase 3, 20 seasons):** `Ensemble: Stacking (Time-OOF)` achieves `Log Loss = 1.0256`, `3-class Brier = 0.6171`, `Macro ECE = 0.0394`, and `10,000`-run Monte Carlo league-table `MAE = 6.33 pts` (Spearman `0.803`), vs. Bookmaker Odds (`Log Loss = 1.0153`, `Brier = 0.6100`, `ECE = 0.0400`) and Development-Prior floor (`Log Loss = 1.0820`, `Brier = 0.6551`).
+
 ### Phase 1 Chronological Split & Principled Test Showdown (`2021-22` through `2025-26`)
 
 Football is strictly time-ordered-**never randomly shuffle matches across time**.

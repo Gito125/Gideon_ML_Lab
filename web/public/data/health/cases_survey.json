@@ -4,8 +4,8 @@
     "model_name": "Ensemble: Optimal Weighted (OOF)",
     "phase": 2,
     "dataset_label": "Health survey",
-    "git_commit": "bc9237e",
-    "generated_at_utc": "2026-12-27T19:12:37.831255+00:00",
+    "git_commit": "d7f50dd",
+    "generated_at_utc": "2026-12-28T08:58:57.039235+00:00",
     "source_files": [
       "02_HealthML/models/champion_phase2.joblib",
       "02_HealthML/data/processed/patients_features_phase2.parquet",

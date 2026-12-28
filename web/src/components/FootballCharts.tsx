@@ -3,6 +3,8 @@
 import type {
   CrossPhaseChart,
   FeatureImportanceChart,
+  FootballMatchweekRaceChart,
+  FootballOutcomeMixChart,
   LeagueTableChart,
   ModelComparisonChart,
   ReliabilityChart,
@@ -32,7 +34,7 @@ function BarRow({
       </div>
       <div className="w-full h-3 border border-ink bg-paper">
         <div
-          className={emphasis ? "h-full bg-home" : "h-full bg-ink"}
+          className={emphasis ? "h-full bg-home bar-fill" : "h-full bg-ink bar-fill"}
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -298,7 +300,7 @@ export function LeagueTableSection({ data }: { data: LeagueTableChart }) {
                 </span>
               </div>
               <div className="relative w-full h-3 border border-ink bg-paper">
-                <div className="h-full bg-home/80" style={{ width: `${expPct}%` }} />
+                <div className="h-full bg-home/80 bar-fill" style={{ width: `${expPct}%` }} />
                 <div
                   className="absolute top-0 bottom-0 w-1 bg-ink"
                   style={{ left: `calc(${actPct}% - 2px)` }}
@@ -455,6 +457,155 @@ export function CrossPhaseSection({ data }: { data: CrossPhaseChart }) {
           </table>
         </div>
       </details>
+    </section>
+  );
+}
+
+export function MatchweekRaceSection({ data }: { data: FootballMatchweekRaceChart }) {
+  const pts = data.points;
+  const w = 520;
+  const h = 220;
+  const padL = 44;
+  const padR = 16;
+  const padT = 18;
+  const padB = 30;
+  const iw = w - padL - padR;
+  const ih = h - padT - padB;
+
+  const allVals = pts.flatMap((p) => [p.champion_ll, p.bookmaker_ll, p.prior_ll]);
+  const minY = Math.max(0.8, Math.floor((Math.min(...allVals) - 0.03) * 20) / 20);
+  const maxY = Math.ceil((Math.max(...allVals) + 0.03) * 20) / 20;
+  const maxMd = Math.max(...pts.map((p) => p.matchday), 38);
+
+  const toX = (md: number) => padL + ((md - 1) / Math.max(1, maxMd - 1)) * iw;
+  const toY = (v: number) => padT + (1 - (v - minY) / Math.max(0.01, maxY - minY)) * ih;
+
+  const champPoly = pts.map((p) => `${toX(p.matchday).toFixed(1)},${toY(p.champion_ll).toFixed(1)}`).join(" ");
+  const bookPoly = pts.map((p) => `${toX(p.matchday).toFixed(1)},${toY(p.bookmaker_ll).toFixed(1)}`).join(" ");
+  const priorPoly = pts.map((p) => `${toX(p.matchday).toFixed(1)},${toY(p.prior_ll).toFixed(1)}`).join(" ");
+  const last = pts[pts.length - 1];
+
+  return (
+    <section className="space-y-4 border-t border-ink pt-4">
+      <div>
+        <h2 className="type-label-lg text-ink">
+          6. Matchweek 1-38 cumulative log-loss race (2025-26 test)
+        </h2>
+        <p className="text-ink-muted">
+          Running average log loss after each matchweek (lower is better). Shows how closely the
+          champion tracks the betting market across the full season.
+        </p>
+      </div>
+
+      <div className="border border-ink p-3 space-y-3">
+        <div className="flex flex-wrap gap-4 type-label-sm text-ink">
+          <span>
+            <span className="inline-block w-4 border-t-2 border-home align-middle mr-1.5" />
+            Champion ({last ? last.champion_ll.toFixed(4) : "—"})
+          </span>
+          <span>
+            <span className="inline-block w-4 border-t-2 border-dashed border-ink align-middle mr-1.5" />
+            Bookmakers ({last ? last.bookmaker_ll.toFixed(4) : "—"})
+          </span>
+          <span>
+            <span className="inline-block w-4 border-t-2 border-dotted border-ink-muted align-middle mr-1.5" />
+            Prior floor ({last ? last.prior_ll.toFixed(4) : "—"})
+          </span>
+        </div>
+
+        <svg
+          viewBox={`0 0 ${w} ${h}`}
+          className="w-full h-auto"
+          role="img"
+          aria-label="Matchweek 1 to 38 cumulative log loss comparing champion, bookmakers, and prior floor"
+        >
+          <rect x={padL} y={padT} width={iw} height={ih} fill="none" stroke="var(--color-ink)" strokeWidth="1" />
+          {[minY, (minY + maxY) / 2, maxY].map((t) => (
+            <g key={t}>
+              <line x1={padL} y1={toY(t)} x2={w - padR} y2={toY(t)} stroke="var(--color-ink)" strokeOpacity="0.15" />
+              <text x={padL - 6} y={toY(t) + 3} textAnchor="end" fontSize="10" fill="var(--color-ink)">
+                {t.toFixed(2)}
+              </text>
+            </g>
+          ))}
+          {[1, 10, 19, 29, 38].map((md) => (
+            <text key={md} x={toX(md)} y={h - 8} textAnchor="middle" fontSize="10" fill="var(--color-ink)">
+              MW {md}
+            </text>
+          ))}
+          <polyline fill="none" stroke="var(--color-ink-muted)" strokeWidth="1.5" strokeDasharray="2 3" points={priorPoly} />
+          <polyline fill="none" stroke="var(--color-ink)" strokeWidth="1.75" strokeDasharray="6 3" points={bookPoly} />
+          <polyline fill="none" stroke="var(--color-home)" strokeWidth="2.25" points={champPoly} />
+        </svg>
+      </div>
+
+      <details className="border border-ink p-3">
+        <summary className="type-label-md cursor-pointer min-h-[44px] flex items-center">
+          Data table: cumulative log loss by matchweek
+        </summary>
+        <div className="overflow-x-auto pt-2 max-h-60">
+          <table className="w-full text-left border-collapse">
+            <thead>
+              <tr className="border-b border-ink">
+                <th className="py-1 pr-2 type-label-md">MW</th>
+                <th className="py-1 px-2 type-label-md text-right">Matches</th>
+                <th className="py-1 px-2 type-label-md text-right">Champion LL</th>
+                <th className="py-1 px-2 type-label-md text-right">Bookmaker LL</th>
+                <th className="py-1 pl-2 type-label-md text-right">Prior LL</th>
+              </tr>
+            </thead>
+            <tbody>
+              {pts.map((p) => (
+                <tr key={p.matchday} className="border-b border-ink/30">
+                  <td className="py-1 pr-2 tabular-nums">{p.matchday}</td>
+                  <td className="py-1 px-2 text-right tabular-nums">{p.n_matches}</td>
+                  <td className="py-1 px-2 text-right tabular-nums">{p.champion_ll.toFixed(4)}</td>
+                  <td className="py-1 px-2 text-right tabular-nums">{p.bookmaker_ll.toFixed(4)}</td>
+                  <td className="py-1 pl-2 text-right tabular-nums">{p.prior_ll.toFixed(4)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+  );
+}
+
+export function OutcomeMixSection({ data }: { data: FootballOutcomeMixChart }) {
+  const maxPct = Math.max(
+    ...data.rows.flatMap((r) => [r.actual_pct, r.avg_prob_pct, r.argmax_pct]),
+    65,
+  );
+
+  return (
+    <section className="space-y-4 border-t border-ink pt-4">
+      <div>
+        <h2 className="type-label-lg text-ink">
+          7. Predicted vs actual outcome mix (why argmax collapses draws)
+        </h2>
+        <p className="text-ink-muted">
+          Average predicted probability matches the real 2025-26 H/D/A split closely, while picking
+          only the single highest class (argmax) almost never picks a draw.
+        </p>
+      </div>
+
+      <div className="border border-ink p-3 grid grid-cols-1 md:grid-cols-3 gap-4">
+        {data.rows.map((r) => (
+          <div key={r.outcome} className="space-y-2 border border-ink/40 p-2.5">
+            <p className="type-label-md text-ink">{r.outcome}</p>
+            <BarRow label="Actual share" value={r.actual_pct} max={maxPct} formatted={`${r.actual_pct.toFixed(1)}%`} />
+            <BarRow
+              label="Avg predicted prob"
+              value={r.avg_prob_pct}
+              max={maxPct}
+              formatted={`${r.avg_prob_pct.toFixed(1)}%`}
+              emphasis
+            />
+            <BarRow label="Argmax picks" value={r.argmax_pct} max={maxPct} formatted={`${r.argmax_pct.toFixed(1)}%`} />
+          </div>
+        ))}
+      </div>
     </section>
   );
 }

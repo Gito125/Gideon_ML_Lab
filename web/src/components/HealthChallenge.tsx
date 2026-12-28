@@ -323,6 +323,25 @@ export function HealthChallenge({
           </p>
         </div>
 
+        <div className="border border-ink p-3 space-y-1.5 text-ink">
+          <p className="type-label-sm text-ink-muted">HOW TO READ THIS SCORE</p>
+          <ul className="list-disc pl-5 space-y-1 type-label-sm">
+            <li>
+              <strong>Scale:</strong> 0.000 is perfect; 0.250 is a 50/50 coin flip; Prior Brier (
+              {dsSummary.baselines.prevalence_prior_brier.toFixed(3)}) is guessing the cohort base
+              rate ({(dsSummary.prevalence * 100).toFixed(1)}%) every time. Lower is better.
+            </li>
+            <li>
+              <strong>Why Brier matters here:</strong> calibrated risk probabilities let screening
+              tools set a ~90% sensitivity cutoff instead of a bare yes/no guess.
+            </li>
+            <li>
+              <strong>Rounds closer vs average Brier:</strong> one overconfident miss penalizes your
+              average quadratically, so the two tallies can disagree.
+            </li>
+          </ul>
+        </div>
+
         <div className="flex flex-wrap gap-3">
           <button
             type="button"
@@ -551,7 +570,7 @@ export function HealthChallenge({
                 </div>
                 <p className="col-span-2 type-label-sm text-ink-muted border-t border-ink/30 pt-1.5">
                   Brier {revealed.userBrier.toFixed(2)} vs {revealed.modelBrier.toFixed(2)} (lower
-                  wins)
+                  wins · 0.00 = perfect, 0.25 = 50/50 flip; confident misses cost quadratically)
                 </p>
               </div>
 

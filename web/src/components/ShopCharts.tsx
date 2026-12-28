@@ -5,6 +5,8 @@ import type {
   ShopColdStartChart,
   ShopCoverageChart,
   ShopDatasetKey,
+  ShopDiscoveryVsRepeatChart,
+  ShopLearningCurveChart,
   ShopNdcgChart,
   ShopPopularityBiasChart,
 } from "../lib/types";
@@ -14,6 +16,8 @@ interface ShopChartsProps {
   coverage: ShopCoverageChart;
   coldStart: ShopColdStartChart;
   popularityBias: ShopPopularityBiasChart;
+  learningCurve: ShopLearningCurveChart;
+  discoveryVsRepeat: ShopDiscoveryVsRepeatChart;
 }
 
 const LABELS: Record<ShopDatasetKey, string> = {
@@ -46,7 +50,7 @@ function BarRow({
       </div>
       <div className="w-full h-3 border border-ink bg-paper">
         <div
-          className={emphasis ? "h-full bg-home" : "h-full bg-ink"}
+          className={emphasis ? "h-full bg-home bar-fill" : "h-full bg-ink bar-fill"}
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -54,16 +58,28 @@ function BarRow({
   );
 }
 
-export function ShopCharts({ ndcg, coverage, coldStart, popularityBias }: ShopChartsProps) {
+export function ShopCharts({
+  ndcg,
+  coverage,
+  coldStart,
+  popularityBias,
+  learningCurve,
+  discoveryVsRepeat,
+}: ShopChartsProps) {
   const [ds, setDs] = useState<ShopDatasetKey>("retail");
 
   const ndcgRows = ndcg[ds];
   const covRows = coverage[ds];
   const csRows = coldStart[ds];
   const biasRows = popularityBias[ds];
+  const lcRows = learningCurve[ds];
+  const drRows = discoveryVsRepeat[ds];
 
   const maxNdcg = Math.max(...ndcgRows.map((r) => r.ndcg_at_10), 0.01);
   const maxCs = Math.max(...csRows.map((r) => r.ndcg_at_10), 0.01);
+  const maxLc = Math.max(...lcRows.map((r) => r.ndcg_at_10), 0.01);
+  const maxDr = Math.max(...drRows.flatMap((r) => [r.discovery_ndcg, r.repeat_ndcg]), 0.01);
+  const lcModels = Array.from(new Set(lcRows.map((r) => r.model)));
 
   // Scatter coords for accuracy vs coverage
   const w = 320;
@@ -299,6 +315,72 @@ export function ShopCharts({ ndcg, coverage, coldStart, popularityBias }: ShopCh
               ))}
             </tbody>
           </table>
+        </div>
+      </section>
+
+      {/* 5. Learning curve */}
+      <section className="space-y-3 border-t border-ink pt-4">
+        <div>
+          <h2 className="type-label-lg text-ink">
+            5. Learning curve — Discovery NDCG@10 vs history fraction ({LABELS[ds]})
+          </h2>
+          <p className="text-ink-muted">
+            How Discovery NDCG@10 changes as more historical interaction events are retained (20% to
+            100% of training history).
+          </p>
+        </div>
+        <div className="border border-ink p-3 space-y-4">
+          {lcModels.map((modelName) => {
+            const pts = lcRows.filter((r) => r.model === modelName);
+            return (
+              <div key={modelName} className="space-y-1.5">
+                <p className="type-label-md text-ink">{modelName}</p>
+                {pts.map((p) => (
+                  <BarRow
+                    key={`${modelName}-${p.fraction}`}
+                    label={`${Math.round(p.fraction * 100)}% history (${p.events.toLocaleString()} events)`}
+                    value={p.ndcg_at_10}
+                    max={maxLc}
+                    formatted={`${p.ndcg_at_10.toFixed(4)} NDCG | ${(p.coverage_at_10 * 100).toFixed(1)}% cov`}
+                    emphasis={modelName.includes("XGBoost") || p.fraction >= 0.99}
+                  />
+                ))}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 6. Discovery vs Repeat-Inclusive NDCG@10 */}
+      <section className="space-y-3 border-t border-ink pt-4">
+        <div>
+          <h2 className="type-label-lg text-ink">
+            6. New-item discovery vs repeat-inclusive NDCG@10 — {LABELS[ds]} (test)
+          </h2>
+          <p className="text-ink-muted">
+            Comparing strict new-item discovery (items the shopper has never bought before) against
+            repeat-inclusive ranking (which also credits re-purchases).
+          </p>
+        </div>
+        <div className="border border-ink p-3 space-y-3">
+          {drRows.map((r) => (
+            <div key={r.model} className="space-y-1.5 border-b last:border-b-0 border-ink/30 pb-2.5 last:pb-0">
+              <p className="type-label-md text-ink">{r.model}</p>
+              <BarRow
+                label="Discovery NDCG@10 (new items only)"
+                value={r.discovery_ndcg}
+                max={maxDr}
+                formatted={r.discovery_ndcg.toFixed(4)}
+                emphasis
+              />
+              <BarRow
+                label="Repeat-inclusive NDCG@10"
+                value={r.repeat_ndcg}
+                max={maxDr}
+                formatted={r.repeat_ndcg.toFixed(4)}
+              />
+            </div>
+          ))}
         </div>
       </section>
     </div>

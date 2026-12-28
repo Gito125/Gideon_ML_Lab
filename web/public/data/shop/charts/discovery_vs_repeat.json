@@ -1,0 +1,67 @@
+{
+  "meta": {
+    "project": "03_ShopML",
+    "model_name": "All models",
+    "phase": "1, 2 & 3",
+    "dataset_label": "Online retail, Beauty & Appliances",
+    "git_commit": "d7f50dd",
+    "generated_at_utc": "2026-12-28T08:59:10.569883+00:00",
+    "source_files": [
+      "03_ShopML/reports/generated/model_leaderboard_all_phases.csv",
+      "03_ShopML/reports/generated/cold_start_and_bias_audit_phase1.csv",
+      "03_ShopML/reports/generated/cold_start_and_bias_audit_phase2.csv",
+      "03_ShopML/reports/generated/cold_start_and_bias_audit_phase3.csv"
+    ]
+  },
+  "retail": [
+    {
+      "model": "Global Popularity",
+      "discovery_ndcg": 0.03845,
+      "repeat_ndcg": 0.1007
+    },
+    {
+      "model": "Cosine User-User CF",
+      "discovery_ndcg": 0.07612,
+      "repeat_ndcg": 0.2756
+    },
+    {
+      "model": "Two-Stage XGBoost Hybrid LTR",
+      "discovery_ndcg": 0.12017,
+      "repeat_ndcg": 0.29022
+    }
+  ],
+  "beauty": [
+    {
+      "model": "Global Popularity",
+      "discovery_ndcg": 0.00072,
+      "repeat_ndcg": 0.00066
+    },
+    {
+      "model": "Time-Decayed Trending",
+      "discovery_ndcg": 0.00827,
+      "repeat_ndcg": 0.00767
+    },
+    {
+      "model": "Two-Stage XGBoost Hybrid LTR",
+      "discovery_ndcg": 0.03423,
+      "repeat_ndcg": 0.0298
+    }
+  ],
+  "appliances": [
+    {
+      "model": "Global Popularity",
+      "discovery_ndcg": 0.01074,
+      "repeat_ndcg": 0.01019
+    },
+    {
+      "model": "Implicit ALS Matrix Factorization",
+      "discovery_ndcg": 0.02887,
+      "repeat_ndcg": 0.02669
+    },
+    {
+      "model": "Two-Stage XGBoost Hybrid LTR",
+      "discovery_ndcg": 0.04388,
+      "repeat_ndcg": 0.03826
+    }
+  ]
+}

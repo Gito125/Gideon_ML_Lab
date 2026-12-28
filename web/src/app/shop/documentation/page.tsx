@@ -5,6 +5,8 @@ import { ShopCharts } from "../../../components/ShopCharts";
 import type {
   ShopColdStartChart,
   ShopCoverageChart,
+  ShopDiscoveryVsRepeatChart,
+  ShopLearningCurveChart,
   ShopNdcgChart,
   ShopPopularityBiasChart,
   ShopSummaryFile,
@@ -21,6 +23,8 @@ export default function ShopDocumentationPage() {
   const coverage = readJson<ShopCoverageChart>("charts/accuracy_vs_coverage.json");
   const coldStart = readJson<ShopColdStartChart>("charts/cold_start.json");
   const popularityBias = readJson<ShopPopularityBiasChart>("charts/popularity_bias.json");
+  const learningCurve = readJson<ShopLearningCurveChart>("charts/learning_curve.json");
+  const discoveryVsRepeat = readJson<ShopDiscoveryVsRepeatChart>("charts/discovery_vs_repeat.json");
 
   const r = summary.datasets.retail;
   const b = summary.datasets.beauty;
@@ -158,6 +162,8 @@ export default function ShopDocumentationPage() {
           coverage={coverage}
           coldStart={coldStart}
           popularityBias={popularityBias}
+          learningCurve={learningCurve}
+          discoveryVsRepeat={discoveryVsRepeat}
         />
       </div>
     </DossierShell>

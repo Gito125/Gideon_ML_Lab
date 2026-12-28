@@ -66,14 +66,14 @@ export function DossierShell({
   return (
     <div className="min-h-screen bg-desk text-paper px-3 py-3 md:py-6 flex flex-col items-center">
       {/* Top desk bar */}
-      <header className="on-desk w-full max-w-[1040px] flex items-center justify-between gap-2 pb-2 text-paper">
+      <header className="on-desk w-full max-w-[1040px] flex flex-wrap items-center justify-between gap-x-2 gap-y-0 pb-2 text-paper">
         <Link
           href="/"
           className="type-label-lg inline-flex items-center min-h-[44px] pr-2 hover:underline shrink-0"
         >
           GIDEON ML LAB
         </Link>
-        <nav aria-label="Primary" className="flex items-center gap-3 md:gap-4">
+        <nav aria-label="Primary" className="flex flex-wrap items-center gap-x-3 md:gap-x-4 gap-y-0">
           <Link
             href="/football"
             className={`type-label-md inline-flex items-center min-h-[44px] hover:underline ${
@@ -190,7 +190,7 @@ export function DossierShell({
           </div>
         )}
 
-        <div className="p-3 md:p-6">{children}</div>
+        <div className="p-3 md:p-6 dossier-enter">{children}</div>
       </main>
 
       {/* Footer on desk */}

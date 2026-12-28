@@ -269,6 +269,24 @@ export function FootballChallenge({ summary, onExitToSimulate }: FootballChallen
           </p>
         </div>
 
+        <div className="border border-ink p-3 space-y-1.5 text-ink">
+          <p className="type-label-sm text-ink-muted">HOW TO READ THIS SCORE</p>
+          <ul className="list-disc pl-5 space-y-1 type-label-sm">
+            <li>
+              <strong>Scale:</strong> 0.000 is perfect; 0.667 is a blind 33/33/33 guess. Lower is
+              better.
+            </li>
+            <li>
+              <strong>Why Brier matters:</strong> confident wrong calls cost quadratically, so the
+              score rewards honest probabilities that hold up across a 380-match season simulation.
+            </li>
+            <li>
+              <strong>Rounds won vs average Brier:</strong> winning 3 narrow rounds can still lose
+              on average if one confident call misses badly.
+            </li>
+          </ul>
+        </div>
+
         <div className="flex flex-wrap gap-3">
           <button
             type="button"
@@ -518,7 +536,8 @@ export function FootballChallenge({ summary, onExitToSimulate }: FootballChallen
                 </div>
                 <p className="col-span-2 type-label-sm text-ink-muted border-t border-ink/30 pt-1.5">
                   Brier {revealed.userBrier.toFixed(2)} vs {revealed.modelBrier.toFixed(2)} (lower
-                  wins)
+                  wins · 0.00 = perfect, 0.67 = blind 33/33/33 guess; confident misses cost
+                  quadratically)
                 </p>
               </div>
 

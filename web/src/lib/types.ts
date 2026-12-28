@@ -542,4 +542,80 @@ export interface ShopPopularityBiasChart {
   appliances: Array<{ model_name: string; coverage_at_10: number; exposure_gini: number; long_tail_share: number }>;
 }
 
+/* ---------- Additional Documentation Charts ---------- */
+
+export interface FootballMatchweekRaceChart {
+  meta: ExportMeta;
+  points: Array<{
+    matchday: number;
+    n_matches: number;
+    champion_ll: number;
+    bookmaker_ll: number;
+    prior_ll: number;
+  }>;
+}
+
+export interface FootballOutcomeMixChart {
+  meta: ExportMeta;
+  rows: Array<{
+    outcome: string;
+    actual_pct: number;
+    avg_prob_pct: number;
+    argmax_pct: number;
+  }>;
+}
+
+export interface HealthLearningCurveChart {
+  meta: ExportMeta;
+  clinic: Array<{
+    model: string;
+    train_fraction: number;
+    n_train: number;
+    roc_auc: number;
+    pr_auc: number;
+    brier: number;
+  }>;
+  survey: Array<{
+    model: string;
+    train_fraction: number;
+    n_train: number;
+    roc_auc: number;
+    pr_auc: number;
+    brier: number;
+  }>;
+}
+
+export interface HealthWhatIfChart {
+  meta: ExportMeta;
+  clinic: Array<{
+    key: string;
+    label: string;
+    risk_pct: number;
+    abs_change_pp: number;
+    cutoff_pct: number;
+  }>;
+  survey: Array<{
+    key: string;
+    label: string;
+    risk_pct: number;
+    abs_change_pp: number;
+    cutoff_pct: number;
+  }>;
+}
+
+export interface ShopLearningCurveChart {
+  meta: ExportMeta;
+  retail: Array<{ model: string; fraction: number; events: number; ndcg_at_10: number; coverage_at_10: number }>;
+  beauty: Array<{ model: string; fraction: number; events: number; ndcg_at_10: number; coverage_at_10: number }>;
+  appliances: Array<{ model: string; fraction: number; events: number; ndcg_at_10: number; coverage_at_10: number }>;
+}
+
+export interface ShopDiscoveryVsRepeatChart {
+  meta: ExportMeta;
+  retail: Array<{ model: string; discovery_ndcg: number; repeat_ndcg: number }>;
+  beauty: Array<{ model: string; discovery_ndcg: number; repeat_ndcg: number }>;
+  appliances: Array<{ model: string; discovery_ndcg: number; repeat_ndcg: number }>;
+}
+
+
 

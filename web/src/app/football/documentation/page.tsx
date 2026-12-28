@@ -5,12 +5,16 @@ import {
   CrossPhaseSection,
   FeatureImportanceSection,
   LeagueTableSection,
+  MatchweekRaceSection,
   ModelComparisonSection,
+  OutcomeMixSection,
   ReliabilitySection,
 } from "../../../components/FootballCharts";
 import type {
   CrossPhaseChart,
   FeatureImportanceChart,
+  FootballMatchweekRaceChart,
+  FootballOutcomeMixChart,
   FootballSummaryFile,
   LeagueTableChart,
   ModelComparisonChart,
@@ -29,6 +33,8 @@ export default function FootballDocumentationPage() {
   const leagueTable = readJson<LeagueTableChart>("charts/league_table.json");
   const featureImportance = readJson<FeatureImportanceChart>("charts/feature_importance.json");
   const crossPhase = readJson<CrossPhaseChart>("charts/cross_phase.json");
+  const matchweekRace = readJson<FootballMatchweekRaceChart>("charts/matchweek_race.json");
+  const outcomeMix = readJson<FootballOutcomeMixChart>("charts/outcome_mix.json");
   const h = summary.headline;
 
   return (
@@ -170,12 +176,14 @@ export default function FootballDocumentationPage() {
           </dl>
         </section>
 
-        {/* All 5 paper-style charts */}
+        {/* All 7 paper-style charts */}
         <ModelComparisonSection data={modelComparison} />
         <ReliabilitySection data={reliability} />
         <LeagueTableSection data={leagueTable} />
         <FeatureImportanceSection data={featureImportance} />
         <CrossPhaseSection data={crossPhase} />
+        <MatchweekRaceSection data={matchweekRace} />
+        <OutcomeMixSection data={outcomeMix} />
       </div>
     </DossierShell>
   );

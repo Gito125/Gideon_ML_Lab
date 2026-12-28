@@ -4,8 +4,8 @@
     "model_name": "Ensemble: Stacking (Time-OOF)",
     "phase": 3,
     "dataset_label": "20 Seasons (2006-07 to 2025-26)",
-    "git_commit": "ed09af4",
-    "generated_at_utc": "2026-12-27T18:39:41.635245+00:00",
+    "git_commit": "d7f50dd",
+    "generated_at_utc": "2026-12-28T08:58:38.723887+00:00",
     "source_files": [
       "01_EPL_Predictor/reports/generated/test_finalists_summary.json",
       "01_EPL_Predictor/reports/generated/cross_phase_comparison.csv",

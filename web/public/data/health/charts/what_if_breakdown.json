@@ -1,0 +1,95 @@
+{
+  "meta": {
+    "project": "02_HealthML",
+    "model_name": "Champions",
+    "phase": "1 & 2",
+    "dataset_label": "Clinic exam & Health survey",
+    "git_commit": "d7f50dd",
+    "generated_at_utc": "2026-12-28T08:59:02.423104+00:00",
+    "source_files": [
+      "02_HealthML/reports/generated/what_if_simulation_phase1.csv",
+      "02_HealthML/reports/generated/what_if_simulation_phase2.csv"
+    ]
+  },
+  "clinic": [
+    {
+      "key": "0_baseline",
+      "label": "Baseline Profile (Current Measurements)",
+      "risk_pct": 87.85,
+      "abs_change_pp": 0.0,
+      "cutoff_pct": 26.5
+    },
+    {
+      "key": "1_lifestyle",
+      "label": "Lifestyle: Non-Smoking, No Alcohol, Regular Activity",
+      "risk_pct": 87.34,
+      "abs_change_pp": -0.51,
+      "cutoff_pct": 26.5
+    },
+    {
+      "key": "2_weight",
+      "label": "Weight Target: Healthy BMI (Weight -> 71.1 kg)",
+      "risk_pct": 88.43,
+      "abs_change_pp": 0.57,
+      "cutoff_pct": 26.5
+    },
+    {
+      "key": "3_lipids_glucose",
+      "label": "Metabolic Target: Normal Cholesterol and Glucose Tiers",
+      "risk_pct": 86.21,
+      "abs_change_pp": -1.64,
+      "cutoff_pct": 26.5
+    },
+    {
+      "key": "4_blood_pressure",
+      "label": "Hemodynamic Target: Normotensive BP (118/76 mm Hg)",
+      "risk_pct": 78.46,
+      "abs_change_pp": -9.39,
+      "cutoff_pct": 26.5
+    },
+    {
+      "key": "5_combined_all",
+      "label": "Combined Modifiable Profile (All Targets Together)",
+      "risk_pct": 38.2,
+      "abs_change_pp": -49.66,
+      "cutoff_pct": 26.5
+    }
+  ],
+  "survey": [
+    {
+      "key": "0_baseline",
+      "label": "Baseline Profile (Current Measurements)",
+      "risk_pct": 47.19,
+      "abs_change_pp": 0.0,
+      "cutoff_pct": 6.0
+    },
+    {
+      "key": "1_lifestyle",
+      "label": "Lifestyle: Non-Smoking, Active, Daily Fruit & Vegetables",
+      "risk_pct": 43.85,
+      "abs_change_pp": -3.33,
+      "cutoff_pct": 6.0
+    },
+    {
+      "key": "2_bmi",
+      "label": "Weight Target: Healthy BMI (23.5 kg/m^2)",
+      "risk_pct": 48.68,
+      "abs_change_pp": 1.49,
+      "cutoff_pct": 6.0
+    },
+    {
+      "key": "3_bp_chol",
+      "label": "Cardiometabolic Target: Controlled BP and Cholesterol",
+      "risk_pct": 30.82,
+      "abs_change_pp": -16.37,
+      "cutoff_pct": 6.0
+    },
+    {
+      "key": "4_combined_all",
+      "label": "Combined Modifiable Profile (All Targets Together)",
+      "risk_pct": 25.51,
+      "abs_change_pp": -21.67,
+      "cutoff_pct": 6.0
+    }
+  ]
+}

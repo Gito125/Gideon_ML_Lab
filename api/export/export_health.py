@@ -309,23 +309,33 @@ def main() -> None:
                     "result": res,
                 }
             )
-        # Add one deterministic combined-modifiable counterfactual on DEMO-HIGH
+        # Add deterministic single-factor and combined counterfactuals on DEMO-HIGH
         high = [d for d in info["demos"] if d["patient_id"] == "DEMO-HIGH"][0]
-        cf_fields = {k: high[k] for k in (CLINIC_RANGES if ds_key == "clinic" else SURVEY_RANGES)}
+        base_high = {k: high[k] for k in (CLINIC_RANGES if ds_key == "clinic" else SURVEY_RANGES)}
         if ds_key == "clinic":
-            cf_fields.update({"ap_hi": 118.0, "ap_lo": 76.0, "cholesterol": 1, "gluc": 1, "weight": 71.1, "smoke": 0, "alco": 0, "active": 1})
-            cf_label = "High-risk profile with normotensive BP, normal lipids, healthy BMI & active"
+            extra_scenarios = [
+                ("demo-high-bp", "High-risk profile: normotensive BP only (118/76)", {"ap_hi": 118.0, "ap_lo": 76.0}),
+                ("demo-high-lipids", "High-risk profile: normal cholesterol & glucose only", {"cholesterol": 1, "gluc": 1}),
+                ("demo-high-bp-lipids", "High-risk profile: normotensive BP + normal lipids/glucose", {"ap_hi": 118.0, "ap_lo": 76.0, "cholesterol": 1, "gluc": 1}),
+                ("demo-high-combined", "High-risk profile: all modifiable targets together", {"ap_hi": 118.0, "ap_lo": 76.0, "cholesterol": 1, "gluc": 1, "weight": 71.1, "smoke": 0, "alco": 0, "active": 1}),
+            ]
         else:
-            cf_fields.update({"high_bp": 0, "high_chol": 0, "bmi": 24.0, "smoker": 0, "phys_activity": 1, "gen_hlth": 2})
-            cf_label = "High-risk profile with normal BP/chol, BMI 24, non-smoker & active"
-        cf_res = engine.predict(ds_key, cf_fields)
-        examples_by_dataset[ds_key].append(
-            {
-                "id": "demo-high-combined",
-                "label": cf_label,
-                "result": cf_res,
-            }
-        )
+            extra_scenarios = [
+                ("demo-high-bp", "High-risk profile: normal BP & cholesterol only", {"high_bp": 0, "high_chol": 0}),
+                ("demo-high-lifestyle", "High-risk profile: non-smoker & physically active only", {"smoker": 0, "phys_activity": 1}),
+                ("demo-high-genhlth", "High-risk profile: BMI 24 & very good general health", {"bmi": 24.0, "gen_hlth": 2}),
+                ("demo-high-combined", "High-risk profile: all modifiable targets together", {"high_bp": 0, "high_chol": 0, "bmi": 24.0, "smoker": 0, "phys_activity": 1, "gen_hlth": 2}),
+            ]
+        for ex_id, ex_label, overrides in extra_scenarios:
+            cf_fields = dict(base_high)
+            cf_fields.update(overrides)
+            examples_by_dataset[ds_key].append(
+                {
+                    "id": ex_id,
+                    "label": ex_label,
+                    "result": engine.predict(ds_key, cf_fields),
+                }
+            )
 
     _write_json(
         OUT_DIR / "examples.json",
@@ -446,7 +456,70 @@ def main() -> None:
             "survey": _read_fairness(2),
         },
     )
-    print("[OK] charts/*.json (4 charts)")
+
+    # 5. learning_curve.json
+    def _read_lc(phase_num: int) -> list[dict[str, Any]]:
+        df = pd.read_csv(HEALTH_ROOT / f"reports/generated/learning_curve_phase{phase_num}.csv")
+        return [
+            {
+                "model": str(r["display_name"]),
+                "train_fraction": round(float(r["train_fraction"]), 2),
+                "n_train": int(r["n_train_patients"]),
+                "roc_auc": round(float(r["test_roc_auc"]), 5),
+                "pr_auc": round(float(r["test_pr_auc"]), 5),
+                "brier": round(float(r["test_brier"]), 5),
+            }
+            for _, r in df.iterrows()
+        ]
+
+    _write_json(
+        CHARTS_DIR / "learning_curve.json",
+        {
+            "meta": _meta(
+                [
+                    "02_HealthML/reports/generated/learning_curve_phase1.csv",
+                    "02_HealthML/reports/generated/learning_curve_phase2.csv",
+                ],
+                model_name="Learning curve models",
+                phase="1 & 2",
+                dataset_label="Clinic exam & Health survey",
+            ),
+            "clinic": _read_lc(1),
+            "survey": _read_lc(2),
+        },
+    )
+
+    # 6. what_if_breakdown.json
+    def _read_whatif(phase_num: int) -> list[dict[str, Any]]:
+        df = pd.read_csv(HEALTH_ROOT / f"reports/generated/what_if_simulation_phase{phase_num}.csv")
+        return [
+            {
+                "key": str(r["scenario_key"]),
+                "label": str(r["scenario_label"]),
+                "risk_pct": round(float(r["predicted_risk_pct"]), 2),
+                "abs_change_pp": round(float(r["abs_change_pp"]), 2),
+                "cutoff_pct": round(float(r["screening_threshold_pct"]), 1),
+            }
+            for _, r in df.iterrows()
+        ]
+
+    _write_json(
+        CHARTS_DIR / "what_if_breakdown.json",
+        {
+            "meta": _meta(
+                [
+                    "02_HealthML/reports/generated/what_if_simulation_phase1.csv",
+                    "02_HealthML/reports/generated/what_if_simulation_phase2.csv",
+                ],
+                model_name="Champions",
+                phase="1 & 2",
+                dataset_label="Clinic exam & Health survey",
+            ),
+            "clinic": _read_whatif(1),
+            "survey": _read_whatif(2),
+        },
+    )
+    print("[OK] charts/*.json (6 charts)")
     print("[DONE] All HealthML static JSON exports written to", OUT_DIR)
 
 
