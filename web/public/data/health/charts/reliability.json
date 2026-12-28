@@ -1,0 +1,138 @@
+{
+  "meta": {
+    "project": "02_HealthML",
+    "model_name": "Champions",
+    "phase": "1 & 2",
+    "dataset_label": "Clinic exam & Health survey",
+    "git_commit": "bc9237e",
+    "generated_at_utc": "2026-12-27T19:12:39.297802+00:00",
+    "source_files": [
+      "02_HealthML/models/champion_phase1.joblib",
+      "02_HealthML/models/champion_phase2.joblib"
+    ]
+  },
+  "clinic": {
+    "ece": 0.01082,
+    "bins": [
+      {
+        "bin": "0-10%",
+        "mean_pred": 0.0792,
+        "empirical_freq": 0.0539,
+        "count": 408
+      },
+      {
+        "bin": "10-20%",
+        "mean_pred": 0.1495,
+        "empirical_freq": 0.158,
+        "count": 1766
+      },
+      {
+        "bin": "20-30%",
+        "mean_pred": 0.2506,
+        "empirical_freq": 0.2658,
+        "count": 1998
+      },
+      {
+        "bin": "30-40%",
+        "mean_pred": 0.3511,
+        "empirical_freq": 0.3295,
+        "count": 1936
+      },
+      {
+        "bin": "40-50%",
+        "mean_pred": 0.4455,
+        "empirical_freq": 0.4566,
+        "count": 1430
+      },
+      {
+        "bin": "50-60%",
+        "mean_pred": 0.5493,
+        "empirical_freq": 0.5435,
+        "count": 1137
+      },
+      {
+        "bin": "60-70%",
+        "mean_pred": 0.6457,
+        "empirical_freq": 0.6596,
+        "count": 664
+      },
+      {
+        "bin": "70-80%",
+        "mean_pred": 0.7601,
+        "empirical_freq": 0.7603,
+        "count": 726
+      },
+      {
+        "bin": "80-90%",
+        "mean_pred": 0.844,
+        "empirical_freq": 0.839,
+        "count": 3640
+      },
+      {
+        "bin": "90-100%",
+        "mean_pred": 0.901,
+        "empirical_freq": 0.0,
+        "count": 1
+      }
+    ]
+  },
+  "survey": {
+    "ece": 0.00076,
+    "bins": [
+      {
+        "bin": "0-10%",
+        "mean_pred": 0.0297,
+        "empirical_freq": 0.0299,
+        "count": 30234
+      },
+      {
+        "bin": "10-20%",
+        "mean_pred": 0.1449,
+        "empirical_freq": 0.1446,
+        "count": 7288
+      },
+      {
+        "bin": "20-30%",
+        "mean_pred": 0.2439,
+        "empirical_freq": 0.2445,
+        "count": 4057
+      },
+      {
+        "bin": "30-40%",
+        "mean_pred": 0.3468,
+        "empirical_freq": 0.3443,
+        "count": 2280
+      },
+      {
+        "bin": "40-50%",
+        "mean_pred": 0.4445,
+        "empirical_freq": 0.4439,
+        "count": 1248
+      },
+      {
+        "bin": "50-60%",
+        "mean_pred": 0.5435,
+        "empirical_freq": 0.5272,
+        "count": 552
+      },
+      {
+        "bin": "60-70%",
+        "mean_pred": 0.6413,
+        "empirical_freq": 0.6734,
+        "count": 199
+      },
+      {
+        "bin": "70-80%",
+        "mean_pred": 0.7274,
+        "empirical_freq": 0.7222,
+        "count": 36
+      },
+      {
+        "bin": "80-90%",
+        "mean_pred": 0.8121,
+        "empirical_freq": 1.0,
+        "count": 1
+      }
+    ]
+  }
+}

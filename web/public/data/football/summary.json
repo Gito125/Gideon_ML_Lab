@@ -1,0 +1,190 @@
+{
+  "meta": {
+    "project": "01_EPL_Predictor",
+    "model_name": "Ensemble: Stacking (Time-OOF)",
+    "phase": 3,
+    "dataset_label": "20 Seasons (2006-07 to 2025-26)",
+    "git_commit": "ed09af4",
+    "generated_at_utc": "2026-12-27T18:39:41.635245+00:00",
+    "source_files": [
+      "01_EPL_Predictor/reports/generated/test_finalists_summary.json",
+      "01_EPL_Predictor/reports/generated/cross_phase_comparison.csv",
+      "01_EPL_Predictor/reports/generated/monte_carlo_summary_phase3_v1.json",
+      "01_EPL_Predictor/reports/generated/feature_schema_summary.json"
+    ]
+  },
+  "headline": {
+    "champion_name": "Ensemble: Stacking (Time-OOF)",
+    "test_season": "2025-26",
+    "n_test_matches": 380,
+    "n_total_matches": 7600,
+    "n_features": 147,
+    "test_log_loss": 1.02559,
+    "test_brier": 0.61713,
+    "test_ece": 0.03935,
+    "test_accuracy": 0.47105,
+    "val_log_loss": 0.96806,
+    "temperature": 1.0237,
+    "runner_up": {
+      "name": "XGBoost",
+      "test_log_loss": 1.03752,
+      "test_brier": 0.62339
+    },
+    "bookmaker": {
+      "test_log_loss": 1.01525,
+      "test_brier": 0.61002,
+      "test_ece": 0.04001
+    },
+    "prior_floor": {
+      "test_log_loss": 1.08196,
+      "test_brier": 0.65505,
+      "test_ece": 0.01994
+    },
+    "equal_thirds_brier": 0.66667,
+    "monte_carlo": {
+      "n_sims": 10000,
+      "points_mae": 6.33,
+      "rank_spearman": 0.803
+    }
+  },
+  "clubs": [
+    {
+      "team": "Arsenal",
+      "elo": 1729.8,
+      "form_pts5": 2.4
+    },
+    {
+      "team": "Aston Villa",
+      "elo": 1556.5,
+      "form_pts5": 1.4
+    },
+    {
+      "team": "Bournemouth",
+      "elo": 1591.3,
+      "form_pts5": 2.2
+    },
+    {
+      "team": "Brentford",
+      "elo": 1531.5,
+      "form_pts5": 1.0
+    },
+    {
+      "team": "Brighton & Hove Albion",
+      "elo": 1560.2,
+      "form_pts5": 1.4
+    },
+    {
+      "team": "Burnley",
+      "elo": 1318.7,
+      "form_pts5": 0.2
+    },
+    {
+      "team": "Chelsea",
+      "elo": 1526.4,
+      "form_pts5": 0.8
+    },
+    {
+      "team": "Crystal Palace",
+      "elo": 1484.3,
+      "form_pts5": 0.4
+    },
+    {
+      "team": "Everton",
+      "elo": 1505.3,
+      "form_pts5": 0.4
+    },
+    {
+      "team": "Fulham",
+      "elo": 1496.2,
+      "form_pts5": 1.0
+    },
+    {
+      "team": "Leeds United",
+      "elo": 1524.8,
+      "form_pts5": 2.2
+    },
+    {
+      "team": "Liverpool",
+      "elo": 1593.2,
+      "form_pts5": 1.4
+    },
+    {
+      "team": "Manchester City",
+      "elo": 1728.2,
+      "form_pts5": 2.2
+    },
+    {
+      "team": "Manchester United",
+      "elo": 1616.9,
+      "form_pts5": 2.6
+    },
+    {
+      "team": "Newcastle United",
+      "elo": 1533.7,
+      "form_pts5": 1.4
+    },
+    {
+      "team": "Nottingham Forest",
+      "elo": 1531.7,
+      "form_pts5": 2.0
+    },
+    {
+      "team": "Sunderland",
+      "elo": 1477.7,
+      "form_pts5": 1.0
+    },
+    {
+      "team": "Tottenham Hotspur",
+      "elo": 1422.5,
+      "form_pts5": 1.6
+    },
+    {
+      "team": "West Ham United",
+      "elo": 1441.2,
+      "form_pts5": 0.8
+    },
+    {
+      "team": "Wolverhampton Wanderers",
+      "elo": 1351.2,
+      "form_pts5": 0.4
+    }
+  ],
+  "cutoff_date": "2026-05-24",
+  "pipeline_steps": [
+    {
+      "id": "01",
+      "label": "Raw data",
+      "detail": "OpenFootball + Football-Data (20 seasons, 7,600 matches)"
+    },
+    {
+      "id": "02",
+      "label": "Clean & validate",
+      "detail": "Canonical club names, date order, missing-value checks"
+    },
+    {
+      "id": "03",
+      "label": "Features (147)",
+      "detail": "Pre-match Elo, Championship priors, rolling form (3/5/10), attack/defense"
+    },
+    {
+      "id": "04",
+      "label": "Chronological split",
+      "detail": "Train 2006-24 (6,840) | Val 2024-25 (380) | Locked Test 2025-26 (380)"
+    },
+    {
+      "id": "05",
+      "label": "Models (14)",
+      "detail": "4 baselines, 7 classifiers, 3 time-OOF ensembles"
+    },
+    {
+      "id": "06",
+      "label": "Champion",
+      "detail": "Time-OOF Stacking (LogReg, GBoost, KNN, RF) + temperature 1.0237"
+    },
+    {
+      "id": "07",
+      "label": "Outputs",
+      "detail": "Calibrated H/D/A odds + 10,000-run Dixon-Coles Monte Carlo table"
+    }
+  ]
+}

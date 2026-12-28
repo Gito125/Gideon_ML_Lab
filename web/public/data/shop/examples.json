@@ -1,0 +1,2002 @@
+{
+  "meta": {
+    "project": "03_ShopML",
+    "model_name": "Two-Stage XGBoost Hybrid LTR",
+    "phase": "1, 2 & 3",
+    "dataset_label": "Online retail, Beauty & Appliances",
+    "git_commit": "46b84bc",
+    "generated_at_utc": "2026-12-28T08:16:11.840062+00:00",
+    "source_files": [
+      "03_ShopML/models/champion_phase1.joblib",
+      "03_ShopML/models/champion_phase2.joblib",
+      "03_ShopML/models/champion_phase3.joblib"
+    ]
+  },
+  "selection_rule": "Top 48 items by training popularity for browsing; 4 deterministic carts per dataset scored via ShopEngine.recommend().",
+  "retail": {
+    "catalog": [
+      {
+        "item_idx": 3812,
+        "title": "White Hanging Heart T-Light Holder",
+        "category": "Heart",
+        "price": 2.95
+      },
+      {
+        "item_idx": 1531,
+        "title": "Regency Cakestand 3 Tier",
+        "category": "Homeware & Gifts",
+        "price": 12.75
+      },
+      {
+        "item_idx": 3791,
+        "title": "Jumbo Bag Red Retrospot",
+        "category": "Bag",
+        "price": 1.95
+      },
+      {
+        "item_idx": 214,
+        "title": "Lunch Bag Red Retrospot",
+        "category": "Bag",
+        "price": 1.65
+      },
+      {
+        "item_idx": 545,
+        "title": "Pack Of 72 Retrospot Cake Cases",
+        "category": "Cake",
+        "price": 0.55
+      },
+      {
+        "item_idx": 3573,
+        "title": "Assorted Colour Bird Ornament",
+        "category": "Homeware & Gifts",
+        "price": 1.69
+      },
+      {
+        "item_idx": 2906,
+        "title": "Party Bunting",
+        "category": "Homeware & Gifts",
+        "price": 4.95
+      },
+      {
+        "item_idx": 1497,
+        "title": "Lunch Bag Suki Design",
+        "category": "Bag",
+        "price": 1.65
+      },
+      {
+        "item_idx": 561,
+        "title": "Strawberry Ceramic Trinket Box",
+        "category": "Box",
+        "price": 1.25
+      },
+      {
+        "item_idx": 216,
+        "title": "Lunch Bag Black Skull.",
+        "category": "Bag",
+        "price": 1.65
+      },
+      {
+        "item_idx": 981,
+        "title": "Home Building Block Word",
+        "category": "Homeware & Gifts",
+        "price": 5.95
+      },
+      {
+        "item_idx": 1496,
+        "title": "Lunch Bag Spaceboy Design",
+        "category": "Bag",
+        "price": 1.65
+      },
+      {
+        "item_idx": 1498,
+        "title": "Lunch Bag Pink Polkadot",
+        "category": "Bag",
+        "price": 1.65
+      },
+      {
+        "item_idx": 3679,
+        "title": "60 Teatime Fairy Cake Cases",
+        "category": "Cake",
+        "price": 0.55
+      },
+      {
+        "item_idx": 217,
+        "title": "Lunch Bag Cars Blue",
+        "category": "Bag",
+        "price": 1.65
+      },
+      {
+        "item_idx": 338,
+        "title": "Set/5 Red Retrospot Lid Glass Bowls",
+        "category": "Set",
+        "price": 2.95
+      },
+      {
+        "item_idx": 1500,
+        "title": "Jumbo Bag Pink Polkadot",
+        "category": "Bag",
+        "price": 1.95
+      },
+      {
+        "item_idx": 413,
+        "title": "Rex Cash+Carry Jumbo Shopper",
+        "category": "Homeware & Gifts",
+        "price": 0.95
+      },
+      {
+        "item_idx": 1273,
+        "title": "Retrospot Tea Set Ceramic 11 Pc",
+        "category": "Set",
+        "price": 4.95
+      },
+      {
+        "item_idx": 3174,
+        "title": "Wooden Frame Antique White",
+        "category": "Frame",
+        "price": 2.95
+      },
+      {
+        "item_idx": 1120,
+        "title": "Jumbo Storage Bag Suki",
+        "category": "Bag",
+        "price": 1.95
+      },
+      {
+        "item_idx": 1575,
+        "title": "Heart Of Wicker Large",
+        "category": "Heart",
+        "price": 2.95
+      },
+      {
+        "item_idx": 1574,
+        "title": "Heart Of Wicker Small",
+        "category": "Heart",
+        "price": 1.65
+      },
+      {
+        "item_idx": 442,
+        "title": "Set/20 Red Retrospot Paper Napkins",
+        "category": "Set",
+        "price": 0.85
+      },
+      {
+        "item_idx": 1519,
+        "title": "Jumbo Shopper Vintage Red Paisley",
+        "category": "Homeware & Gifts",
+        "price": 1.95
+      },
+      {
+        "item_idx": 3170,
+        "title": "Wooden Picture Frame White Finish",
+        "category": "Frame",
+        "price": 2.55
+      },
+      {
+        "item_idx": 1142,
+        "title": "Pack Of 60 Pink Paisley Cake Cases",
+        "category": "Cake",
+        "price": 0.55
+      },
+      {
+        "item_idx": 215,
+        "title": "Lunch Bag Woodland",
+        "category": "Bag",
+        "price": 1.65
+      },
+      {
+        "item_idx": 1564,
+        "title": "Natural Slate Heart Chalkboard",
+        "category": "Heart",
+        "price": 2.95
+      },
+      {
+        "item_idx": 963,
+        "title": "Red Hanging Heart T-Light Holder",
+        "category": "Heart",
+        "price": 2.95
+      },
+      {
+        "item_idx": 2944,
+        "title": "Doormat Union Flag",
+        "category": "Homeware & Gifts",
+        "price": 7.49
+      },
+      {
+        "item_idx": 1272,
+        "title": "Baking Set 9 Piece Retrospot",
+        "category": "Set",
+        "price": 4.95
+      },
+      {
+        "item_idx": 1328,
+        "title": "Small Popcorn Holder",
+        "category": "Holder",
+        "price": 0.85
+      },
+      {
+        "item_idx": 3793,
+        "title": "Jumbo Bag Strawberry",
+        "category": "Bag",
+        "price": 1.95
+      },
+      {
+        "item_idx": 982,
+        "title": "Love Building Block Word",
+        "category": "Homeware & Gifts",
+        "price": 5.95
+      },
+      {
+        "item_idx": 517,
+        "title": "Please One Person Metal Sign",
+        "category": "Sign",
+        "price": 2.1
+      },
+      {
+        "item_idx": 185,
+        "title": "Doormat Red Retrospot",
+        "category": "Homeware & Gifts",
+        "price": 7.95
+      },
+      {
+        "item_idx": 213,
+        "title": "Red Retrospot Charlotte Bag",
+        "category": "Bag",
+        "price": 0.85
+      },
+      {
+        "item_idx": 3792,
+        "title": "Jumbo Bag Baroque Black White",
+        "category": "Bag",
+        "price": 1.95
+      },
+      {
+        "item_idx": 1309,
+        "title": "Victorian Glass Hanging T-Light",
+        "category": "Light",
+        "price": 1.25
+      },
+      {
+        "item_idx": 515,
+        "title": "Gin + Tonic Diet Metal Sign",
+        "category": "Sign",
+        "price": 2.1
+      },
+      {
+        "item_idx": 1008,
+        "title": "Vintage Snap Cards",
+        "category": "Homeware & Gifts",
+        "price": 0.85
+      },
+      {
+        "item_idx": 1052,
+        "title": "Red Retrospot Cake Stand",
+        "category": "Cake",
+        "price": 10.95
+      },
+      {
+        "item_idx": 1225,
+        "title": "Paper Bunting Retrospot",
+        "category": "Homeware & Gifts",
+        "price": 2.95
+      },
+      {
+        "item_idx": 1212,
+        "title": "6 Ribbons Rustic Charm",
+        "category": "Homeware & Gifts",
+        "price": 1.65
+      },
+      {
+        "item_idx": 3848,
+        "title": "Hand Over The Chocolate Sign",
+        "category": "Sign",
+        "price": 2.1
+      },
+      {
+        "item_idx": 1282,
+        "title": "Feltcraft 6 Flower Friends",
+        "category": "Homeware & Gifts",
+        "price": 2.1
+      },
+      {
+        "item_idx": 1246,
+        "title": "Scottie Dog Hot Water Bottle",
+        "category": "Bottle",
+        "price": 4.95
+      }
+    ],
+    "carts": [
+      {
+        "id": "cart-1",
+        "label": "Single bestseller",
+        "cart_items": [
+          {
+            "item_idx": 3812,
+            "title": "White Hanging Heart T-Light Holder",
+            "category": "Heart",
+            "price": 2.95
+          }
+        ],
+        "result": {
+          "dataset": "retail",
+          "model_name": "Two-Stage XGBoost Hybrid LTR",
+          "cart_indices": [
+            3812
+          ],
+          "recommendations": [
+            {
+              "rank": 1,
+              "item_idx": 1896,
+              "title": "Candleholder Pink Hanging Heart",
+              "category": "Heart",
+              "price": 2.95,
+              "score": 8.7145
+            },
+            {
+              "rank": 2,
+              "item_idx": 963,
+              "title": "Red Hanging Heart T-Light Holder",
+              "category": "Heart",
+              "price": 2.95,
+              "score": 8.6101
+            },
+            {
+              "rank": 3,
+              "item_idx": 1574,
+              "title": "Heart Of Wicker Small",
+              "category": "Heart",
+              "price": 1.65,
+              "score": 8.2149
+            },
+            {
+              "rank": 4,
+              "item_idx": 1575,
+              "title": "Heart Of Wicker Large",
+              "category": "Heart",
+              "price": 2.95,
+              "score": 7.8078
+            },
+            {
+              "rank": 5,
+              "item_idx": 1564,
+              "title": "Natural Slate Heart Chalkboard",
+              "category": "Heart",
+              "price": 2.95,
+              "score": 7.6767
+            },
+            {
+              "rank": 6,
+              "item_idx": 1320,
+              "title": "Cream Heart Card Holder",
+              "category": "Heart",
+              "price": 3.95,
+              "score": 7.4236
+            },
+            {
+              "rank": 7,
+              "item_idx": 3174,
+              "title": "Wooden Frame Antique White",
+              "category": "Frame",
+              "price": 2.95,
+              "score": 7.3365
+            },
+            {
+              "rank": 8,
+              "item_idx": 3534,
+              "title": "Zinc Metal Heart Decoration",
+              "category": "Heart",
+              "price": 1.25,
+              "score": 7.288
+            }
+          ]
+        }
+      },
+      {
+        "id": "cart-2",
+        "label": "Two popular items",
+        "cart_items": [
+          {
+            "item_idx": 3812,
+            "title": "White Hanging Heart T-Light Holder",
+            "category": "Heart",
+            "price": 2.95
+          },
+          {
+            "item_idx": 214,
+            "title": "Lunch Bag Red Retrospot",
+            "category": "Bag",
+            "price": 1.65
+          }
+        ],
+        "result": {
+          "dataset": "retail",
+          "model_name": "Two-Stage XGBoost Hybrid LTR",
+          "cart_indices": [
+            3812,
+            214
+          ],
+          "recommendations": [
+            {
+              "rank": 1,
+              "item_idx": 217,
+              "title": "Lunch Bag Cars Blue",
+              "category": "Bag",
+              "price": 1.65,
+              "score": 8.8309
+            },
+            {
+              "rank": 2,
+              "item_idx": 1498,
+              "title": "Lunch Bag Pink Polkadot",
+              "category": "Bag",
+              "price": 1.65,
+              "score": 8.6249
+            },
+            {
+              "rank": 3,
+              "item_idx": 1496,
+              "title": "Lunch Bag Spaceboy Design",
+              "category": "Bag",
+              "price": 1.65,
+              "score": 8.5398
+            },
+            {
+              "rank": 4,
+              "item_idx": 216,
+              "title": "Lunch Bag Black Skull.",
+              "category": "Bag",
+              "price": 1.65,
+              "score": 8.4657
+            },
+            {
+              "rank": 5,
+              "item_idx": 1497,
+              "title": "Lunch Bag Suki Design",
+              "category": "Bag",
+              "price": 1.65,
+              "score": 8.3214
+            },
+            {
+              "rank": 6,
+              "item_idx": 2282,
+              "title": "Lunch Bag Apple Design",
+              "category": "Bag",
+              "price": 1.65,
+              "score": 7.7829
+            },
+            {
+              "rank": 7,
+              "item_idx": 215,
+              "title": "Lunch Bag Woodland",
+              "category": "Bag",
+              "price": 1.65,
+              "score": 7.7168
+            },
+            {
+              "rank": 8,
+              "item_idx": 2285,
+              "title": "Lunch Bag Vintage Doily",
+              "category": "Bag",
+              "price": 1.65,
+              "score": 7.6151
+            }
+          ]
+        }
+      },
+      {
+        "id": "cart-3",
+        "label": "Three-item basket",
+        "cart_items": [
+          {
+            "item_idx": 1531,
+            "title": "Regency Cakestand 3 Tier",
+            "category": "Homeware & Gifts",
+            "price": 12.75
+          },
+          {
+            "item_idx": 3573,
+            "title": "Assorted Colour Bird Ornament",
+            "category": "Homeware & Gifts",
+            "price": 1.69
+          },
+          {
+            "item_idx": 981,
+            "title": "Home Building Block Word",
+            "category": "Homeware & Gifts",
+            "price": 5.95
+          }
+        ],
+        "result": {
+          "dataset": "retail",
+          "model_name": "Two-Stage XGBoost Hybrid LTR",
+          "cart_indices": [
+            1531,
+            3573,
+            981
+          ],
+          "recommendations": [
+            {
+              "rank": 1,
+              "item_idx": 982,
+              "title": "Love Building Block Word",
+              "category": "Homeware & Gifts",
+              "price": 5.95,
+              "score": 8.5756
+            },
+            {
+              "rank": 2,
+              "item_idx": 488,
+              "title": "Painted Metal Pears Assorted",
+              "category": "Homeware & Gifts",
+              "price": 1.69,
+              "score": 8.2937
+            },
+            {
+              "rank": 3,
+              "item_idx": 1795,
+              "title": "Roses Regency Teacup And Saucer",
+              "category": "Homeware & Gifts",
+              "price": 2.95,
+              "score": 7.7813
+            },
+            {
+              "rank": 4,
+              "item_idx": 983,
+              "title": "Bath Building Block Word",
+              "category": "Homeware & Gifts",
+              "price": 5.95,
+              "score": 7.6853
+            },
+            {
+              "rank": 5,
+              "item_idx": 1793,
+              "title": "Green Regency Teacup And Saucer",
+              "category": "Homeware & Gifts",
+              "price": 2.95,
+              "score": 7.5431
+            },
+            {
+              "rank": 6,
+              "item_idx": 1255,
+              "title": "Welcome Wooden Block Letters",
+              "category": "Homeware & Gifts",
+              "price": 9.95,
+              "score": 7.4827
+            },
+            {
+              "rank": 7,
+              "item_idx": 2906,
+              "title": "Party Bunting",
+              "category": "Homeware & Gifts",
+              "price": 4.95,
+              "score": 7.368
+            },
+            {
+              "rank": 8,
+              "item_idx": 1794,
+              "title": "Pink Regency Teacup And Saucer",
+              "category": "Homeware & Gifts",
+              "price": 2.95,
+              "score": 7.185
+            }
+          ]
+        }
+      },
+      {
+        "id": "cart-4",
+        "label": "Mid-popularity pair",
+        "cart_items": [
+          {
+            "item_idx": 338,
+            "title": "Set/5 Red Retrospot Lid Glass Bowls",
+            "category": "Set",
+            "price": 2.95
+          },
+          {
+            "item_idx": 3170,
+            "title": "Wooden Picture Frame White Finish",
+            "category": "Frame",
+            "price": 2.55
+          }
+        ],
+        "result": {
+          "dataset": "retail",
+          "model_name": "Two-Stage XGBoost Hybrid LTR",
+          "cart_indices": [
+            338,
+            3170
+          ],
+          "recommendations": [
+            {
+              "rank": 1,
+              "item_idx": 3174,
+              "title": "Wooden Frame Antique White",
+              "category": "Frame",
+              "price": 2.95,
+              "score": 9.4534
+            },
+            {
+              "rank": 2,
+              "item_idx": 3171,
+              "title": "Wood 2 Drawer Cabinet White Finish",
+              "category": "Homeware & Gifts",
+              "price": 5.95,
+              "score": 8.6097
+            },
+            {
+              "rank": 3,
+              "item_idx": 3172,
+              "title": "Wood Black Board Ant White Finish",
+              "category": "Homeware & Gifts",
+              "price": 6.75,
+              "score": 7.9948
+            },
+            {
+              "rank": 4,
+              "item_idx": 3173,
+              "title": "Wood S/3 Cabinet Ant White Finish",
+              "category": "Homeware & Gifts",
+              "price": 7.95,
+              "score": 7.9541
+            },
+            {
+              "rank": 5,
+              "item_idx": 1861,
+              "title": "Photo Frame Cornice",
+              "category": "Frame",
+              "price": 2.95,
+              "score": 7.9107
+            },
+            {
+              "rank": 6,
+              "item_idx": 3791,
+              "title": "Jumbo Bag Red Retrospot",
+              "category": "Bag",
+              "price": 1.95,
+              "score": 7.7431
+            },
+            {
+              "rank": 7,
+              "item_idx": 3812,
+              "title": "White Hanging Heart T-Light Holder",
+              "category": "Heart",
+              "price": 2.95,
+              "score": 7.3436
+            },
+            {
+              "rank": 8,
+              "item_idx": 2173,
+              "title": "Large Antique White Photo Frame",
+              "category": "Frame",
+              "price": 7.9,
+              "score": 7.1741
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "beauty": {
+    "catalog": [
+      {
+        "item_idx": 1054,
+        "title": "Bior\u00e9 J-Beauty Makeup Removing Moisturizing Cleansing Jelly, Top Japane\u2026",
+        "category": "All Beauty",
+        "price": 11.95
+      },
+      {
+        "item_idx": 794,
+        "title": "Empty Amber Glass Spray Bottles - (4 Pack) 16 oz with Labels Refillable\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 1034,
+        "title": "Bouquet Garni Body Shower White Musk - Unique Fragrance Decanting Engin\u2026",
+        "category": "All Beauty",
+        "price": 13.99
+      },
+      {
+        "item_idx": 34,
+        "title": "Retinol Face Moisturizer Cream Natural Facial moisturizing Cream 1.76 O\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 1464,
+        "title": "Shakira Perfumes - Dance for Women - Long Lasting - Femenine, Charming\u2026",
+        "category": "All Beauty",
+        "price": 29.34
+      },
+      {
+        "item_idx": 692,
+        "title": "Gel Nail Polish Set, Glitter 6 Colors Gel Polish Kit Popular Nail Art D\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 670,
+        "title": "MD Complete Bright & Healthy Vitamin C+ Vitalizing Face Serum| with Vit\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 575,
+        "title": "Natwag Makeup Remover Pads,18 Pack 3.74 Inch Reusable Microfiber Cleans\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 600,
+        "title": "NATWAG Reusable Update Makeup Remover Cloths for Sensitive Skin - Micro\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 539,
+        "title": "3D Mink Eyelashes Natural Long Lashes 2 in 1 Self-adhesive Eyeliner Ins\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 677,
+        "title": "Nail Files 16 Pcs, Double Sided Emery Board Manicure Tools for Filing N\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 1190,
+        "title": "Boiess Colognes Poppy mint For Moms, Babies & Kids | Natural Eau de Col\u2026",
+        "category": "All Beauty",
+        "price": 22.9
+      },
+      {
+        "item_idx": 661,
+        "title": "Wonder4 Electric Callus Remover - Rechargeable Electric Foot File Callu\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 1405,
+        "title": "Red Carpet Manicure Starter Kits",
+        "category": "Premium Beauty",
+        "price": 49.99
+      },
+      {
+        "item_idx": 567,
+        "title": "Gel Nail Polish Set, Holiday Red Black 6 Colors Gel Polish Kit Popular\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 653,
+        "title": "SELF/ish Men's Face Scrub | Exfoliating Facial Cleanser | Deep Cleansin\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 610,
+        "title": "AUGNORYE 13 Pcs Hair Cutting Scissors Kit, Professional Hair Barber Sci\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 554,
+        "title": "Bodyguard Moisturizing Immunity Soap 6pk | 7 Essential Oils Clinically\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 557,
+        "title": "Aloe Vera Gel 100% Natural Moisturisers - Pure Organic Fresh Soothing A\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 624,
+        "title": "Empty Brown Glass Spray Bottles2-Pack, Refillable 16 oz Containers for\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 862,
+        "title": "UV LED Nail Lamp \u2013 128W Rapid-Curing Gel Nails Dryer for Manicures and\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 581,
+        "title": "Multicolors Crimped Bobby Pins, 96 Counts 2 Inches Non Slip Grip Hair P\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 811,
+        "title": "CIMIY Gel Nail Polish Set 8 bottles - Manicure Colors Infinity with Top\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 1258,
+        "title": "Kopari Bubblegum Lip Gloss Kit | Strawberry, Grape, and Bubble Gum Flav\u2026",
+        "category": "All Beauty",
+        "price": 27.99
+      },
+      {
+        "item_idx": 1450,
+        "title": "Dr.'s Remedy Enriched Nail Polish, Resilient Rose, 0.5 Fluid Ounce",
+        "category": "All Beauty",
+        "price": 18.99
+      },
+      {
+        "item_idx": 222,
+        "title": "Zeitun Natural Anti Cellulite Body Scrub - Organic Coffee Body Scrub Ex\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 734,
+        "title": "TOUCH IN SOL Best of No Pore Blem Travel Kit - Face Makeup Primer, Big\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 593,
+        "title": "STYLEAGAL Portable Electric Nail Drill, Manicure Pedicure Drill Kit Pro\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 224,
+        "title": "Dr. Denese SkinScience Essential Lipid Anti Aging Power Infusion Dry Oi\u2026",
+        "category": "All Beauty",
+        "price": 32.99
+      },
+      {
+        "item_idx": 528,
+        "title": "Pine Gel Nail Polish Set Chameleon Shimmering Color and Black 7.5 ml LE\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 510,
+        "title": "Lesentia Tinted Moisturizer with SPF 31 \u2013 Tinted Moisturizer For Face W\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 905,
+        "title": "FASCY LAB GREEN+ Korean Sunscreen \u2014 SPF 50+PA++++, Daily Facial Sunscre\u2026",
+        "category": "All Beauty",
+        "price": 24.99
+      },
+      {
+        "item_idx": 650,
+        "title": "Hemp Lotion for Dry Skin - Soothing Rose Flower & Aloe Hydrate Your Com\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 607,
+        "title": "NAILGIL Poly Nail Gel (Temperature)",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 591,
+        "title": "Girzzur fashion headbands for women-(6 Pack) yoga running headbands for\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 488,
+        "title": "2 Pack Hair Towel Wrap Turban Microfiber Drying Shower and Bath, Twist\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 901,
+        "title": "Bath Body Brush with Super Comfy Bristles for Universal Skin,Long Bambo\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 579,
+        "title": "Magnetic Eyelashes and Magnetic Eyeliner Kit, Magnetic Eyelashes with E\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 688,
+        "title": "Gold Collagen Under Eye Patches Mask for dark circles and puffiness by\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 1093,
+        "title": "Tirtyl Hand Soap Sheet Variety Pack - 240 Pack with Portable Storage Ti\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 361,
+        "title": "LANGE HAIR Extend\u00e9 Conditioning Detangler Hair Spray - Paraben Free Lea\u2026",
+        "category": "All Beauty",
+        "price": 16.8
+      },
+      {
+        "item_idx": 359,
+        "title": "7pcs Pearl Hair Clips Large Hair Clips Pins Barrette Ties Hair Headwear\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 615,
+        "title": "Bath Pillow for Bathtub, Spa Pillows for Neck Head Shoulders Back Suppo\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 643,
+        "title": "Glass spray bottle-16 ounce empty bottle ounce refillable container 2 p\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 106,
+        "title": "12ML Refillable Perfume Atomizer Bottle for Travel Spray Scent Pump Cas\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 663,
+        "title": "Karuna Oh, Glow On Face Mask Sheet, Skincare and Beauty Facial Masks wi\u2026",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 667,
+        "title": "BFWood",
+        "category": "All Beauty",
+        "price": null
+      },
+      {
+        "item_idx": 671,
+        "title": "JDO Eyelash Curler and 4D Silk Fiber Lash Mascara Value Set-Lash Curler\u2026",
+        "category": "All Beauty",
+        "price": null
+      }
+    ],
+    "carts": [
+      {
+        "id": "cart-1",
+        "label": "Single bestseller",
+        "cart_items": [
+          {
+            "item_idx": 1054,
+            "title": "Bior\u00e9 J-Beauty Makeup Removing Moisturizing Cleansing Jelly, Top Japane\u2026",
+            "category": "All Beauty",
+            "price": 11.95
+          }
+        ],
+        "result": {
+          "dataset": "beauty",
+          "model_name": "Two-Stage XGBoost Hybrid LTR",
+          "cart_indices": [
+            1054
+          ],
+          "recommendations": [
+            {
+              "rank": 1,
+              "item_idx": 1127,
+              "title": "Ethique Quench Lightweight Solid Face Moisturizer Tube for Oily to Bala\u2026",
+              "category": "All Beauty",
+              "price": null,
+              "score": 8.0536
+            },
+            {
+              "rank": 2,
+              "item_idx": 233,
+              "title": "Veta \u2013 Lash and Eyebrow Serum \u2013 2-in-1 Lash & Brow Pen \u2013 Produces Longe\u2026",
+              "category": "All Beauty",
+              "price": 24.0,
+              "score": 7.5001
+            },
+            {
+              "rank": 3,
+              "item_idx": 679,
+              "title": "Hair Clipper Beard Trimmer Kit for Men,Cordless Hair Trimmer Mustache T\u2026",
+              "category": "All Beauty",
+              "price": null,
+              "score": 7.3594
+            },
+            {
+              "rank": 4,
+              "item_idx": 477,
+              "title": "Lip MOISTURIZER by MERLOTSPF15 - Intense Therapy Lip Moisturizer - Grap\u2026",
+              "category": "All Beauty",
+              "price": null,
+              "score": 7.2893
+            },
+            {
+              "rank": 5,
+              "item_idx": 508,
+              "title": "MAD | Cosmetic's Makeup Remover Cleansing Towelettes, Daily cleansing f\u2026",
+              "category": "All Beauty",
+              "price": null,
+              "score": 7.0688
+            },
+            {
+              "rank": 6,
+              "item_idx": 1256,
+              "title": "Versa Spa CATALINA Self Tanning Bronzing Mousse, 4.0 Oz.",
+              "category": "All Beauty",
+              "price": 39.99,
+              "score": 7.0259
+            },
+            {
+              "rank": 7,
+              "item_idx": 1309,
+              "title": "Reusable Self-Adhesive Eyelashes",
+              "category": "All Beauty",
+              "price": null,
+              "score": 6.9703
+            },
+            {
+              "rank": 8,
+              "item_idx": 700,
+              "title": "Reusable Cotton Swab Portable Silicone Swab Washable Cotton Swabs for E\u2026",
+              "category": "All Beauty",
+              "price": null,
+              "score": 6.9607
+            }
+          ]
+        }
+      },
+      {
+        "id": "cart-2",
+        "label": "Two popular items",
+        "cart_items": [
+          {
+            "item_idx": 1054,
+            "title": "Bior\u00e9 J-Beauty Makeup Removing Moisturizing Cleansing Jelly, Top Japane\u2026",
+            "category": "All Beauty",
+            "price": 11.95
+          },
+          {
+            "item_idx": 34,
+            "title": "Retinol Face Moisturizer Cream Natural Facial moisturizing Cream 1.76 O\u2026",
+            "category": "All Beauty",
+            "price": null
+          }
+        ],
+        "result": {
+          "dataset": "beauty",
+          "model_name": "Two-Stage XGBoost Hybrid LTR",
+          "cart_indices": [
+            1054,
+            34
+          ],
+          "recommendations": [
+            {
+              "rank": 1,
+              "item_idx": 1127,
+              "title": "Ethique Quench Lightweight Solid Face Moisturizer Tube for Oily to Bala\u2026",
+              "category": "All Beauty",
+              "price": null,
+              "score": 7.8227
+            },
+            {
+              "rank": 2,
+              "item_idx": 679,
+              "title": "Hair Clipper Beard Trimmer Kit for Men,Cordless Hair Trimmer Mustache T\u2026",
+              "category": "All Beauty",
+              "price": null,
+              "score": 7.4162
+            },
+            {
+              "rank": 3,
+              "item_idx": 1256,
+              "title": "Versa Spa CATALINA Self Tanning Bronzing Mousse, 4.0 Oz.",
+              "category": "All Beauty",
+              "price": 39.99,
+              "score": 7.2855
+            },
+            {
+              "rank": 4,
+              "item_idx": 477,
+              "title": "Lip MOISTURIZER by MERLOTSPF15 - Intense Therapy Lip Moisturizer - Grap\u2026",
+              "category": "All Beauty",
+              "price": null,
+              "score": 7.2727
+            },
+            {
+              "rank": 5,
+              "item_idx": 1097,
+              "title": "AAVRANI Travel Discovery Skin Care Set with Exfoliating Cleanser & Faci\u2026",
+              "category": "All Beauty",
+              "price": null,
+              "score": 7.2335
+            },
+            {
+              "rank": 6,
+              "item_idx": 508,
+              "title": "MAD | Cosmetic's Makeup Remover Cleansing Towelettes, Daily cleansing f\u2026",
+              "category": "All Beauty",
+              "price": null,
+              "score": 7.0753
+            },
+            {
+              "rank": 7,
+              "item_idx": 274,
+              "title": "RUGGED & DAPPER Active Regimen Grooming and Skincare Set for Men | Incl\u2026",
+              "category": "All Beauty",
+              "price": null,
+              "score": 6.9684
+            },
+            {
+              "rank": 8,
+              "item_idx": 1309,
+              "title": "Reusable Self-Adhesive Eyelashes",
+              "category": "All Beauty",
+              "price": null,
+              "score": 6.9489
+            }
+          ]
+        }
+      },
+      {
+        "id": "cart-3",
+        "label": "Three-item basket",
+        "cart_items": [
+          {
+            "item_idx": 794,
+            "title": "Empty Amber Glass Spray Bottles - (4 Pack) 16 oz with Labels Refillable\u2026",
+            "category": "All Beauty",
+            "price": null
+          },
+          {
+            "item_idx": 692,
+            "title": "Gel Nail Polish Set, Glitter 6 Colors Gel Polish Kit Popular Nail Art D\u2026",
+            "category": "All Beauty",
+            "price": null
+          },
+          {
+            "item_idx": 677,
+            "title": "Nail Files 16 Pcs, Double Sided Emery Board Manicure Tools for Filing N\u2026",
+            "category": "All Beauty",
+            "price": null
+          }
+        ],
+        "result": {
+          "dataset": "beauty",
+          "model_name": "Two-Stage XGBoost Hybrid LTR",
+          "cart_indices": [
+            794,
+            692,
+            677
+          ],
+          "recommendations": [
+            {
+              "rank": 1,
+              "item_idx": 1325,
+              "title": "Big Hair Claw Clips for Women and Girls - 4.3 Inch 8 Pcs Matte Claw Hai\u2026",
+              "category": "All Beauty",
+              "price": null,
+              "score": 9.1977
+            },
+            {
+              "rank": 2,
+              "item_idx": 1251,
+              "title": "Everyday Beauty Helping You Feel Beautiful Inside And Out Rice Water Fo\u2026",
+              "category": "All Beauty",
+              "price": null,
+              "score": 7.715
+            },
+            {
+              "rank": 3,
+              "item_idx": 511,
+              "title": "Electric Shaver for Men, SOOCAS Mens Electric Razor, Wet & Dry IPX7 Wat\u2026",
+              "category": "All Beauty",
+              "price": null,
+              "score": 7.4481
+            },
+            {
+              "rank": 4,
+              "item_idx": 765,
+              "title": "Lnlofen 2Pcs Hollow Woven Headband with Clips, Fashion Braided Headband\u2026",
+              "category": "All Beauty",
+              "price": null,
+              "score": 7.4126
+            },
+            {
+              "rank": 5,
+              "item_idx": 1092,
+              "title": "PHOERA 30ml Foundation Liquid Full Coverage 24HR Matte Oil Control Conc\u2026",
+              "category": "All Beauty",
+              "price": null,
+              "score": 7.2291
+            },
+            {
+              "rank": 6,
+              "item_idx": 1078,
+              "title": "2Pcs French Smile Line Cutter,Nail Molding Stainless Steel Template Cut\u2026",
+              "category": "All Beauty",
+              "price": null,
+              "score": 7.0585
+            },
+            {
+              "rank": 7,
+              "item_idx": 279,
+              "title": "Mane Tame Deluxe Pomade 3.3oz/97mL - Firm Hold, Medium Shine - Made in\u2026",
+              "category": "All Beauty",
+              "price": null,
+              "score": 6.9147
+            },
+            {
+              "rank": 8,
+              "item_idx": 988,
+              "title": "Maestee Gel Nail Polish Set - 9 Bottles-Bright Neon Nail Polish With Gl\u2026",
+              "category": "All Beauty",
+              "price": null,
+              "score": 6.8458
+            }
+          ]
+        }
+      },
+      {
+        "id": "cart-4",
+        "label": "Mid-popularity pair",
+        "cart_items": [
+          {
+            "item_idx": 653,
+            "title": "SELF/ish Men's Face Scrub | Exfoliating Facial Cleanser | Deep Cleansin\u2026",
+            "category": "All Beauty",
+            "price": null
+          },
+          {
+            "item_idx": 222,
+            "title": "Zeitun Natural Anti Cellulite Body Scrub - Organic Coffee Body Scrub Ex\u2026",
+            "category": "All Beauty",
+            "price": null
+          }
+        ],
+        "result": {
+          "dataset": "beauty",
+          "model_name": "Two-Stage XGBoost Hybrid LTR",
+          "cart_indices": [
+            653,
+            222
+          ],
+          "recommendations": [
+            {
+              "rank": 1,
+              "item_idx": 898,
+              "title": "ForPro Expert Therapy Massage Lotion, Fragrance-Free, Relax Sore Muscle\u2026",
+              "category": "All Beauty",
+              "price": null,
+              "score": 8.3969
+            },
+            {
+              "rank": 2,
+              "item_idx": 1240,
+              "title": "Builder Gel Nail Kit -2 oz Clear&Pink Nail Extension Gel Big Capacity B\u2026",
+              "category": "All Beauty",
+              "price": null,
+              "score": 8.0493
+            },
+            {
+              "rank": 3,
+              "item_idx": 10,
+              "title": "CONTROL CORRECTIVE Clear Med 5% Acne Treatment Lotion. 2.5 Oz - Kills A\u2026",
+              "category": "All Beauty",
+              "price": 34.0,
+              "score": 7.8259
+            },
+            {
+              "rank": 4,
+              "item_idx": 962,
+              "title": "Purple Shampoo and Conditioner Set - No, Orange, Yellow or Brassy Tones\u2026",
+              "category": "All Beauty",
+              "price": null,
+              "score": 7.5715
+            },
+            {
+              "rank": 5,
+              "item_idx": 920,
+              "title": "DAILY CONCEPTS Daily Slip-On Exfoliator",
+              "category": "All Beauty",
+              "price": 17.71,
+              "score": 7.5658
+            },
+            {
+              "rank": 6,
+              "item_idx": 384,
+              "title": "Little Moon Essentials Tropical Bath & Shower Sugar Exfoliant, Beach Al\u2026",
+              "category": "All Beauty",
+              "price": null,
+              "score": 7.5386
+            },
+            {
+              "rank": 7,
+              "item_idx": 558,
+              "title": "Beard Straightener for Men Multifunctional Hair Styler Electric Heat Co\u2026",
+              "category": "All Beauty",
+              "price": null,
+              "score": 7.4474
+            },
+            {
+              "rank": 8,
+              "item_idx": 1292,
+              "title": "HMPRT 80s Costumes for Men, Halloween Heavy Metal Rocker Wig with Truck\u2026",
+              "category": "All Beauty",
+              "price": 35.99,
+              "score": 7.1437
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "appliances": {
+    "catalog": [
+      {
+        "item_idx": 4522,
+        "title": "12 Pack Keurig Filter Replacement by K&J - Compatible with Keurig Coffe\u2026",
+        "category": "Disposable Filters",
+        "price": null
+      },
+      {
+        "item_idx": 4173,
+        "title": "Perfect Pod EZ-Scoop Coffee Scooper & Funnel for Reusable K Cup Refilla\u2026",
+        "category": "Reusable Filters",
+        "price": 8.99
+      },
+      {
+        "item_idx": 4780,
+        "title": "Pro Mael Disposable Coffee Filters Paper for Keurig Brewers Single Serv\u2026",
+        "category": "Disposable Filters",
+        "price": 33.49
+      },
+      {
+        "item_idx": 3206,
+        "title": "KITCHEN BASICS 101 WB31M20 and WB31M19 Replacement Range Cooktop Porcel\u2026",
+        "category": "Drip Pans",
+        "price": 21.43
+      },
+      {
+        "item_idx": 2658,
+        "title": "iPartPlusMore Reusable Coffee Filters Compatible with 1.0 and 2.0 Keuri\u2026",
+        "category": "Reusable Filters",
+        "price": null
+      },
+      {
+        "item_idx": 5040,
+        "title": "PARTY BARGAINS 600 Paper Coffee Filters - White Classic Design Single-U\u2026",
+        "category": "Disposable Filters",
+        "price": 28.99
+      },
+      {
+        "item_idx": 4053,
+        "title": "Reusable coffee pods for Coffee Makers (4 PACK Black and Purple)",
+        "category": "Reusable Filters",
+        "price": 8.95
+      },
+      {
+        "item_idx": 914,
+        "title": "everydrop by Whirlpool Ice and Water Refrigerator Filter 1, EDR1RXD1, S\u2026",
+        "category": "Water Filters",
+        "price": 53.99
+      },
+      {
+        "item_idx": 4191,
+        "title": "CAPMESSO Disposable Coffee Paper Filters, 200 Count Keurg Cup Coffee Fi\u2026",
+        "category": "Disposable Filters",
+        "price": 12.99
+      },
+      {
+        "item_idx": 2993,
+        "title": "Linda's Essentials Silicone Stove Gap Covers (2 Pack), Heat Resistant O\u2026",
+        "category": "Accessories",
+        "price": 11.95
+      },
+      {
+        "item_idx": 4340,
+        "title": "4 Reusable K Cups for Keurig Coffee Makers - BPA Free Universal Fit Pur\u2026",
+        "category": "Reusable Filters",
+        "price": 7.95
+      },
+      {
+        "item_idx": 1227,
+        "title": "K&J 12-Pack of Cuisinart Compatible Replacement Charcoal Water Filters\u2026",
+        "category": "Disposable Filters",
+        "price": 16.8
+      },
+      {
+        "item_idx": 5001,
+        "title": "Perfect Pod EZ-Cup Filters by Perfect Pod (150 Filters)",
+        "category": "Disposable Filters",
+        "price": 16.99
+      },
+      {
+        "item_idx": 1155,
+        "title": "3392519 Dryer Thermal Fuse - Replacement Part for Whirlpool and Kenmore\u2026",
+        "category": "Replacement Parts",
+        "price": 4.69
+      },
+      {
+        "item_idx": 2740,
+        "title": "2-Item Bundle: 6-Pack Cafe Save Reusable K Cup Coffee Filters + EZ-Scoo\u2026",
+        "category": "Reusable Filters",
+        "price": 16.99
+      },
+      {
+        "item_idx": 1377,
+        "title": "K Cup Filters - Pack of 300 - Fits With All Reusable Coffee Pods - Comp\u2026",
+        "category": "Disposable Filters",
+        "price": 19.99
+      },
+      {
+        "item_idx": 5000,
+        "title": "Aprilaire 35 Water Panel Humidifier Filter Replacement for Aprilaire Wh\u2026",
+        "category": "Accessories",
+        "price": 26.49
+      },
+      {
+        "item_idx": 1398,
+        "title": "Keurig My K-Cup Reusable K-Cup Pod Coffee Filter, Compatible with All 2\u2026",
+        "category": "Reusable Filters",
+        "price": 10.99
+      },
+      {
+        "item_idx": 5041,
+        "title": "(2023 Update) 3392519 Dryer Thermal Fuse Replacement Part by BlueStars\u2026",
+        "category": "Replacement Parts",
+        "price": 4.39
+      },
+      {
+        "item_idx": 5033,
+        "title": "ULTRA DURABLE 3406107 Dryer Door Switch Replacement part by BlueStars -\u2026",
+        "category": "Replacement Parts",
+        "price": 13.99
+      },
+      {
+        "item_idx": 2686,
+        "title": "Charcoal Water Filters Replacements Fits Keurig 2.0 Models by Possiave,\u2026",
+        "category": "Disposable Filters",
+        "price": 17.99
+      },
+      {
+        "item_idx": 153,
+        "title": "Frigidaire WF3CB Puresource3 Refrigerator Water Filter , White, 1 Count\u2026",
+        "category": "Water Filters",
+        "price": 47.0
+      },
+      {
+        "item_idx": 20,
+        "title": "Dundas Jafine TDIDVKZW Indoor Dryer Vent Kit with 4-Inch by 5-Foot Prof\u2026",
+        "category": "Vents",
+        "price": 15.99
+      },
+      {
+        "item_idx": 1343,
+        "title": "canFly Unbleached Disposable K-CUP Paper filters for Keurig single cup\u2026",
+        "category": "Disposable Filters",
+        "price": 16.85
+      },
+      {
+        "item_idx": 4155,
+        "title": "GLACIER FRESH MWF Water Filters for GE Refrigerators, NSF 42 Replacemen\u2026",
+        "category": "Water Filters",
+        "price": 21.24
+      },
+      {
+        "item_idx": 5036,
+        "title": "Ultra Durable 279834 Dryer Gas Valve Ignition Solenoid Coil Kit Replace\u2026",
+        "category": "Replacement Parts",
+        "price": 28.99
+      },
+      {
+        "item_idx": 5258,
+        "title": "Waterdrop MWF Water Filter for GE\u00ae Refrigerators, Replacement for GE\u00ae M\u2026",
+        "category": "Water Filters",
+        "price": 33.29
+      },
+      {
+        "item_idx": 4835,
+        "title": "Round Electric Stove Burner Covers (50 Pack) 6 Inch and 8 Inch Disposab\u2026",
+        "category": "Drip Pans",
+        "price": 9.95
+      },
+      {
+        "item_idx": 5013,
+        "title": "Waterdrop DA29-00020B NSF 53&42 Certified Refrigerator Water Filter, Re\u2026",
+        "category": "Water Filters",
+        "price": 19.59
+      },
+      {
+        "item_idx": 4387,
+        "title": "K&J Reusable K Cups Compatible with Keurig, 4 Pack, Black - Includes Fr\u2026",
+        "category": "Reusable Filters",
+        "price": 6.5
+      },
+      {
+        "item_idx": 1605,
+        "title": "Waterspecialist DA29-00020B Refrigerator Water Filter, Replacement for\u2026",
+        "category": "Water Filters",
+        "price": 31.59
+      },
+      {
+        "item_idx": 4272,
+        "title": "Everydrop by Whirlpool Ice Filter, F2WC9I1, Single-Pack & Affresh Ice M\u2026",
+        "category": "Water Filters",
+        "price": 58.94
+      },
+      {
+        "item_idx": 95,
+        "title": "Frigidaire ULTRAWF PureSource Ultra Water and Ice Refrigerator Filter,\u2026",
+        "category": "Water Filters",
+        "price": 48.99
+      },
+      {
+        "item_idx": 2444,
+        "title": "Disposable Paper Coffee Filters 600 count - Compatible with Keurig, K-C\u2026",
+        "category": "Reusable Filters",
+        "price": 27.99
+      },
+      {
+        "item_idx": 877,
+        "title": "BetterVent Indoor Dryer Vent Kit, Made in the USA, Protect Indoor Air Q\u2026",
+        "category": "Vents",
+        "price": 63.0
+      },
+      {
+        "item_idx": 4377,
+        "title": "GE RPWFE Refrigerator Water Filter | Certified to Reduce Lead, Sulfur,\u2026",
+        "category": "Water Filters",
+        "price": 106.93
+      },
+      {
+        "item_idx": 1606,
+        "title": "KITCHEN BASICS 101: 241798224 Ice Maker Replacement for Electrolux & Fr\u2026",
+        "category": "Ice Makers",
+        "price": 54.41
+      },
+      {
+        "item_idx": 3490,
+        "title": "Reusable K Cups For Keurig with 100 Counts Paper K Cup Filters, Compati\u2026",
+        "category": "Reusable Filters",
+        "price": 16.99
+      },
+      {
+        "item_idx": 4385,
+        "title": "COMFEE\u2019 Washing Machine 2.4 Cu.ft LED Portable Washing Machine and Wash\u2026",
+        "category": "Portable Washers",
+        "price": 399.0
+      },
+      {
+        "item_idx": 2040,
+        "title": "Essick Air 1970-2 Humidifier, 2-Quart Bacteriostatic Treatment, 2 Pack,\u2026",
+        "category": "Accessories",
+        "price": 21.63
+      },
+      {
+        "item_idx": 4216,
+        "title": "Brew Addicts 100 Paper Coffee Filters - Compact Design Single-Use Coffe\u2026",
+        "category": "Disposable Filters",
+        "price": 7.49
+      },
+      {
+        "item_idx": 3204,
+        "title": "Cimkiz Dishwasher Magnet Clean Dirty Sign Shutter Only Changes When You\u2026",
+        "category": "Dishwasher Parts & Accessories",
+        "price": 7.99
+      },
+      {
+        "item_idx": 2403,
+        "title": "IMV708 W10408179 4389177 Whirlpool Kitchenaid Kenmore Refrigerator Wate\u2026",
+        "category": "Parts & Accessories",
+        "price": 28.39
+      },
+      {
+        "item_idx": 4433,
+        "title": "Cuisinart SS-10P1 Premium 72-Ounce Single-Serve Coffemaker, Stainless S\u2026",
+        "category": "Reusable Filters",
+        "price": 162.27
+      },
+      {
+        "item_idx": 3472,
+        "title": "Filterlogic UKF8001 Replacement for EveryDrop Filter 4, Whirlpool EDR4R\u2026",
+        "category": "Water Filters",
+        "price": 27.99
+      },
+      {
+        "item_idx": 2151,
+        "title": "Reusable K Cups for Keurig 1.0 & 2.0 Brewers, Stainless Steel Refillabl\u2026",
+        "category": "Reusable Filters",
+        "price": 6.95
+      },
+      {
+        "item_idx": 4514,
+        "title": "Reusable K Cups, 6 Pack Universal Fit Reusable Coffee Filters with Food\u2026",
+        "category": "Reusable Filters",
+        "price": 7.95
+      },
+      {
+        "item_idx": 4691,
+        "title": "Waterdrop Plus DA29-00020B NSF 401&53&42 Certified Refrigerator Water F\u2026",
+        "category": "Water Filters",
+        "price": 30.99
+      }
+    ],
+    "carts": [
+      {
+        "id": "cart-1",
+        "label": "Single bestseller",
+        "cart_items": [
+          {
+            "item_idx": 4522,
+            "title": "12 Pack Keurig Filter Replacement by K&J - Compatible with Keurig Coffe\u2026",
+            "category": "Disposable Filters",
+            "price": null
+          }
+        ],
+        "result": {
+          "dataset": "appliances",
+          "model_name": "Two-Stage XGBoost Hybrid LTR",
+          "cart_indices": [
+            4522
+          ],
+          "recommendations": [
+            {
+              "rank": 1,
+              "item_idx": 4780,
+              "title": "Pro Mael Disposable Coffee Filters Paper for Keurig Brewers Single Serv\u2026",
+              "category": "Disposable Filters",
+              "price": 33.49,
+              "score": 7.8648
+            },
+            {
+              "rank": 2,
+              "item_idx": 4191,
+              "title": "CAPMESSO Disposable Coffee Paper Filters, 200 Count Keurg Cup Coffee Fi\u2026",
+              "category": "Disposable Filters",
+              "price": 12.99,
+              "score": 7.6691
+            },
+            {
+              "rank": 3,
+              "item_idx": 914,
+              "title": "everydrop by Whirlpool Ice and Water Refrigerator Filter 1, EDR1RXD1, S\u2026",
+              "category": "Water Filters",
+              "price": 53.99,
+              "score": 7.6426
+            },
+            {
+              "rank": 4,
+              "item_idx": 4377,
+              "title": "GE RPWFE Refrigerator Water Filter | Certified to Reduce Lead, Sulfur,\u2026",
+              "category": "Water Filters",
+              "price": 106.93,
+              "score": 7.4312
+            },
+            {
+              "rank": 5,
+              "item_idx": 2686,
+              "title": "Charcoal Water Filters Replacements Fits Keurig 2.0 Models by Possiave,\u2026",
+              "category": "Disposable Filters",
+              "price": 17.99,
+              "score": 7.2837
+            },
+            {
+              "rank": 6,
+              "item_idx": 2740,
+              "title": "2-Item Bundle: 6-Pack Cafe Save Reusable K Cup Coffee Filters + EZ-Scoo\u2026",
+              "category": "Reusable Filters",
+              "price": 16.99,
+              "score": 7.1604
+            },
+            {
+              "rank": 7,
+              "item_idx": 2658,
+              "title": "iPartPlusMore Reusable Coffee Filters Compatible with 1.0 and 2.0 Keuri\u2026",
+              "category": "Reusable Filters",
+              "price": null,
+              "score": 7.0987
+            },
+            {
+              "rank": 8,
+              "item_idx": 3632,
+              "title": "Keurig Compatible Water Filters Replacement by PURELINE - Charcoal Wate\u2026",
+              "category": "Reusable Filters",
+              "price": 11.95,
+              "score": 7.0475
+            }
+          ]
+        }
+      },
+      {
+        "id": "cart-2",
+        "label": "Two popular items",
+        "cart_items": [
+          {
+            "item_idx": 4522,
+            "title": "12 Pack Keurig Filter Replacement by K&J - Compatible with Keurig Coffe\u2026",
+            "category": "Disposable Filters",
+            "price": null
+          },
+          {
+            "item_idx": 3206,
+            "title": "KITCHEN BASICS 101 WB31M20 and WB31M19 Replacement Range Cooktop Porcel\u2026",
+            "category": "Drip Pans",
+            "price": 21.43
+          }
+        ],
+        "result": {
+          "dataset": "appliances",
+          "model_name": "Two-Stage XGBoost Hybrid LTR",
+          "cart_indices": [
+            4522,
+            3206
+          ],
+          "recommendations": [
+            {
+              "rank": 1,
+              "item_idx": 2443,
+              "title": "S-Union 4 Pack MP22YA Electric Range Burner Element Unit Set - 2 pcs MP\u2026",
+              "category": "Burners",
+              "price": 37.99,
+              "score": 8.1608
+            },
+            {
+              "rank": 2,
+              "item_idx": 3227,
+              "title": "KITCHEN BASICS 101 WB30M1 WB30M2 Replacement Range Stove Top Surface El\u2026",
+              "category": "Burners",
+              "price": 39.91,
+              "score": 7.8584
+            },
+            {
+              "rank": 3,
+              "item_idx": 4835,
+              "title": "Round Electric Stove Burner Covers (50 Pack) 6 Inch and 8 Inch Disposab\u2026",
+              "category": "Drip Pans",
+              "price": 9.95,
+              "score": 7.592
+            },
+            {
+              "rank": 4,
+              "item_idx": 2897,
+              "title": "Kitchen Basics 101 WB30T10074 WB30T10078 Electric Range 4 Piece Set Sur\u2026",
+              "category": "Accessories",
+              "price": 42.91,
+              "score": 7.5884
+            },
+            {
+              "rank": 5,
+              "item_idx": 2913,
+              "title": "KITCHEN BASICS 101 4 Pack MP22YA Electric Range Burner Surface Element\u2026",
+              "category": "Burners",
+              "price": 34.91,
+              "score": 7.4865
+            },
+            {
+              "rank": 6,
+              "item_idx": 914,
+              "title": "everydrop by Whirlpool Ice and Water Refrigerator Filter 1, EDR1RXD1, S\u2026",
+              "category": "Water Filters",
+              "price": 53.99,
+              "score": 7.435
+            },
+            {
+              "rank": 7,
+              "item_idx": 4628,
+              "title": "Reston Lloyd Electric Stove Burner Covers, Set of 4, White",
+              "category": "Accessories",
+              "price": 14.49,
+              "score": 7.4122
+            },
+            {
+              "rank": 8,
+              "item_idx": 4780,
+              "title": "Pro Mael Disposable Coffee Filters Paper for Keurig Brewers Single Serv\u2026",
+              "category": "Disposable Filters",
+              "price": 33.49,
+              "score": 7.4024
+            }
+          ]
+        }
+      },
+      {
+        "id": "cart-3",
+        "label": "Three-item basket",
+        "cart_items": [
+          {
+            "item_idx": 4173,
+            "title": "Perfect Pod EZ-Scoop Coffee Scooper & Funnel for Reusable K Cup Refilla\u2026",
+            "category": "Reusable Filters",
+            "price": 8.99
+          },
+          {
+            "item_idx": 5040,
+            "title": "PARTY BARGAINS 600 Paper Coffee Filters - White Classic Design Single-U\u2026",
+            "category": "Disposable Filters",
+            "price": 28.99
+          },
+          {
+            "item_idx": 4340,
+            "title": "4 Reusable K Cups for Keurig Coffee Makers - BPA Free Universal Fit Pur\u2026",
+            "category": "Reusable Filters",
+            "price": 7.95
+          }
+        ],
+        "result": {
+          "dataset": "appliances",
+          "model_name": "Two-Stage XGBoost Hybrid LTR",
+          "cart_indices": [
+            4173,
+            5040,
+            4340
+          ],
+          "recommendations": [
+            {
+              "rank": 1,
+              "item_idx": 4780,
+              "title": "Pro Mael Disposable Coffee Filters Paper for Keurig Brewers Single Serv\u2026",
+              "category": "Disposable Filters",
+              "price": 33.49,
+              "score": 9.7794
+            },
+            {
+              "rank": 2,
+              "item_idx": 1377,
+              "title": "K Cup Filters - Pack of 300 - Fits With All Reusable Coffee Pods - Comp\u2026",
+              "category": "Disposable Filters",
+              "price": 19.99,
+              "score": 8.6607
+            },
+            {
+              "rank": 3,
+              "item_idx": 3490,
+              "title": "Reusable K Cups For Keurig with 100 Counts Paper K Cup Filters, Compati\u2026",
+              "category": "Reusable Filters",
+              "price": 16.99,
+              "score": 8.3859
+            },
+            {
+              "rank": 4,
+              "item_idx": 2740,
+              "title": "2-Item Bundle: 6-Pack Cafe Save Reusable K Cup Coffee Filters + EZ-Scoo\u2026",
+              "category": "Reusable Filters",
+              "price": 16.99,
+              "score": 8.2618
+            },
+            {
+              "rank": 5,
+              "item_idx": 4191,
+              "title": "CAPMESSO Disposable Coffee Paper Filters, 200 Count Keurg Cup Coffee Fi\u2026",
+              "category": "Disposable Filters",
+              "price": 12.99,
+              "score": 7.6403
+            },
+            {
+              "rank": 6,
+              "item_idx": 2658,
+              "title": "iPartPlusMore Reusable Coffee Filters Compatible with 1.0 and 2.0 Keuri\u2026",
+              "category": "Reusable Filters",
+              "price": null,
+              "score": 7.4141
+            },
+            {
+              "rank": 7,
+              "item_idx": 4522,
+              "title": "12 Pack Keurig Filter Replacement by K&J - Compatible with Keurig Coffe\u2026",
+              "category": "Disposable Filters",
+              "price": null,
+              "score": 7.3176
+            },
+            {
+              "rank": 8,
+              "item_idx": 4216,
+              "title": "Brew Addicts 100 Paper Coffee Filters - Compact Design Single-Use Coffe\u2026",
+              "category": "Disposable Filters",
+              "price": 7.49,
+              "score": 7.0407
+            }
+          ]
+        }
+      },
+      {
+        "id": "cart-4",
+        "label": "Mid-popularity pair",
+        "cart_items": [
+          {
+            "item_idx": 1377,
+            "title": "K Cup Filters - Pack of 300 - Fits With All Reusable Coffee Pods - Comp\u2026",
+            "category": "Disposable Filters",
+            "price": 19.99
+          },
+          {
+            "item_idx": 5036,
+            "title": "Ultra Durable 279834 Dryer Gas Valve Ignition Solenoid Coil Kit Replace\u2026",
+            "category": "Replacement Parts",
+            "price": 28.99
+          }
+        ],
+        "result": {
+          "dataset": "appliances",
+          "model_name": "Two-Stage XGBoost Hybrid LTR",
+          "cart_indices": [
+            1377,
+            5036
+          ],
+          "recommendations": [
+            {
+              "rank": 1,
+              "item_idx": 4053,
+              "title": "Reusable coffee pods for Coffee Makers (4 PACK Black and Purple)",
+              "category": "Reusable Filters",
+              "price": 8.95,
+              "score": 8.3359
+            },
+            {
+              "rank": 2,
+              "item_idx": 4780,
+              "title": "Pro Mael Disposable Coffee Filters Paper for Keurig Brewers Single Serv\u2026",
+              "category": "Disposable Filters",
+              "price": 33.49,
+              "score": 7.9647
+            },
+            {
+              "rank": 3,
+              "item_idx": 4191,
+              "title": "CAPMESSO Disposable Coffee Paper Filters, 200 Count Keurg Cup Coffee Fi\u2026",
+              "category": "Disposable Filters",
+              "price": 12.99,
+              "score": 7.8319
+            },
+            {
+              "rank": 4,
+              "item_idx": 5040,
+              "title": "PARTY BARGAINS 600 Paper Coffee Filters - White Classic Design Single-U\u2026",
+              "category": "Disposable Filters",
+              "price": 28.99,
+              "score": 7.706
+            },
+            {
+              "rank": 5,
+              "item_idx": 3605,
+              "title": "338906 Gas Dryer Flame Sensor (Upgraded Version) Compatible with Whirlp\u2026",
+              "category": "Replacement Parts",
+              "price": 11.99,
+              "score": 7.6318
+            },
+            {
+              "rank": 6,
+              "item_idx": 2658,
+              "title": "iPartPlusMore Reusable Coffee Filters Compatible with 1.0 and 2.0 Keuri\u2026",
+              "category": "Reusable Filters",
+              "price": null,
+              "score": 7.475
+            },
+            {
+              "rank": 7,
+              "item_idx": 2740,
+              "title": "2-Item Bundle: 6-Pack Cafe Save Reusable K Cup Coffee Filters + EZ-Scoo\u2026",
+              "category": "Reusable Filters",
+              "price": 16.99,
+              "score": 7.3729
+            },
+            {
+              "rank": 8,
+              "item_idx": 4946,
+              "title": "Disposable Coffee Paper Filters 200 Count K Cup Coffee Filters for Keur\u2026",
+              "category": "Disposable Filters",
+              "price": 11.69,
+              "score": 7.2206
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

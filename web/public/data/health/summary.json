@@ -1,0 +1,232 @@
+{
+  "meta": {
+    "project": "02_HealthML",
+    "model_name": "Stacking (Clinic) / Optimal Weighted (Survey)",
+    "phase": "1 & 2",
+    "dataset_label": "Clinic exam (70k) & Health survey (253k)",
+    "git_commit": "bc9237e",
+    "generated_at_utc": "2026-12-27T19:12:37.858228+00:00",
+    "source_files": [
+      "02_HealthML/reports/generated/test_finalists_summary_phase1.json",
+      "02_HealthML/reports/generated/test_finalists_summary_phase2.json",
+      "02_HealthML/reports/generated/model_leaderboard_all_phases.csv"
+    ]
+  },
+  "datasets": {
+    "clinic": {
+      "dataset": "clinic",
+      "label": "Clinic exam",
+      "champion_name": "Ensemble: Stacking (Logit-OOF)",
+      "n_test": 13706,
+      "prevalence": 0.49504,
+      "test_roc_auc": 0.80011,
+      "test_brier": 0.1808,
+      "test_pr_auc": 0.7816,
+      "test_ece": 0.01082,
+      "cutoff": 0.265,
+      "sensitivity": 0.90508,
+      "specificity": 0.41006,
+      "xgboost_tie": {
+        "roc_auc": 0.80026,
+        "brier": 0.18079
+      },
+      "baselines": {
+        "prevalence_prior_brier": 0.24998,
+        "clinical_rule_roc_auc": 0.74127
+      }
+    },
+    "survey": {
+      "dataset": "survey",
+      "label": "Health survey",
+      "champion_name": "Ensemble: Optimal Weighted (OOF)",
+      "n_test": 45895,
+      "prevalence": 0.10332,
+      "test_roc_auc": 0.83832,
+      "test_brier": 0.07638,
+      "test_pr_auc": 0.37941,
+      "test_ece": 0.00076,
+      "cutoff": 0.06,
+      "sensitivity": 0.8992,
+      "specificity": 0.6019,
+      "xgboost_tie": {
+        "roc_auc": 0.83875,
+        "brier": 0.07638
+      },
+      "baselines": {
+        "prevalence_prior_brier": 0.09266,
+        "clinical_rule_roc_auc": 0.76915
+      }
+    }
+  },
+  "ranges": {
+    "clinic": {
+      "age_years": [
+        29.5,
+        65.0
+      ],
+      "sex": [
+        0,
+        1
+      ],
+      "height": [
+        120.0,
+        207.0
+      ],
+      "weight": [
+        35.0,
+        200.0
+      ],
+      "ap_hi": [
+        70.0,
+        240.0
+      ],
+      "ap_lo": [
+        40.0,
+        180.0
+      ],
+      "cholesterol": [
+        1,
+        3
+      ],
+      "gluc": [
+        1,
+        3
+      ],
+      "smoke": [
+        0,
+        1
+      ],
+      "alco": [
+        0,
+        1
+      ],
+      "active": [
+        0,
+        1
+      ]
+    },
+    "survey": {
+      "diabetes_status": [
+        0,
+        1
+      ],
+      "high_bp": [
+        0,
+        1
+      ],
+      "high_chol": [
+        0,
+        1
+      ],
+      "chol_check": [
+        0,
+        1
+      ],
+      "bmi": [
+        12.0,
+        98.0
+      ],
+      "smoker": [
+        0,
+        1
+      ],
+      "stroke": [
+        0,
+        1
+      ],
+      "phys_activity": [
+        0,
+        1
+      ],
+      "fruits": [
+        0,
+        1
+      ],
+      "veggies": [
+        0,
+        1
+      ],
+      "hvy_alcohol_consump": [
+        0,
+        1
+      ],
+      "any_healthcare": [
+        0,
+        1
+      ],
+      "no_doc_bc_cost": [
+        0,
+        1
+      ],
+      "gen_hlth": [
+        1,
+        5
+      ],
+      "ment_hlth": [
+        0,
+        30
+      ],
+      "phys_hlth": [
+        0,
+        30
+      ],
+      "diff_walk": [
+        0,
+        1
+      ],
+      "sex": [
+        0,
+        1
+      ],
+      "age_bracket": [
+        1,
+        13
+      ],
+      "education": [
+        1,
+        6
+      ],
+      "income": [
+        1,
+        8
+      ]
+    }
+  },
+  "pipeline_steps": [
+    {
+      "id": "01",
+      "label": "Raw cohorts",
+      "detail": "70k clinical exam (OpenML 45547) & 253k CDC BRFSS (UCI 891)"
+    },
+    {
+      "id": "02",
+      "label": "Clean & deduplicate",
+      "detail": "Implausible BP/BMI bounds removed; exact duplicates dropped"
+    },
+    {
+      "id": "03",
+      "label": "Clinical features",
+      "detail": "BMI, pulse pressure, MAP, AHA BP stages, cardiometabolic counts & interactions"
+    },
+    {
+      "id": "04",
+      "label": "Stratified split",
+      "detail": "70/10/20 stratified on heart_disease x sex x age_group"
+    },
+    {
+      "id": "05",
+      "label": "Models (13)",
+      "detail": "3 baselines, 7 tuned classifiers, 3 calibrated OOF ensembles"
+    },
+    {
+      "id": "06",
+      "label": "Screening cutoff",
+      "detail": "Validation-tuned for ~90% sensitivity (26.5% clinic, 6.0% survey)"
+    },
+    {
+      "id": "07",
+      "label": "Fairness & what-if",
+      "detail": "Subgroup disparity audit across sex & age; observational counterfactuals"
+    }
+  ]
+}

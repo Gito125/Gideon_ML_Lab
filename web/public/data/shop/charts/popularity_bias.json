@@ -1,0 +1,94 @@
+{
+  "meta": {
+    "project": "03_ShopML",
+    "model_name": "All models",
+    "phase": "1, 2 & 3",
+    "dataset_label": "Online retail, Beauty & Appliances",
+    "git_commit": "46b84bc",
+    "generated_at_utc": "2026-12-28T08:16:11.888811+00:00",
+    "source_files": [
+      "03_ShopML/reports/generated/model_leaderboard_all_phases.csv",
+      "03_ShopML/reports/generated/cold_start_and_bias_audit_phase1.csv",
+      "03_ShopML/reports/generated/cold_start_and_bias_audit_phase2.csv",
+      "03_ShopML/reports/generated/cold_start_and_bias_audit_phase3.csv"
+    ]
+  },
+  "retail": [
+    {
+      "model_name": "Global Popularity",
+      "coverage_at_10": 0.01565,
+      "exposure_gini": 0.9971,
+      "long_tail_share": 0.0
+    },
+    {
+      "model_name": "SVD Content Profile",
+      "coverage_at_10": 0.29709,
+      "exposure_gini": 0.9404,
+      "long_tail_share": 0.19343
+    },
+    {
+      "model_name": "Best Pure (Cosine User-User CF)",
+      "coverage_at_10": 0.24878,
+      "exposure_gini": 0.9297,
+      "long_tail_share": 0.01521
+    },
+    {
+      "model_name": "Champion (Two-Stage XGBoost Hybrid LTR)",
+      "coverage_at_10": 0.20771,
+      "exposure_gini": 0.944,
+      "long_tail_share": 0.0403
+    }
+  ],
+  "beauty": [
+    {
+      "model_name": "Global Popularity",
+      "coverage_at_10": 0.00335,
+      "exposure_gini": 0.9977,
+      "long_tail_share": 0.0
+    },
+    {
+      "model_name": "SVD Content Profile",
+      "coverage_at_10": 0.31518,
+      "exposure_gini": 0.8032,
+      "long_tail_share": 0.68066
+    },
+    {
+      "model_name": "Best Pure (Time-Decayed Trending)",
+      "coverage_at_10": 0.00268,
+      "exposure_gini": 0.9977,
+      "long_tail_share": 0.09836
+    },
+    {
+      "model_name": "Champion (Two-Stage XGBoost Hybrid LTR)",
+      "coverage_at_10": 0.23906,
+      "exposure_gini": 0.8839,
+      "long_tail_share": 0.83475
+    }
+  ],
+  "appliances": [
+    {
+      "model_name": "Global Popularity",
+      "coverage_at_10": 0.00155,
+      "exposure_gini": 0.9988,
+      "long_tail_share": 0.0
+    },
+    {
+      "model_name": "SVD Content Profile",
+      "coverage_at_10": 0.66953,
+      "exposure_gini": 0.6519,
+      "long_tail_share": 0.48981
+    },
+    {
+      "model_name": "Best Pure (Implicit ALS Matrix Factorization)",
+      "coverage_at_10": 0.11842,
+      "exposure_gini": 0.959,
+      "long_tail_share": 0.03775
+    },
+    {
+      "model_name": "Champion (Two-Stage XGBoost Hybrid LTR)",
+      "coverage_at_10": 0.29235,
+      "exposure_gini": 0.9234,
+      "long_tail_share": 0.1242
+    }
+  ]
+}

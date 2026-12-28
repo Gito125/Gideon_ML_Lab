@@ -1,0 +1,215 @@
+{
+  "meta": {
+    "project": "01_EPL_Predictor",
+    "model_name": "Ensemble: Stacking (Time-OOF)",
+    "phase": 3,
+    "dataset_label": "20 Seasons (2006-07 to 2025-26)",
+    "git_commit": "ed09af4",
+    "generated_at_utc": "2026-12-27T18:39:49.995519+00:00",
+    "source_files": [
+      "01_EPL_Predictor/reports/generated/simulated_league_table_2025_26_phase3_v1.csv"
+    ]
+  },
+  "rows": [
+    {
+      "team": "Arsenal",
+      "sim_rank": 1,
+      "actual_rank": 1,
+      "exp_points": 77.09,
+      "actual_points": 85,
+      "pts_p05": 65,
+      "pts_p95": 89,
+      "points_error": -7.91
+    },
+    {
+      "team": "Manchester City",
+      "sim_rank": 2,
+      "actual_rank": 2,
+      "exp_points": 74.96,
+      "actual_points": 78,
+      "pts_p05": 63,
+      "pts_p95": 87,
+      "points_error": -3.04
+    },
+    {
+      "team": "Liverpool",
+      "sim_rank": 3,
+      "actual_rank": 5,
+      "exp_points": 67.22,
+      "actual_points": 60,
+      "pts_p05": 55,
+      "pts_p95": 80,
+      "points_error": 7.22
+    },
+    {
+      "team": "Chelsea",
+      "sim_rank": 4,
+      "actual_rank": 10,
+      "exp_points": 61.46,
+      "actual_points": 52,
+      "pts_p05": 49,
+      "pts_p95": 74,
+      "points_error": 9.46
+    },
+    {
+      "team": "Manchester United",
+      "sim_rank": 5,
+      "actual_rank": 3,
+      "exp_points": 58.88,
+      "actual_points": 71,
+      "pts_p05": 46,
+      "pts_p95": 72,
+      "points_error": -12.12
+    },
+    {
+      "team": "Aston Villa",
+      "sim_rank": 6,
+      "actual_rank": 4,
+      "exp_points": 58.84,
+      "actual_points": 65,
+      "pts_p05": 46,
+      "pts_p95": 72,
+      "points_error": -6.16
+    },
+    {
+      "team": "Brighton & Hove Albion",
+      "sim_rank": 7,
+      "actual_rank": 8,
+      "exp_points": 57.39,
+      "actual_points": 53,
+      "pts_p05": 45,
+      "pts_p95": 70,
+      "points_error": 4.39
+    },
+    {
+      "team": "Newcastle United",
+      "sim_rank": 8,
+      "actual_rank": 12,
+      "exp_points": 56.58,
+      "actual_points": 49,
+      "pts_p05": 44,
+      "pts_p95": 69,
+      "points_error": 7.58
+    },
+    {
+      "team": "Crystal Palace",
+      "sim_rank": 9,
+      "actual_rank": 15,
+      "exp_points": 53.94,
+      "actual_points": 45,
+      "pts_p05": 41,
+      "pts_p95": 67,
+      "points_error": 8.94
+    },
+    {
+      "team": "Bournemouth",
+      "sim_rank": 10,
+      "actual_rank": 6,
+      "exp_points": 53.24,
+      "actual_points": 57,
+      "pts_p05": 41,
+      "pts_p95": 66,
+      "points_error": -3.76
+    },
+    {
+      "team": "Brentford",
+      "sim_rank": 11,
+      "actual_rank": 9,
+      "exp_points": 51.89,
+      "actual_points": 53,
+      "pts_p05": 39,
+      "pts_p95": 65,
+      "points_error": -1.11
+    },
+    {
+      "team": "Everton",
+      "sim_rank": 12,
+      "actual_rank": 13,
+      "exp_points": 49.24,
+      "actual_points": 49,
+      "pts_p05": 37,
+      "pts_p95": 62,
+      "points_error": 0.24
+    },
+    {
+      "team": "Fulham",
+      "sim_rank": 13,
+      "actual_rank": 11,
+      "exp_points": 49.21,
+      "actual_points": 52,
+      "pts_p05": 37,
+      "pts_p95": 62,
+      "points_error": -2.79
+    },
+    {
+      "team": "Nottingham Forest",
+      "sim_rank": 14,
+      "actual_rank": 16,
+      "exp_points": 48.3,
+      "actual_points": 44,
+      "pts_p05": 36,
+      "pts_p95": 61,
+      "points_error": 4.3
+    },
+    {
+      "team": "Tottenham Hotspur",
+      "sim_rank": 15,
+      "actual_rank": 17,
+      "exp_points": 45.38,
+      "actual_points": 41,
+      "pts_p05": 33,
+      "pts_p95": 58,
+      "points_error": 4.38
+    },
+    {
+      "team": "Leeds United",
+      "sim_rank": 16,
+      "actual_rank": 14,
+      "exp_points": 40.93,
+      "actual_points": 47,
+      "pts_p05": 29,
+      "pts_p95": 53,
+      "points_error": -6.07
+    },
+    {
+      "team": "West Ham United",
+      "sim_rank": 17,
+      "actual_rank": 18,
+      "exp_points": 38.79,
+      "actual_points": 39,
+      "pts_p05": 27,
+      "pts_p95": 51,
+      "points_error": -0.21
+    },
+    {
+      "team": "Sunderland",
+      "sim_rank": 18,
+      "actual_rank": 7,
+      "exp_points": 38.35,
+      "actual_points": 54,
+      "pts_p05": 27,
+      "pts_p95": 51,
+      "points_error": -15.65
+    },
+    {
+      "team": "Wolverhampton Wanderers",
+      "sim_rank": 19,
+      "actual_rank": 20,
+      "exp_points": 35.21,
+      "actual_points": 20,
+      "pts_p05": 24,
+      "pts_p95": 47,
+      "points_error": 15.21
+    },
+    {
+      "team": "Burnley",
+      "sim_rank": 20,
+      "actual_rank": 19,
+      "exp_points": 28.07,
+      "actual_points": 22,
+      "pts_p05": 17,
+      "pts_p95": 39,
+      "points_error": 6.07
+    }
+  ]
+}

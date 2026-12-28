@@ -1,0 +1,295 @@
+{
+  "meta": {
+    "project": "03_ShopML",
+    "model_name": "All models",
+    "phase": "1, 2 & 3",
+    "dataset_label": "Online retail, Beauty & Appliances",
+    "git_commit": "46b84bc",
+    "generated_at_utc": "2026-12-28T08:16:11.888811+00:00",
+    "source_files": [
+      "03_ShopML/reports/generated/model_leaderboard_all_phases.csv",
+      "03_ShopML/reports/generated/cold_start_and_bias_audit_phase1.csv",
+      "03_ShopML/reports/generated/cold_start_and_bias_audit_phase2.csv",
+      "03_ShopML/reports/generated/cold_start_and_bias_audit_phase3.csv"
+    ]
+  },
+  "retail": [
+    {
+      "name": "Two-Stage XGBoost Hybrid LTR",
+      "family": "hybrid",
+      "ndcg_at_10": 0.12306,
+      "coverage_at_10": 0.1639,
+      "exposure_gini": 0.9551
+    },
+    {
+      "name": "Cosine User-User CF",
+      "family": "collaborative_filtering",
+      "ndcg_at_10": 0.1003,
+      "coverage_at_10": 0.22296,
+      "exposure_gini": 0.9356
+    },
+    {
+      "name": "Convex Score & Rank Fusion",
+      "family": "hybrid",
+      "ndcg_at_10": 0.09636,
+      "coverage_at_10": 0.2169,
+      "exposure_gini": 0.9574
+    },
+    {
+      "name": "TruncatedSVD Latent CF",
+      "family": "collaborative_filtering",
+      "ndcg_at_10": 0.09622,
+      "coverage_at_10": 0.17035,
+      "exposure_gini": 0.9185
+    },
+    {
+      "name": "Basket & Session Co-Purchase",
+      "family": "popularity",
+      "ndcg_at_10": 0.08841,
+      "coverage_at_10": 0.24624,
+      "exposure_gini": 0.9541
+    },
+    {
+      "name": "BM25 Item-Item CF",
+      "family": "collaborative_filtering",
+      "ndcg_at_10": 0.08779,
+      "coverage_at_10": 0.23548,
+      "exposure_gini": 0.9628
+    },
+    {
+      "name": "Time-Decayed Trending",
+      "family": "popularity",
+      "ndcg_at_10": 0.07677,
+      "coverage_at_10": 0.01173,
+      "exposure_gini": 0.9975
+    },
+    {
+      "name": "Implicit ALS Matrix Factorization",
+      "family": "collaborative_filtering",
+      "ndcg_at_10": 0.07555,
+      "coverage_at_10": 0.22805,
+      "exposure_gini": 0.9114
+    },
+    {
+      "name": "Implicit BPR Pairwise CF",
+      "family": "collaborative_filtering",
+      "ndcg_at_10": 0.05244,
+      "coverage_at_10": 0.57031,
+      "exposure_gini": 0.7171
+    },
+    {
+      "name": "Price & Category Segment Pop",
+      "family": "popularity",
+      "ndcg_at_10": 0.04734,
+      "coverage_at_10": 0.01936,
+      "exposure_gini": 0.9963
+    },
+    {
+      "name": "Global Popularity",
+      "family": "popularity",
+      "ndcg_at_10": 0.04466,
+      "coverage_at_10": 0.01486,
+      "exposure_gini": 0.9971
+    },
+    {
+      "name": "TF-IDF Cosine Item-kNN",
+      "family": "content_based",
+      "ndcg_at_10": 0.04168,
+      "coverage_at_10": 0.28652,
+      "exposure_gini": 0.9491
+    },
+    {
+      "name": "SVD & Metadata User-Profile",
+      "family": "content_based",
+      "ndcg_at_10": 0.02518,
+      "coverage_at_10": 0.27929,
+      "exposure_gini": 0.9473
+    }
+  ],
+  "beauty": [
+    {
+      "name": "Two-Stage XGBoost Hybrid LTR",
+      "family": "hybrid",
+      "ndcg_at_10": 0.02226,
+      "coverage_at_10": 0.12634,
+      "exposure_gini": 0.9514
+    },
+    {
+      "name": "Time-Decayed Trending",
+      "family": "popularity",
+      "ndcg_at_10": 0.014,
+      "coverage_at_10": 0.00268,
+      "exposure_gini": 0.9977
+    },
+    {
+      "name": "TF-IDF Cosine Item-kNN",
+      "family": "content_based",
+      "ndcg_at_10": 0.01043,
+      "coverage_at_10": 0.33125,
+      "exposure_gini": 0.7969
+    },
+    {
+      "name": "SVD & Metadata User-Profile",
+      "family": "content_based",
+      "ndcg_at_10": 0.00822,
+      "coverage_at_10": 0.30826,
+      "exposure_gini": 0.8225
+    },
+    {
+      "name": "BM25 Item-Item CF",
+      "family": "collaborative_filtering",
+      "ndcg_at_10": 0.00765,
+      "coverage_at_10": 0.19085,
+      "exposure_gini": 0.8723
+    },
+    {
+      "name": "Cosine User-User CF",
+      "family": "collaborative_filtering",
+      "ndcg_at_10": 0.00724,
+      "coverage_at_10": 0.16429,
+      "exposure_gini": 0.9056
+    },
+    {
+      "name": "Convex Score & Rank Fusion",
+      "family": "hybrid",
+      "ndcg_at_10": 0.00691,
+      "coverage_at_10": 0.17857,
+      "exposure_gini": 0.8936
+    },
+    {
+      "name": "Implicit ALS Matrix Factorization",
+      "family": "collaborative_filtering",
+      "ndcg_at_10": 0.0065,
+      "coverage_at_10": 0.16562,
+      "exposure_gini": 0.8937
+    },
+    {
+      "name": "TruncatedSVD Latent CF",
+      "family": "collaborative_filtering",
+      "ndcg_at_10": 0.00637,
+      "coverage_at_10": 0.11674,
+      "exposure_gini": 0.9285
+    },
+    {
+      "name": "Basket & Session Co-Purchase",
+      "family": "popularity",
+      "ndcg_at_10": 0.00401,
+      "coverage_at_10": 0.14955,
+      "exposure_gini": 0.923
+    },
+    {
+      "name": "Price & Category Segment Pop",
+      "family": "popularity",
+      "ndcg_at_10": 0.00391,
+      "coverage_at_10": 0.00536,
+      "exposure_gini": 0.9976
+    },
+    {
+      "name": "Global Popularity",
+      "family": "popularity",
+      "ndcg_at_10": 0.00242,
+      "coverage_at_10": 0.00335,
+      "exposure_gini": 0.9977
+    },
+    {
+      "name": "Implicit BPR Pairwise CF",
+      "family": "collaborative_filtering",
+      "ndcg_at_10": 0.00143,
+      "coverage_at_10": 0.05625,
+      "exposure_gini": 0.985
+    }
+  ],
+  "appliances": [
+    {
+      "name": "Two-Stage XGBoost Hybrid LTR",
+      "family": "hybrid",
+      "ndcg_at_10": 0.04121,
+      "coverage_at_10": 0.38206,
+      "exposure_gini": 0.8933
+    },
+    {
+      "name": "Implicit ALS Matrix Factorization",
+      "family": "collaborative_filtering",
+      "ndcg_at_10": 0.02984,
+      "coverage_at_10": 0.1102,
+      "exposure_gini": 0.9642
+    },
+    {
+      "name": "Convex Score & Rank Fusion",
+      "family": "hybrid",
+      "ndcg_at_10": 0.02783,
+      "coverage_at_10": 0.46974,
+      "exposure_gini": 0.792
+    },
+    {
+      "name": "Cosine User-User CF",
+      "family": "collaborative_filtering",
+      "ndcg_at_10": 0.0276,
+      "coverage_at_10": 0.45294,
+      "exposure_gini": 0.8215
+    },
+    {
+      "name": "TF-IDF Cosine Item-kNN",
+      "family": "content_based",
+      "ndcg_at_10": 0.02116,
+      "coverage_at_10": 0.67941,
+      "exposure_gini": 0.651
+    },
+    {
+      "name": "SVD & Metadata User-Profile",
+      "family": "content_based",
+      "ndcg_at_10": 0.02077,
+      "coverage_at_10": 0.71146,
+      "exposure_gini": 0.6301
+    },
+    {
+      "name": "Price & Category Segment Pop",
+      "family": "popularity",
+      "ndcg_at_10": 0.01959,
+      "coverage_at_10": 0.00631,
+      "exposure_gini": 0.9983
+    },
+    {
+      "name": "Time-Decayed Trending",
+      "family": "popularity",
+      "ndcg_at_10": 0.01942,
+      "coverage_at_10": 0.00143,
+      "exposure_gini": 0.9988
+    },
+    {
+      "name": "Global Popularity",
+      "family": "popularity",
+      "ndcg_at_10": 0.01805,
+      "coverage_at_10": 0.00155,
+      "exposure_gini": 0.9988
+    },
+    {
+      "name": "TruncatedSVD Latent CF",
+      "family": "collaborative_filtering",
+      "ndcg_at_10": 0.01762,
+      "coverage_at_10": 0.04027,
+      "exposure_gini": 0.9884
+    },
+    {
+      "name": "BM25 Item-Item CF",
+      "family": "collaborative_filtering",
+      "ndcg_at_10": 0.01663,
+      "coverage_at_10": 0.50512,
+      "exposure_gini": 0.7151
+    },
+    {
+      "name": "Basket & Session Co-Purchase",
+      "family": "popularity",
+      "ndcg_at_10": 0.01636,
+      "coverage_at_10": 0.35144,
+      "exposure_gini": 0.8868
+    },
+    {
+      "name": "Implicit BPR Pairwise CF",
+      "family": "collaborative_filtering",
+      "ndcg_at_10": 0.00747,
+      "coverage_at_10": 0.02371,
+      "exposure_gini": 0.9973
+    }
+  ]
+}

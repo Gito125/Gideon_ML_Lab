@@ -1,0 +1,161 @@
+{
+  "meta": {
+    "project": "02_HealthML",
+    "model_name": "Champions",
+    "phase": "1 & 2",
+    "dataset_label": "Clinic exam & Health survey",
+    "git_commit": "bc9237e",
+    "generated_at_utc": "2026-12-27T19:12:39.304414+00:00",
+    "source_files": [
+      "02_HealthML/reports/generated/subgroup_fairness_phase1.csv",
+      "02_HealthML/reports/generated/subgroup_fairness_phase2.csv"
+    ]
+  },
+  "clinic": [
+    {
+      "axis": "Overall",
+      "subgroup": "All Patients",
+      "n": 13706,
+      "prevalence": 0.495,
+      "roc_auc": 0.8001,
+      "sensitivity": 0.9051,
+      "specificity": 0.4101,
+      "sensitivity_gap": 0.0,
+      "flag": "BASELINE"
+    },
+    {
+      "axis": "sex",
+      "subgroup": "Female",
+      "n": 8925,
+      "prevalence": 0.4925,
+      "roc_auc": 0.8085,
+      "sensitivity": 0.9117,
+      "specificity": 0.4204,
+      "sensitivity_gap": 0.0,
+      "flag": "OK"
+    },
+    {
+      "axis": "sex",
+      "subgroup": "Male",
+      "n": 4781,
+      "prevalence": 0.4997,
+      "roc_auc": 0.7841,
+      "sensitivity": 0.8928,
+      "specificity": 0.3905,
+      "sensitivity_gap": 0.0189,
+      "flag": "OK"
+    },
+    {
+      "axis": "age_group",
+      "subgroup": "<45",
+      "n": 2017,
+      "prevalence": 0.293,
+      "roc_auc": 0.835,
+      "sensitivity": 0.6616,
+      "specificity": 0.8534,
+      "sensitivity_gap": 0.3244,
+      "flag": "HIGH DISPARITY"
+    },
+    {
+      "axis": "age_group",
+      "subgroup": "45-54",
+      "n": 5579,
+      "prevalence": 0.447,
+      "roc_auc": 0.7913,
+      "sensitivity": 0.8428,
+      "specificity": 0.4768,
+      "sensitivity_gap": 0.1431,
+      "flag": "HIGH DISPARITY"
+    },
+    {
+      "axis": "age_group",
+      "subgroup": "55-64",
+      "n": 6110,
+      "prevalence": 0.6056,
+      "roc_auc": 0.7368,
+      "sensitivity": 0.9859,
+      "specificity": 0.0622,
+      "sensitivity_gap": 0.0,
+      "flag": "OK"
+    }
+  ],
+  "survey": [
+    {
+      "axis": "Overall",
+      "subgroup": "All Patients",
+      "n": 45895,
+      "prevalence": 0.1033,
+      "roc_auc": 0.8383,
+      "sensitivity": 0.8992,
+      "specificity": 0.6019,
+      "sensitivity_gap": 0.0,
+      "flag": "BASELINE"
+    },
+    {
+      "axis": "sex",
+      "subgroup": "Female",
+      "n": 25743,
+      "prevalence": 0.0791,
+      "roc_auc": 0.8377,
+      "sensitivity": 0.8542,
+      "specificity": 0.663,
+      "sensitivity_gap": 0.0789,
+      "flag": "WARN"
+    },
+    {
+      "axis": "sex",
+      "subgroup": "Male",
+      "n": 20152,
+      "prevalence": 0.1342,
+      "roc_auc": 0.8259,
+      "sensitivity": 0.9331,
+      "specificity": 0.5189,
+      "sensitivity_gap": 0.0,
+      "flag": "OK"
+    },
+    {
+      "axis": "age_group",
+      "subgroup": "<45",
+      "n": 9774,
+      "prevalence": 0.0154,
+      "roc_auc": 0.8209,
+      "sensitivity": 0.4106,
+      "specificity": 0.9634,
+      "sensitivity_gap": 0.5457,
+      "flag": "HIGH DISPARITY"
+    },
+    {
+      "axis": "age_group",
+      "subgroup": "45-54",
+      "n": 8080,
+      "prevalence": 0.0528,
+      "roc_auc": 0.8348,
+      "sensitivity": 0.7494,
+      "specificity": 0.7951,
+      "sensitivity_gap": 0.2069,
+      "flag": "HIGH DISPARITY"
+    },
+    {
+      "axis": "age_group",
+      "subgroup": "55-64",
+      "n": 11390,
+      "prevalence": 0.0982,
+      "roc_auc": 0.8108,
+      "sensitivity": 0.8667,
+      "specificity": 0.5753,
+      "sensitivity_gap": 0.0896,
+      "flag": "WARN"
+    },
+    {
+      "axis": "age_group",
+      "subgroup": "65+",
+      "n": 16651,
+      "prevalence": 0.1829,
+      "roc_auc": 0.7568,
+      "sensitivity": 0.9563,
+      "specificity": 0.2576,
+      "sensitivity_gap": 0.0,
+      "flag": "OK"
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+{
+  "meta": {
+    "project": "02_HealthML",
+    "model_name": "All 13 models",
+    "phase": "1 & 2",
+    "dataset_label": "Clinic exam & Health survey",
+    "git_commit": "bc9237e",
+    "generated_at_utc": "2026-12-27T19:12:39.289085+00:00",
+    "source_files": [
+      "02_HealthML/reports/generated/model_leaderboard_all_phases.csv"
+    ]
+  },
+  "clinic": [
+    {
+      "name": "Ensemble: Stacking (Logit-OOF)",
+      "family": "ensemble",
+      "roc_auc": 0.79674,
+      "brier": 0.18284,
+      "ece": 0.00858
+    },
+    {
+      "name": "XGBoost",
+      "family": "single",
+      "roc_auc": 0.79663,
+      "brier": 0.18289,
+      "ece": 0.00734
+    },
+    {
+      "name": "Ensemble: Optimal Weighted (OOF)",
+      "family": "ensemble",
+      "roc_auc": 0.7966,
+      "brier": 0.18281,
+      "ece": 0.00707
+    },
+    {
+      "name": "Ensemble: Soft-Vote (Top-K)",
+      "family": "ensemble",
+      "roc_auc": 0.79631,
+      "brier": 0.1829,
+      "ece": 0.0076
+    },
+    {
+      "name": "Gradient Boosting",
+      "family": "single",
+      "roc_auc": 0.79619,
+      "brier": 0.18306,
+      "ece": 0.00728
+    },
+    {
+      "name": "RBF-Kernel SVM",
+      "family": "single",
+      "roc_auc": 0.79543,
+      "brier": 0.18323,
+      "ece": 0.00737
+    },
+    {
+      "name": "Random Forest",
+      "family": "single",
+      "roc_auc": 0.79459,
+      "brier": 0.1835,
+      "ece": 0.00732
+    },
+    {
+      "name": "Logistic Regression",
+      "family": "single",
+      "roc_auc": 0.79118,
+      "brier": 0.18517,
+      "ece": 0.00897
+    },
+    {
+      "name": "K-Nearest Neighbours",
+      "family": "single",
+      "roc_auc": 0.78802,
+      "brier": 0.18639,
+      "ece": 0.0128
+    },
+    {
+      "name": "Decision Tree",
+      "family": "single",
+      "roc_auc": 0.78777,
+      "brier": 0.18636,
+      "ece": 0.01663
+    },
+    {
+      "name": "Baseline: Clinical Risk Tier Score",
+      "family": "baseline",
+      "roc_auc": 0.74127,
+      "brier": 0.20492,
+      "ece": 0.04501
+    },
+    {
+      "name": "Baseline: Age + Sex Only",
+      "family": "baseline",
+      "roc_auc": 0.63911,
+      "brier": 0.23527,
+      "ece": 0.02282
+    },
+    {
+      "name": "Baseline: Prevalence Prior",
+      "family": "baseline",
+      "roc_auc": 0.5,
+      "brier": 0.24998,
+      "ece": 4e-05
+    }
+  ],
+  "survey": [
+    {
+      "name": "Ensemble: Stacking (Logit-OOF)",
+      "family": "ensemble",
+      "roc_auc": 0.8419,
+      "brier": 0.07614,
+      "ece": 0.00284
+    },
+    {
+      "name": "Ensemble: Optimal Weighted (OOF)",
+      "family": "ensemble",
+      "roc_auc": 0.84182,
+      "brier": 0.07613,
+      "ece": 0.00311
+    },
+    {
+      "name": "XGBoost",
+      "family": "single",
+      "roc_auc": 0.84162,
+      "brier": 0.07615,
+      "ece": 0.00324
+    },
+    {
+      "name": "Ensemble: Soft-Vote (Top-K)",
+      "family": "ensemble",
+      "roc_auc": 0.84152,
+      "brier": 0.07616,
+      "ece": 0.00322
+    },
+    {
+      "name": "RBF-Kernel SVM",
+      "family": "single",
+      "roc_auc": 0.84117,
+      "brier": 0.07641,
+      "ece": 0.00299
+    },
+    {
+      "name": "Gradient Boosting",
+      "family": "single",
+      "roc_auc": 0.84082,
+      "brier": 0.07622,
+      "ece": 0.00227
+    },
+    {
+      "name": "Random Forest",
+      "family": "single",
+      "roc_auc": 0.83902,
+      "brier": 0.07655,
+      "ece": 0.00246
+    },
+    {
+      "name": "Logistic Regression",
+      "family": "single",
+      "roc_auc": 0.83893,
+      "brier": 0.0765,
+      "ece": 0.00295
+    },
+    {
+      "name": "Decision Tree",
+      "family": "single",
+      "roc_auc": 0.82907,
+      "brier": 0.07767,
+      "ece": 0.00414
+    },
+    {
+      "name": "K-Nearest Neighbours",
+      "family": "single",
+      "roc_auc": 0.82001,
+      "brier": 0.07864,
+      "ece": 0.00206
+    },
+    {
+      "name": "Baseline: Clinical Risk Tier Score",
+      "family": "baseline",
+      "roc_auc": 0.76915,
+      "brier": 0.08303,
+      "ece": 0.00681
+    },
+    {
+      "name": "Baseline: Age + Sex Only",
+      "family": "baseline",
+      "roc_auc": 0.73676,
+      "brier": 0.08634,
+      "ece": 0.00281
+    },
+    {
+      "name": "Baseline: Prevalence Prior",
+      "family": "baseline",
+      "roc_auc": 0.5,
+      "brier": 0.09266,
+      "ece": 1e-05
+    }
+  ]
+}
