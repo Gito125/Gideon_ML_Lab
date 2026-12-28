@@ -6,10 +6,13 @@ so saved examples come from the exact same prediction code as live simulation.
 
 from __future__ import annotations
 
+import json
 import logging
 import math
 import os
+import shutil
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -274,3 +277,156 @@ class FootballEngine:
             "club_changes": club_changes or {},
             "table": rows,
         }
+
+    def refresh_live_projection(
+        self,
+        n_runs: int = 2000,
+        download: bool = True,
+        persist_examples: bool = True,
+    ) -> dict[str, Any]:
+        """Refresh the 2026-27 projection from latest OpenFootball/Football-Data results.
+
+        Redirects raw downloads into api/.cache/live_2026_27/ so 01_EPL_Predictor/
+        remains strictly read-only, and optionally updates projection_2026_27 in
+        web/public/data/football/examples.json so the snapshot persists.
+        """
+        if n_runs < SIM_RUNS_MIN or n_runs > SIM_RUNS_MAX:
+            raise ValueError(f"n_runs must be between {SIM_RUNS_MIN} and {SIM_RUNS_MAX}.")
+
+        import scripts.simulation.live_season_updater as lsu
+        from scripts.simulation.monte_carlo import calibrate_match_scoreline_distributions
+
+        cache_of = REPO_ROOT / "api/.cache/live_2026_27/openfootball"
+        cache_fd = REPO_ROOT / "api/.cache/live_2026_27/football_data"
+        cache_of.mkdir(parents=True, exist_ok=True)
+        cache_fd.mkdir(parents=True, exist_ok=True)
+
+        # Seed cache from read-only project files so offline refresh still works cleanly
+        orig_of = lsu.RAW_OPENFOOTBALL_DIR / f"{lsu.LIVE_SEASON}_en.1.json"
+        orig_fd = lsu.RAW_FOOTBALL_DATA_DIR / f"{lsu.LIVE_SEASON_FD_CODE}_E0.csv"
+        if orig_of.exists() and not (cache_of / orig_of.name).exists():
+            shutil.copy2(orig_of, cache_of / orig_of.name)
+        if orig_fd.exists() and not (cache_fd / orig_fd.name).exists():
+            shutil.copy2(orig_fd, cache_fd / orig_fd.name)
+
+        prev_of_dir, prev_fd_dir = lsu.RAW_OPENFOOTBALL_DIR, lsu.RAW_FOOTBALL_DATA_DIR
+        try:
+            lsu.RAW_OPENFOOTBALL_DIR = cache_of
+            lsu.RAW_FOOTBALL_DATA_DIR = cache_fd
+            played_df, rem_df = lsu.fetch_and_parse_live_season(download=download, logger=self.logger)
+        finally:
+            lsu.RAW_OPENFOOTBALL_DIR = prev_of_dir
+            lsu.RAW_FOOTBALL_DATA_DIR = prev_fd_dir
+
+        all_380 = (
+            pd.concat([played_df, rem_df], ignore_index=True)
+            .sort_values(by=["matchday", "date", "home_team"], kind="mergesort")
+            .reset_index(drop=True)
+        )
+        clubs_2627 = sorted(
+            set(all_380["home_team"].astype(str).unique())
+            | set(all_380["away_team"].astype(str).unique())
+        )
+
+        hist_matches = pd.read_parquet(EPL_ROOT / "data/processed/matches_clean.parquet")
+        hist_matches = (
+            pd.DataFrame(hist_matches.loc[hist_matches["season"] != lsu.LIVE_SEASON])
+            .sort_values(by=["date", "season", "home_team"], kind="mergesort")
+            .reset_index(drop=True)
+        )
+        priors_path = EPL_ROOT / "data/processed/championship_priors.parquet"
+        priors_df = pd.read_parquet(priors_path) if priors_path.exists() else None
+        prev_epl_clubs = set(
+            hist_matches.loc[hist_matches["season"] == "2025-26", "home_team"].astype(str).unique()
+        )
+        promoted_2627 = {c for c in clubs_2627 if c not in prev_epl_clubs}
+
+        if not played_df.empty:
+            aligned_played = pd.DataFrame(index=played_df.index)
+            for col in hist_matches.columns:
+                aligned_played[col] = played_df[col] if col in played_df.columns else np.nan
+            hg_arr = np.nan_to_num(
+                np.asarray(pd.to_numeric(aligned_played["home_goals"], errors="coerce"), dtype=np.float64),
+                nan=1.0,
+            )
+            ag_arr = np.nan_to_num(
+                np.asarray(pd.to_numeric(aligned_played["away_goals"], errors="coerce"), dtype=np.float64),
+                nan=1.0,
+            )
+            defaults = {
+                "home_shots": np.maximum(11.0, 4.5 + 3.0 * hg_arr),
+                "away_shots": np.maximum(9.5, 4.0 + 2.8 * ag_arr),
+                "home_sot": np.maximum(3.5, 1.5 + 1.4 * hg_arr),
+                "away_sot": np.maximum(3.0, 1.2 + 1.3 * ag_arr),
+                "home_corners": np.full(len(aligned_played), 5.4, dtype=float),
+                "away_corners": np.full(len(aligned_played), 4.6, dtype=float),
+                "home_fouls": np.full(len(aligned_played), 10.8, dtype=float),
+                "away_fouls": np.full(len(aligned_played), 11.2, dtype=float),
+                "home_yellow": np.full(len(aligned_played), 1.7, dtype=float),
+                "away_yellow": np.full(len(aligned_played), 1.9, dtype=float),
+                "home_red": np.zeros(len(aligned_played), dtype=float),
+                "away_red": np.zeros(len(aligned_played), dtype=float),
+            }
+            for s_col, fb_arr in defaults.items():
+                if s_col in aligned_played.columns:
+                    col_vals = pd.to_numeric(aligned_played[s_col], errors="coerce")
+                    aligned_played[s_col] = np.where(col_vals.notna(), col_vals, fb_arr)
+            combined_hist = pd.concat([hist_matches, aligned_played], ignore_index=True)
+            as_of_ts = pd.Timestamp(played_df["date"].max())
+        else:
+            combined_hist = hist_matches
+            as_of_ts = pd.Timestamp("2026-08-15")
+
+        if not rem_df.empty:
+            rem_feats = lsu._build_club_snapshot_features(
+                combined_hist, priors_df, rem_df, lsu.LIVE_SEASON, as_of_ts, self.logger
+            )
+            rem_probs = self._predict_fn(rem_feats)
+            rem_grids, _ = calibrate_match_scoreline_distributions(rem_feats, rem_probs)
+            live_elo = {
+                str(r["home_team"]): float(r["home_elo_pre"])
+                for r in rem_feats.drop_duplicates(subset=["home_team"]).to_dict(orient="records")
+            }
+        else:
+            rem_grids = np.zeros((0, 7, 7), dtype=np.float64)
+            live_elo = {c: 1500.0 for c in clubs_2627}
+
+        live_table_df, _, _ = lsu.simulate_season_with_locked_results(
+            clubs_2627, played_df, rem_df, rem_grids, live_elo, promoted_2627, n_sims=n_runs
+        )
+
+        now_utc = datetime.now(timezone.utc).isoformat()
+        rows: list[dict[str, Any]] = []
+        for _, r in live_table_df.iterrows():
+            rows.append(
+                {
+                    "rank": int(r["sim_rank"]),
+                    "team": str(r["team"]),
+                    "played": int(r["played"]),
+                    "current_points": int(r["current_points"]),
+                    "exp_points": round(float(r["exp_points"]), 2),
+                    "pts_p05": int(r["pts_p05"]),
+                    "pts_p95": int(r["pts_p95"]),
+                    "title_pct": round(float(r["title_pct"]), 2),
+                    "top4_pct": round(float(r["top4_pct"]), 2),
+                    "relegation_pct": round(float(r["relegation_pct"]), 2),
+                }
+            )
+
+        projection = {
+            "as_of_utc": now_utc,
+            "as_of_date": now_utc[:10],
+            "matches_played": int(len(played_df)),
+            "matches_remaining": int(len(rem_df)),
+            "model_name": self.champion_name,
+            "table": rows,
+        }
+
+        if persist_examples:
+            ex_path = REPO_ROOT / "web/public/data/football/examples.json"
+            if ex_path.exists():
+                ex_data = json.loads(ex_path.read_text(encoding="utf-8"))
+                ex_data["projection_2026_27"] = projection
+                ex_path.write_text(json.dumps(ex_data, indent=2) + "\n", encoding="utf-8")
+
+        return projection

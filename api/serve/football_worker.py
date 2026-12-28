@@ -54,6 +54,10 @@ def main() -> None:
                 eng = get_engine()
                 data = eng.simulate_season(**payload)
                 resp = {"ok": True, "data": data}
+            elif op == "refresh_projection":
+                eng = get_engine()
+                data = eng.refresh_live_projection(**payload)
+                resp = {"ok": True, "data": data}
             else:
                 resp = {"ok": False, "error": f"Unknown operation '{op}'."}
         except ValueError as exc:

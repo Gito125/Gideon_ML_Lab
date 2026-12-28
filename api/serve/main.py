@@ -114,6 +114,11 @@ class FootballSeasonRequest(BaseModel):
     n_runs: int = Field(default=2000, ge=200, le=10_000)
 
 
+class FootballProjectionRefreshRequest(BaseModel):
+    n_runs: int = Field(default=2000, ge=200, le=10_000)
+    download: bool = True
+
+
 class HealthPredictRequest(BaseModel):
     dataset: str = Field(pattern="^(clinic|survey)$")
     fields: dict[str, float]
@@ -173,3 +178,11 @@ def football_season(req: FootballSeasonRequest) -> dict[str, Any]:
         "n_runs": req.n_runs,
     }
     return football_worker.call("season", payload)
+
+
+@app.post("/football/projection/refresh")
+def football_projection_refresh(
+    req: FootballProjectionRefreshRequest | None = None,
+) -> dict[str, Any]:
+    body = req or FootballProjectionRefreshRequest()
+    return football_worker.call("refresh_projection", body.model_dump())
