@@ -39,7 +39,7 @@ export default function HomePage() {
             <div className="border border-ink p-3 bg-paper space-y-1.5">
               <p className="type-label-sm text-ink-muted">60-SECOND TEST</p>
               <p className="type-label-md text-ink">
-                1. Seal your call -&gt; 2. Tear the tape -&gt; 3. Audit the math
+                1. Seal your call <br/>2. Tear the tape <br/>3. Audit the math
               </p>
               <div className="pt-1">
                 <Link
