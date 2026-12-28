@@ -82,18 +82,25 @@ export function FootballSimulateClient({ summary, examples }: FootballSimulateCl
   const displayedMatch = isLive && liveMatch ? liveMatch : activeSavedMatch;
   const displayedSeason = isLive && liveSeason ? liveSeason : activeSavedSeason;
 
-  async function runLiveMatch() {
-    if (!isLive) return;
+  async function runLiveMatchFor(
+    ht: string,
+    at: string,
+    hed: number,
+    aed: number,
+    hfd: number,
+    afd: number
+  ) {
+    if (!isLive || ht === at) return;
     setMatchLoading(true);
     setMatchError(null);
     try {
       const res = await postFootballMatch({
-        home_team: homeTeam,
-        away_team: awayTeam,
-        home_elo_delta: homeEloDelta,
-        away_elo_delta: awayEloDelta,
-        home_form_delta: homeFormDelta,
-        away_form_delta: awayFormDelta,
+        home_team: ht,
+        away_team: at,
+        home_elo_delta: hed,
+        away_elo_delta: aed,
+        home_form_delta: hfd,
+        away_form_delta: afd,
       });
       setLiveMatch(res);
     } catch (err: unknown) {
@@ -101,6 +108,17 @@ export function FootballSimulateClient({ summary, examples }: FootballSimulateCl
     } finally {
       setMatchLoading(false);
     }
+  }
+
+  async function runLiveMatch() {
+    await runLiveMatchFor(
+      homeTeam,
+      awayTeam,
+      homeEloDelta,
+      awayEloDelta,
+      homeFormDelta,
+      awayFormDelta
+    );
   }
 
   async function runLiveSeason() {
@@ -166,6 +184,9 @@ export function FootballSimulateClient({ summary, examples }: FootballSimulateCl
       setAwayEloDelta(0);
       setHomeFormDelta(0);
       setAwayFormDelta(0);
+      if (isLive) {
+        void runLiveMatchFor(prefill.homeTeam, prefill.awayTeam, 0, 0, 0, 0);
+      }
     }
   }
 

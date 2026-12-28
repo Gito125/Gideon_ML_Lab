@@ -112,28 +112,32 @@ export function ShopSimulateClient({ summary, examples }: ShopSimulateClientProp
     }
   }
 
-  function handleExitChallenge(prefill?: { dataset: ShopDatasetKey; itemIndices: number[] }) {
+  function handleExitChallenge(prefill?: { dataset: ShopDatasetKey; item: ShopCatalogItem }) {
     setInChallenge(false);
     if (prefill) {
       setDataset(prefill.dataset);
-      if (isLive && prefill.itemIndices.length > 0) {
-        const match = examples[prefill.dataset].catalog.find(
-          (i) => i.item_idx === prefill.itemIndices[0]
-        );
-        if (match) {
-          setLiveCart((prev) => ({ ...prev, [prefill.dataset]: [match] }));
-          void fetchLiveForCart(prefill.dataset, [match]);
-        }
+      if (isLive) {
+        const nextCart = [prefill.item];
+        setLiveCart((prev) => ({ ...prev, [prefill.dataset]: nextCart }));
+        void fetchLiveForCart(prefill.dataset, nextCart);
       }
     }
   }
+
+  // Only fall back to savedCart.result in live mode when the cart still matches that saved cart
+  const liveMatchesSavedCart =
+    savedCart !== null &&
+    currentLiveCart.length === savedCart.cart_items.length &&
+    currentLiveCart.every((item, idx) => item.item_idx === savedCart.cart_items[idx]?.item_idx);
 
   const displayedRecs = isLive
     ? currentLiveCart.length === 0
       ? null
       : liveRec && liveRec.dataset === dataset
         ? liveRec
-        : savedCart?.result ?? null
+        : liveMatchesSavedCart
+          ? savedCart.result
+          : null
     : savedCart?.result ?? null;
 
   return (
@@ -354,9 +358,11 @@ export function ShopSimulateClient({ summary, examples }: ShopSimulateClientProp
               )}
 
               {!displayedRecs ? (
-                <p className="type-label-md text-ink-muted py-6">
-                  Add a product to see recommendations.
-                </p>
+                loading ? null : (
+                  <p className="type-label-md text-ink-muted py-6">
+                    Add a product to see recommendations.
+                  </p>
+                )
               ) : (
                 <ol className="divide-y divide-ink/30 border border-ink">
                   {displayedRecs.recommendations.map((rec) => (

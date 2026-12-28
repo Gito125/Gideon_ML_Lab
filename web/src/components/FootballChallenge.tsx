@@ -50,7 +50,8 @@ export function FootballChallenge({ summary, onExitToSimulate }: FootballChallen
 
   const [deck, setDeck] = useState<FootballCase[]>([]);
   const [cursor, setCursor] = useState(0);
-  const [targetRounds, setTargetRounds] = useState<3 | 5 | 10>(5);
+  const [roundStep, setRoundStep] = useState<3 | 5 | 10>(5);
+  const [targetRounds, setTargetRounds] = useState<number>(5);
 
   const [pickedIndex, setPickedIndex] = useState<number | null>(null);
   const [confidence, setConfidence] = useState<number>(60);
@@ -166,7 +167,7 @@ export function FootballChallenge({ summary, onExitToSimulate }: FootballChallen
   }
 
   function handlePlayMore() {
-    setTargetRounds((prev) => (prev === 3 ? 6 : prev === 5 ? 10 : prev + 5) as 3 | 5 | 10);
+    setTargetRounds((prev) => prev + roundStep);
     setShowSummary(false);
     setRevealed(null);
     setPickedIndex(null);
@@ -175,6 +176,7 @@ export function FootballChallenge({ summary, onExitToSimulate }: FootballChallen
   }
 
   function handleSelectRoundLength(n: 3 | 5 | 10) {
+    setRoundStep(n);
     setTargetRounds(n);
     setHistory([]);
     setRevealed(null);
@@ -309,7 +311,7 @@ export function FootballChallenge({ summary, onExitToSimulate }: FootballChallen
                   type="button"
                   onClick={() => handleSelectRoundLength(n)}
                   className={`min-h-[44px] min-w-[44px] px-2 type-label-sm cursor-pointer border-r last:border-r-0 border-ink ${
-                    targetRounds === n ? "bg-ink text-paper" : "bg-paper text-ink hover:bg-ink/10"
+                    roundStep === n ? "bg-ink text-paper" : "bg-paper text-ink hover:bg-ink/10"
                   }`}
                 >
                   {n}

@@ -107,7 +107,8 @@ export function HealthChallenge({
 
   const [deck, setDeck] = useState<HealthCase[]>([]);
   const [cursor, setCursor] = useState(0);
-  const [targetRounds, setTargetRounds] = useState<3 | 5 | 10>(5);
+  const [roundStep, setRoundStep] = useState<3 | 5 | 10>(5);
+  const [targetRounds, setTargetRounds] = useState<number>(5);
 
   const defaultSlider = dataset === "clinic" ? 50 : 10;
   const [sliderVal, setSliderVal] = useState<number>(defaultSlider);
@@ -218,7 +219,7 @@ export function HealthChallenge({
   }
 
   function handlePlayMore() {
-    setTargetRounds((prev) => (prev === 3 ? 6 : prev === 5 ? 10 : prev + 5) as 3 | 5 | 10);
+    setTargetRounds((prev) => prev + roundStep);
     setShowSummary(false);
     setRevealed(null);
     setSliderVal(dataset === "clinic" ? 50 : 10);
@@ -227,6 +228,7 @@ export function HealthChallenge({
   }
 
   function handleSelectRoundLength(n: 3 | 5 | 10) {
+    setRoundStep(n);
     setTargetRounds(n);
     setHistory([]);
     setRevealed(null);
@@ -385,7 +387,7 @@ export function HealthChallenge({
                   type="button"
                   onClick={() => handleSelectRoundLength(n)}
                   className={`min-h-[44px] min-w-[44px] px-2 type-label-sm cursor-pointer border-r last:border-r-0 border-ink ${
-                    targetRounds === n ? "bg-ink text-paper" : "bg-paper text-ink hover:bg-ink/10"
+                    roundStep === n ? "bg-ink text-paper" : "bg-paper text-ink hover:bg-ink/10"
                   }`}
                 >
                   {n}
@@ -455,12 +457,19 @@ export function HealthChallenge({
                   max={99}
                   step={1}
                   value={sliderVal}
+                  onPointerDown={() => setSliderMoved(true)}
+                  onKeyDown={() => setSliderMoved(true)}
                   onChange={(e) => {
                     setSliderVal(Number(e.target.value));
                     setSliderMoved(true);
                   }}
                   className="dossier-slider"
                 />
+                {dataset === "survey" && (
+                  <p className="text-ink-muted">
+                    Survey base rate is ~10%; very low-risk records can score under 1%.
+                  </p>
+                )}
               </div>
 
               <div className="md:hidden bg-vermilion text-on-vermilion px-3 py-1 type-label-sm text-center border border-ink">

@@ -12,6 +12,7 @@ import {
 import type {
   ShopCase,
   ShopCasesFile,
+  ShopCatalogItem,
   ShopDatasetKey,
   ShopSummaryFile,
 } from "../lib/types";
@@ -21,7 +22,7 @@ interface ShopChallengeProps {
   dataset: ShopDatasetKey;
   onChangeDataset: (ds: ShopDatasetKey) => void;
   summary: ShopSummaryFile;
-  onExitToSimulate: (prefill?: { dataset: ShopDatasetKey; itemIndices: number[] }) => void;
+  onExitToSimulate: (prefill?: { dataset: ShopDatasetKey; item: ShopCatalogItem }) => void;
 }
 
 interface CompletedShopRound {
@@ -69,7 +70,8 @@ export function ShopChallenge({
 
   const [deck, setDeck] = useState<ShopCase[]>([]);
   const [cursor, setCursor] = useState(0);
-  const [targetRounds, setTargetRounds] = useState<3 | 5 | 10>(5);
+  const [roundStep, setRoundStep] = useState<3 | 5 | 10>(5);
+  const [targetRounds, setTargetRounds] = useState<number>(5);
 
   const [pickedIndex, setPickedIndex] = useState<number | null>(null);
   const [confidence, setConfidence] = useState<number>(50);
@@ -213,7 +215,7 @@ export function ShopChallenge({
   }
 
   function handlePlayMore() {
-    setTargetRounds((prev) => (prev === 3 ? 6 : prev === 5 ? 10 : prev + 5) as 3 | 5 | 10);
+    setTargetRounds((prev) => prev + roundStep);
     setShowSummary(false);
     setRevealed(null);
     setPickedIndex(null);
@@ -222,6 +224,7 @@ export function ShopChallenge({
   }
 
   function handleSelectRoundLength(n: 3 | 5 | 10) {
+    setRoundStep(n);
     setTargetRounds(n);
     setHistory([]);
     setRevealed(null);
@@ -328,7 +331,8 @@ export function ShopChallenge({
                   You {totals.uHits}/{history.length} vs Model {totals.mHits}/{history.length}
                 </p>
                 <p className="type-label-sm text-ink-muted">
-                  Scored right/wrong because validation softmax ECE exceeded 0.08.
+                  Scored right/wrong because validation softmax log loss did not beat uniform under
+                  high sparsity.
                 </p>
               </>
             )}
@@ -404,7 +408,7 @@ export function ShopChallenge({
                   type="button"
                   onClick={() => handleSelectRoundLength(n)}
                   className={`min-h-[44px] min-w-[44px] px-2 type-label-sm cursor-pointer border-r last:border-r-0 border-ink ${
-                    targetRounds === n ? "bg-ink text-paper" : "bg-paper text-ink hover:bg-ink/10"
+                    roundStep === n ? "bg-ink text-paper" : "bg-paper text-ink hover:bg-ink/10"
                   }`}
                 >
                   {n}
@@ -428,8 +432,8 @@ export function ShopChallenge({
         Easier than the real task: 4 items instead of the whole catalogue (
         {dsSummary.n_catalog_items.toLocaleString()} items).{" "}
         {scoringMode === "top1"
-          ? "Scored right/wrong (top-1 pick) because validation calibration ECE exceeded 0.08."
-          : `4-class Brier scoring (validation softmax T=${dsSummary.calibration.temperature}).`}
+          ? "Scored right/wrong (top-1 pick) because validation softmax log loss did not beat uniform under ultra-high sparsity."
+          : `4-class Brier scoring (out-of-sample validation softmax T=${dsSummary.calibration.temperature}).`}
       </p>
 
       {/* Main 2-column desktop / stacked phone */}
@@ -655,12 +659,18 @@ export function ShopChallenge({
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <button
                   type="button"
-                  onClick={() =>
+                  onClick={() => {
+                    const realOpt = revealed.item.options[revealed.item.actual_index];
                     onExitToSimulate({
                       dataset,
-                      itemIndices: [revealed.item.options[revealed.item.actual_index].item_idx],
-                    })
-                  }
+                      item: {
+                        item_idx: realOpt.item_idx,
+                        title: realOpt.title,
+                        category: realOpt.category,
+                        price: realOpt.price,
+                      },
+                    });
+                  }}
                   className="min-h-[44px] underline type-label-sm text-ink cursor-pointer"
                 >
                   Open in cart simulator

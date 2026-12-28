@@ -71,18 +71,23 @@ export function HealthSimulateClient({ summary, examples }: HealthSimulateClient
     setError(null);
   }
 
-  async function runLivePredict() {
-    if (!isLive || bpInvalid) return;
+  async function runLivePredictFor(ds: HealthDatasetKey, fields: Record<string, number>) {
+    if (!isLive) return;
+    if (ds === "clinic" && fields.ap_lo >= fields.ap_hi) return;
     setLoading(true);
     setError(null);
     try {
-      const res = await postHealthPredict({ dataset, fields: currentFields });
+      const res = await postHealthPredict({ dataset: ds, fields });
       setLiveResult(res);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Live prediction failed.");
     } finally {
       setLoading(false);
     }
+  }
+
+  async function runLivePredict() {
+    await runLivePredictFor(dataset, currentFields);
   }
 
   function handleExitChallenge(prefill?: {
@@ -94,6 +99,9 @@ export function HealthSimulateClient({ summary, examples }: HealthSimulateClient
       setDataset(prefill.dataset);
       setLiveFields((prev) => ({ ...prev, [prefill.dataset]: prefill.fields }));
       setLiveResult(null);
+      if (isLive) {
+        void runLivePredictFor(prefill.dataset, prefill.fields);
+      }
     }
   }
 

@@ -209,7 +209,12 @@ def _export_phase(
         f"Shop P{phase} NDCG@10 mismatch: {m_test['ndcg_at_10']} vs {expected_ndcg}"
     )
 
-    # 2. Fit softmax temperature on VALIDATION 4-item sets only (no test leakage!)
+    # 2. Fit softmax temperature on VALIDATION 4-item sets using the TRAIN-ONLY
+    # artifact (hybrid_xgboost_ltr_phase{phase}.joblib) so validation history is
+    # genuinely out-of-sample (champion_phase{phase}.joblib was refitted on train+val).
+    val_only_art = joblib.load(SHOP_ROOT / f"models/hybrid_xgboost_ltr_phase{phase}.joblib")
+    val_only_est = val_only_art["estimator"]
+
     gt_val = spl.build_ground_truth_window(split.train_df, split.val_df, split.n_users, split.n_items)
     val_drawn = _draw_four_item_sets(
         gt_val.eval_users_discovery,
@@ -220,21 +225,21 @@ def _export_phase(
         seed=SAMPLE_SEED,
         max_cases=min(400, len(gt_val.eval_users_discovery)),
     )
-    val_raw_scores = _score_drawn_sets(est, val_drawn)
+    val_raw_scores = _score_drawn_sets(val_only_est, val_drawn)
     val_y = np.array([c[1] for c in val_drawn], dtype=int)
 
     def _val_nll(temp: float) -> float:
         p = np.clip(_softmax_rows(val_raw_scores, temp), 1e-9, 1.0)
         return float(-np.mean(np.log(p[np.arange(len(val_y)), val_y])))
 
-    opt = minimize_scalar(_val_nll, bounds=(0.1, 25.0), method="bounded")
+    opt = minimize_scalar(_val_nll, bounds=(0.1, 50.0), method="bounded")
     best_temp = float(opt.x)
     val_probs = _softmax_rows(val_raw_scores, best_temp)
     val_ll = _val_nll(best_temp)
     val_ece = _ece_multiclass(val_probs, val_y)
     val_top1 = float(np.mean(np.argmax(val_raw_scores, axis=1) == val_y))
     # Calibration decision: Brier if val ECE <= 0.08 and val log-loss beats uniform (ln(4)=1.3863)
-    scoring_mode = "brier" if (val_ece <= 0.08 and val_ll < math.log(4) - 0.03) else "top1"
+    scoring_mode = "brier" if (val_ece <= 0.08 and val_ll < math.log(4) - 0.01) else "top1"
 
     # 3. Draw up to 500 TEST 4-item cases (seed=42, zero user IDs, zero review text)
     test_drawn = _draw_four_item_sets(
@@ -310,12 +315,13 @@ def _export_phase(
         "uniform_log_loss": round(math.log(4), 4),
         "uniform_brier": 0.75,
         "note": (
-            f"Softmax temperature T={best_temp:.2f} fitted on {len(val_drawn)} validation 4-item sets "
-            f"(val ECE {val_ece:.4f}, val log loss {val_ll:.4f} vs 1.3863 uniform). "
+            f"Softmax temperature T={best_temp:.2f} fitted out-of-sample (train-only model on "
+            f"{len(val_drawn)} validation 4-item sets: val ECE {val_ece:.4f}, val log loss "
+            f"{val_ll:.4f} vs 1.3863 uniform). "
             + (
-                "Calibration passes threshold (ECE <= 0.08); Challenge scores rounds by 4-class Brier."
+                "Calibration passes (ECE <= 0.08 and beats uniform log loss); Challenge scores rounds by 4-class Brier."
                 if scoring_mode == "brier"
-                else "Calibration did not pass threshold; Challenge scores rounds right/wrong (top-1 pick)."
+                else "Validation log loss did not beat uniform (1.3863) under ultra-high sparsity; Challenge scores rounds right/wrong (top-1 pick)."
             )
         ),
     }
