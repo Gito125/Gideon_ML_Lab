@@ -372,10 +372,13 @@ def _export_phase(
         )
 
     cart_defs = [
-        ("cart-1", "Single bestseller", [int(top_pop_idx[0])]),
-        ("cart-2", "Two popular items", [int(top_pop_idx[0]), int(top_pop_idx[3])]),
-        ("cart-3", "Three-item basket", [int(top_pop_idx[1]), int(top_pop_idx[5]), int(top_pop_idx[10])]),
-        ("cart-4", "Mid-popularity pair", [int(top_pop_idx[15]), int(top_pop_idx[25])]),
+        ("cart-1", "Single bestseller (#1)", [int(top_pop_idx[0])]),
+        ("cart-2", "Two popular items (#1, #4)", [int(top_pop_idx[0]), int(top_pop_idx[3])]),
+        ("cart-3", "Three-item basket (#2, #6, #11)", [int(top_pop_idx[1]), int(top_pop_idx[5]), int(top_pop_idx[10])]),
+        ("cart-4", "Second-tier pair (#3, #9)", [int(top_pop_idx[2]), int(top_pop_idx[8])]),
+        ("cart-5", "Mid-popularity pair (#16, #26)", [int(top_pop_idx[15]), int(top_pop_idx[25])]),
+        ("cart-6", "Mixed 4-item basket (#5, #12, #20, #30)", [int(top_pop_idx[4]), int(top_pop_idx[11]), int(top_pop_idx[19]), int(top_pop_idx[29])]),
+        ("cart-7", "Longer-tail pair (#36, #42)", [int(top_pop_idx[35]), int(top_pop_idx[41])]),
     ]
     prepared_carts = []
     for cid, clabel, citems in cart_defs:
@@ -564,7 +567,44 @@ def main() -> None:
     _write_json(CHARTS_DIR / "accuracy_vs_coverage.json", {"meta": meta_charts, **cov_chart})
     _write_json(CHARTS_DIR / "cold_start.json", {"meta": meta_charts, **cold_chart})
     _write_json(CHARTS_DIR / "popularity_bias.json", {"meta": meta_charts, **bias_chart})
-    print("[OK] charts/*.json (4 charts)")
+
+    # 5. learning_curve.json
+    lc_chart: dict[str, Any] = {}
+    disc_rep_chart: dict[str, Any] = {}
+    for phase_str, ds_key, _ in DATASET_SPECS:
+        lc_df = pd.read_csv(SHOP_ROOT / f"reports/generated/learning_curve_phase{phase_str}.csv")
+        lc_chart[ds_key] = [
+            {
+                "model": str(r["model_label"]),
+                "fraction": round(float(r["history_fraction"]), 2),
+                "events": int(r["history_events"]),
+                "ndcg_at_10": round(float(r["test_ndcg_at_10"]), 5),
+                "coverage_at_10": round(float(r["test_catalog_coverage_at_10"]), 5),
+            }
+            for _, r in lc_df.iterrows()
+        ]
+        sj = results[ds_key]["summary_json"]
+        disc_rep_chart[ds_key] = [
+            {
+                "model": sj["baseline_popularity_test"]["display_name"],
+                "discovery_ndcg": round(float(sj["baseline_popularity_test"]["metrics"]["ndcg_at_10"]), 5),
+                "repeat_ndcg": round(float(sj["baseline_popularity_test"]["metrics"]["repeat_inclusive_ndcg_at_10"]), 5),
+            },
+            {
+                "model": sj["best_pure_finalist"]["display_name"],
+                "discovery_ndcg": round(float(sj["best_pure_finalist"]["test_metrics"]["ndcg_at_10"]), 5),
+                "repeat_ndcg": round(float(sj["best_pure_finalist"]["test_metrics"]["repeat_inclusive_ndcg_at_10"]), 5),
+            },
+            {
+                "model": sj["best_hybrid_finalist"]["display_name"],
+                "discovery_ndcg": round(float(sj["best_hybrid_finalist"]["test_metrics"]["ndcg_at_10"]), 5),
+                "repeat_ndcg": round(float(sj["best_hybrid_finalist"]["test_metrics"]["repeat_inclusive_ndcg_at_10"]), 5),
+            },
+        ]
+
+    _write_json(CHARTS_DIR / "learning_curve.json", {"meta": meta_charts, **lc_chart})
+    _write_json(CHARTS_DIR / "discovery_vs_repeat.json", {"meta": meta_charts, **disc_rep_chart})
+    print("[OK] charts/*.json (6 charts)")
     print("[DONE] All ShopML static JSON exports written to", OUT_DIR)
 
 

@@ -4,8 +4,8 @@
     "model_name": "Stacking (Clinic) / Optimal Weighted (Survey)",
     "phase": "1 & 2",
     "dataset_label": "Clinic exam (70k) & Health survey (253k)",
-    "git_commit": "bc9237e",
-    "generated_at_utc": "2026-12-27T19:12:37.858228+00:00",
+    "git_commit": "d7f50dd",
+    "generated_at_utc": "2026-12-28T08:58:57.433509+00:00",
     "source_files": [
       "02_HealthML/reports/generated/test_finalists_summary_phase1.json",
       "02_HealthML/reports/generated/test_finalists_summary_phase2.json",

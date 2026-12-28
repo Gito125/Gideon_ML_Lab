@@ -1,0 +1,282 @@
+{
+  "meta": {
+    "project": "01_EPL_Predictor",
+    "model_name": "Ensemble: Stacking (Time-OOF)",
+    "phase": 3,
+    "dataset_label": "20 Seasons (2006-07 to 2025-26)",
+    "git_commit": "d7f50dd",
+    "generated_at_utc": "2026-12-28T08:59:19.939218+00:00",
+    "source_files": [
+      "01_EPL_Predictor/models/test_preds_champion_2025_26.csv",
+      "01_EPL_Predictor/models/test_preds_bookmaker_odds_2025_26.csv"
+    ]
+  },
+  "points": [
+    {
+      "matchday": 1,
+      "n_matches": 10,
+      "champion_ll": 1.0299,
+      "bookmaker_ll": 0.8973,
+      "prior_ll": 1.0574
+    },
+    {
+      "matchday": 2,
+      "n_matches": 20,
+      "champion_ll": 1.0572,
+      "bookmaker_ll": 0.9447,
+      "prior_ll": 1.0467
+    },
+    {
+      "matchday": 3,
+      "n_matches": 30,
+      "champion_ll": 1.0585,
+      "bookmaker_ll": 1.0036,
+      "prior_ll": 1.036
+    },
+    {
+      "matchday": 4,
+      "n_matches": 40,
+      "champion_ll": 1.0211,
+      "bookmaker_ll": 0.9579,
+      "prior_ll": 1.0414
+    },
+    {
+      "matchday": 5,
+      "n_matches": 50,
+      "champion_ll": 1.0445,
+      "bookmaker_ll": 0.9808,
+      "prior_ll": 1.0695
+    },
+    {
+      "matchday": 6,
+      "n_matches": 60,
+      "champion_ll": 1.0538,
+      "bookmaker_ll": 1.0129,
+      "prior_ll": 1.0743
+    },
+    {
+      "matchday": 7,
+      "n_matches": 70,
+      "champion_ll": 1.0182,
+      "bookmaker_ll": 0.9736,
+      "prior_ll": 1.0541
+    },
+    {
+      "matchday": 8,
+      "n_matches": 80,
+      "champion_ll": 1.0147,
+      "bookmaker_ll": 0.9776,
+      "prior_ll": 1.0543
+    },
+    {
+      "matchday": 9,
+      "n_matches": 90,
+      "champion_ll": 1.0269,
+      "bookmaker_ll": 0.9878,
+      "prior_ll": 1.0384
+    },
+    {
+      "matchday": 10,
+      "n_matches": 100,
+      "champion_ll": 1.0107,
+      "bookmaker_ll": 0.974,
+      "prior_ll": 1.0341
+    },
+    {
+      "matchday": 11,
+      "n_matches": 110,
+      "champion_ll": 1.0038,
+      "bookmaker_ll": 0.9729,
+      "prior_ll": 1.0287
+    },
+    {
+      "matchday": 12,
+      "n_matches": 120,
+      "champion_ll": 0.9992,
+      "bookmaker_ll": 0.9777,
+      "prior_ll": 1.031
+    },
+    {
+      "matchday": 13,
+      "n_matches": 130,
+      "champion_ll": 0.9895,
+      "bookmaker_ll": 0.9682,
+      "prior_ll": 1.0329
+    },
+    {
+      "matchday": 14,
+      "n_matches": 140,
+      "champion_ll": 1.0001,
+      "bookmaker_ll": 0.9789,
+      "prior_ll": 1.0434
+    },
+    {
+      "matchday": 15,
+      "n_matches": 150,
+      "champion_ll": 0.9992,
+      "bookmaker_ll": 0.9785,
+      "prior_ll": 1.0444
+    },
+    {
+      "matchday": 16,
+      "n_matches": 160,
+      "champion_ll": 0.9922,
+      "bookmaker_ll": 0.97,
+      "prior_ll": 1.0438
+    },
+    {
+      "matchday": 17,
+      "n_matches": 170,
+      "champion_ll": 0.9889,
+      "bookmaker_ll": 0.9677,
+      "prior_ll": 1.047
+    },
+    {
+      "matchday": 18,
+      "n_matches": 180,
+      "champion_ll": 0.9857,
+      "bookmaker_ll": 0.9648,
+      "prior_ll": 1.0487
+    },
+    {
+      "matchday": 19,
+      "n_matches": 190,
+      "champion_ll": 0.9964,
+      "bookmaker_ll": 0.9804,
+      "prior_ll": 1.0623
+    },
+    {
+      "matchday": 20,
+      "n_matches": 200,
+      "champion_ll": 0.9976,
+      "bookmaker_ll": 0.9802,
+      "prior_ll": 1.0652
+    },
+    {
+      "matchday": 21,
+      "n_matches": 210,
+      "champion_ll": 1.0024,
+      "bookmaker_ll": 0.9878,
+      "prior_ll": 1.0688
+    },
+    {
+      "matchday": 22,
+      "n_matches": 220,
+      "champion_ll": 1.0177,
+      "bookmaker_ll": 1.0033,
+      "prior_ll": 1.0711
+    },
+    {
+      "matchday": 23,
+      "n_matches": 230,
+      "champion_ll": 1.0248,
+      "bookmaker_ll": 1.0093,
+      "prior_ll": 1.0713
+    },
+    {
+      "matchday": 24,
+      "n_matches": 240,
+      "champion_ll": 1.0197,
+      "bookmaker_ll": 1.0048,
+      "prior_ll": 1.0725
+    },
+    {
+      "matchday": 25,
+      "n_matches": 250,
+      "champion_ll": 1.0174,
+      "bookmaker_ll": 1.0023,
+      "prior_ll": 1.0734
+    },
+    {
+      "matchday": 26,
+      "n_matches": 260,
+      "champion_ll": 1.0227,
+      "bookmaker_ll": 1.0071,
+      "prior_ll": 1.0784
+    },
+    {
+      "matchday": 27,
+      "n_matches": 270,
+      "champion_ll": 1.022,
+      "bookmaker_ll": 1.0062,
+      "prior_ll": 1.0821
+    },
+    {
+      "matchday": 28,
+      "n_matches": 280,
+      "champion_ll": 1.0153,
+      "bookmaker_ll": 1.001,
+      "prior_ll": 1.0783
+    },
+    {
+      "matchday": 29,
+      "n_matches": 290,
+      "champion_ll": 1.0217,
+      "bookmaker_ll": 1.0074,
+      "prior_ll": 1.0796
+    },
+    {
+      "matchday": 30,
+      "n_matches": 300,
+      "champion_ll": 1.0276,
+      "bookmaker_ll": 1.0136,
+      "prior_ll": 1.0851
+    },
+    {
+      "matchday": 31,
+      "n_matches": 310,
+      "champion_ll": 1.0278,
+      "bookmaker_ll": 1.017,
+      "prior_ll": 1.0842
+    },
+    {
+      "matchday": 32,
+      "n_matches": 320,
+      "champion_ll": 1.0312,
+      "bookmaker_ll": 1.0198,
+      "prior_ll": 1.084
+    },
+    {
+      "matchday": 33,
+      "n_matches": 330,
+      "champion_ll": 1.0279,
+      "bookmaker_ll": 1.0176,
+      "prior_ll": 1.0844
+    },
+    {
+      "matchday": 34,
+      "n_matches": 340,
+      "champion_ll": 1.0214,
+      "bookmaker_ll": 1.0101,
+      "prior_ll": 1.0812
+    },
+    {
+      "matchday": 35,
+      "n_matches": 350,
+      "champion_ll": 1.0201,
+      "bookmaker_ll": 1.0086,
+      "prior_ll": 1.0787
+    },
+    {
+      "matchday": 36,
+      "n_matches": 360,
+      "champion_ll": 1.0206,
+      "bookmaker_ll": 1.0093,
+      "prior_ll": 1.0833
+    },
+    {
+      "matchday": 37,
+      "n_matches": 370,
+      "champion_ll": 1.0197,
+      "bookmaker_ll": 1.0099,
+      "prior_ll": 1.0815
+    },
+    {
+      "matchday": 38,
+      "n_matches": 380,
+      "champion_ll": 1.0256,
+      "bookmaker_ll": 1.0153,
+      "prior_ll": 1.082
+    }
+  ]
+}

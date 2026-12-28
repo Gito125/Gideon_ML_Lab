@@ -1,8 +1,12 @@
 # Gideon ML Lab
 
+**Live interactive dossier:** [gideon-ml-lab.vercel.app](https://gideon-ml-lab.vercel.app/)
+
 A practical, reproducible machine-learning laboratory spanning three distinct real-world ML paradigms: **multiclass sports forecasting and Monte Carlo simulation**, **calibrated binary clinical risk screening and fairness auditing**, and **two-stage e-commerce product discovery and learning-to-rank**.
 
-Every project in this repository is built around the same engineering backbone: automated public HTTPS data provenance with SHA-256 checksums, multi-phase dataset scaling, strict leakage prevention, principled Locked Test finalist showdowns, zero-retraining CLI applications, and publication-grade 300-DPI editorial visuals.
+Every project in this repository is built around the same engineering backbone: automated public HTTPS data provenance with SHA-256 checksums, multi-phase dataset scaling, strict leakage prevention, principled Locked Test finalist showdowns, zero-retraining CLI applications, publication-grade 300-DPI editorial visuals, and an interactive **You vs Model vs Reality** web interface.
+
+![Gideon ML Lab Web Interface](assets/readme/00_web_home.png)
 
 ---
 
@@ -10,9 +14,9 @@ Every project in this repository is built around the same engineering backbone: 
 
 | Project | ML Paradigm | Multi-Phase Scope | Crowned Test Champion | Headline Locked Test Result |
 |---|---|---|---|---|
-| [`01_EPL_Predictor`](01_EPL_Predictor/README.md) | 3-Class Probabilistic Forecasting + 10,000-Run Season Simulation | `EPL_PHASE=1\|2\|3` (5, 10, and 20 EPL seasons; locked `2025-26` Test) | `Ensemble: Soft-Vote (Equal)` | `Log Loss = 1.0305`, `Brier = 0.6197`, `ECE = 0.0400` (matches betting-market calibration) |
-| [`02_HealthML`](02_HealthML/README.md) | Imbalanced Binary Risk Classification + Threshold & Fairness Auditing | `HEALTH_PHASE=1\|2` (70k Clinical Exam vs. 253k CDC Survey) | `Stacking (Logit-OOF)` (P1) / `Optimal Weighted (OOF)` (P2) | `ROC-AUC = 0.8001` (P1) / `0.8383` (P2), `Brier = 0.0764` (P2), `~90%` screening sensitivity |
-| [`03_ShopML`](03_ShopML/README.md) | Top-K E-Commerce Ranking + Two-Stage Hybrid Retrieval & LTR | `SHOP_PHASE=1\|2\|3` (1.07M Retail II, 701k Beauty, 1.34M Appliances 2019-2023) | `Two-Stage XGBoost Hybrid LTR` (All 3 Phases) | `Discovery NDCG@10`: `0.1213` (P1, `+216%`), `0.0345` (P2, `4.2x` Pure), `0.0427` (P3, `+297%`, `28.4%` Cov) |
+| [`01_EPL_Predictor`](01_EPL_Predictor/README.md) | 3-Class Probabilistic Forecasting + 10,000-Run Season Simulation | `EPL_PHASE=1\|2\|3` (5, 10, and 20 EPL seasons; locked `2025-26` Test) | `Ensemble: Stacking (Time-OOF)` (P3, 20 seasons) | `Log Loss = 1.0256`, `Brier = 0.6171`, `ECE = 0.0394`, Table MAE `6.33 pts` (Bookmakers `1.0153` / `0.6100` / `0.0400`) |
+| [`02_HealthML`](02_HealthML/README.md) | Imbalanced Binary Risk Classification + Threshold & Fairness Auditing | `HEALTH_PHASE=1\|2` (70k Clinical Exam vs. 253k CDC Survey) | `Stacking (Logit-OOF)` (P1) / `Optimal Weighted (OOF)` (P2) | `ROC-AUC = 0.8001`, `Brier = 0.1808` (P1) / `ROC-AUC = 0.8383`, `Brier = 0.0764` (P2), `~90%` screening sensitivity |
+| [`03_ShopML`](03_ShopML/README.md) | Top-K E-Commerce Ranking + Two-Stage Hybrid Retrieval & LTR | `SHOP_PHASE=1\|2\|3` (1.07M Retail II, 701k Beauty, 1.34M Appliances 2019-2023) | `Two-Stage XGBoost Hybrid LTR` (All 3 Phases) | `Discovery NDCG@10`: `0.1202` (P1, `20.8%` Cov), `0.0342` (P2, `23.9%` Cov), `0.0439` (P3, `29.2%` Cov) |
 
 ---
 
@@ -60,7 +64,7 @@ Every project in this repository is built around the same engineering backbone: 
 
 ### How it works (plain-English summary)
 - **The task:** Unlike Projects 01 and 02 (which classify 2 to 3 fixed labels), `03_ShopML` solves **Top-K Ranking**: selecting and ordering the best 10 new products for each shopper out of `5,100` to `112,590` catalog items from a mostly empty interaction grid.
-- **Data & phases (`SHOP_PHASE=1|2|3`):** Contrasts three online retail regimes: **Phase 1** (`1.07M` UCI Online Retail II basket transactions, `98.42%` sparsity, strong repeat purchasing), **Phase 2** (`701k` UCSD Amazon Reviews 2023 `All_Beauty` across `112,590` products, `99.999%` sparsity), and **Phase 3** (`1.34M` modern 5-year `2019-2023` interactions from UCSD Amazon Reviews 2023 `Appliances` across `94,327` products, `99.9988%` sparsity, where `Two-Stage XGBoost Hybrid LTR` reaches `0.0427` `NDCG@10` and `28.37%` catalog coverage vs. `0.0289` for `Implicit ALS` and `0.0108` for `Global Popularity`).
+- **Data & phases (`SHOP_PHASE=1|2|3`):** Contrasts three online retail regimes: **Phase 1** (`1.07M` UCI Online Retail II basket transactions, `98.42%` sparsity, strong repeat purchasing), **Phase 2** (`701k` UCSD Amazon Reviews 2023 `All_Beauty` across `112,590` products, `99.999%` sparsity), and **Phase 3** (`1.34M` modern 5-year `2019-2023` interactions from UCSD Amazon Reviews 2023 `Appliances` across `94,327` products, `99.9988%` sparsity, where `Two-Stage XGBoost Hybrid LTR` reaches `0.0439` `NDCG@10` and `29.2%` catalog coverage vs. `0.0289` for `Implicit ALS` and `0.0107` for `Global Popularity`).
 - **Models & key features:** Combines product text embeddings (`TF-IDF` + `SVD`), strictly historical shopper `RFM` (Recency, Frequency, Monetary/value), and 4 model families (Popularity/Basket baselines, Content-Based kNN/Profiles, Collaborative Filtering `BM25`/`User-kNN`/`SVD`/`Implicit ALS`/`BPR`, and a **Two-Stage `XGBoost` Hybrid LTR Re-Ranker** trained out-of-time on 24 candidate clues).
 - **Everyday CLI tools:** Generate personalized Top-K slates, onboard brand-new cold-start shoppers via free-text queries, query complementary products, or simulate live shopping-cart edits using `recommend_products.py` and `cart_what_if_simulator.py` with zero retraining.
 
@@ -80,6 +84,27 @@ All three projects follow a unified set of working principles:
 2. **Prevent data leakage strictly:** Time-ordered problems (`01_EPL_Predictor`, `03_ShopML`) use strict chronological cutoffs; tabular clinical cohorts (`02_HealthML`) purge exact duplicates before stratified splitting; all feature scalers, embeddings, and out-of-fold ensemble/LTR weights are fit strictly inside training windows.
 3. **Compare against honest baselines:** Every leaderboard benchmarks complex models against simple domain baselines (historical priors, bookmaker odds, global popularity) and evaluates beyond-accuracy health checks (calibration `ECE`, subgroup fairness, catalog coverage, and exposure Gini).
 4. **Shared publication visual standard:** All 300-DPI figures use the shared editorial palette (`#1E3A5F` deep navy, `#B83A2D` muted crimson, `#2A6F68` slate teal, `#B7791F` warm ochre, `#64748B` stone gray) with `#E2E8F0` hairline gridlines, plain-English domain axis labels, and clean typography (no em dashes, decorative emojis, Unicode directional arrows, or raw `snake_case` labels).
+
+---
+
+## Interactive Web Interface & Local Live API (`web/` + `api/`)
+
+The static web dossier is deployed at **[gideon-ml-lab.vercel.app](https://gideon-ml-lab.vercel.app/)** with saved test challenges, pre-computed simulator examples, and interactive documentation charts. To run **live model inference** locally (custom head-to-head matches, live Monte Carlo season runs, live patient risk sliders, and live shopping-cart re-ranking):
+
+```bash
+# 1. Start the local FastAPI model server (Python 3.15 + uv, requires trained models in 01/02/03)
+cd api
+uv sync
+uv run uvicorn serve.main:app --host 127.0.0.1 --port 8000
+
+# 2. In a second terminal, start the Next.js web app (Node 20.9+ + pnpm)
+cd web
+pnpm install
+echo "NEXT_PUBLIC_API_URL=http://127.0.0.1:8000" > .env.local
+pnpm dev
+```
+
+Open `http://localhost:3000`. Without `NEXT_PUBLIC_API_URL` (or if the local API is stopped), the web app automatically falls back to its saved examples.
 
 ---
 

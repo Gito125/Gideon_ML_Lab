@@ -4,11 +4,13 @@ import { DossierShell } from "../../../components/DossierShell";
 import { HealthCharts } from "../../../components/HealthCharts";
 import { HealthMedicalNotice } from "../../../components/HealthMedicalNotice";
 import type {
+  HealthLearningCurveChart,
   HealthModelComparisonChart,
   HealthReliabilityChart,
   HealthSubgroupFairnessChart,
   HealthSummaryFile,
   HealthThresholdChart,
+  HealthWhatIfChart,
 } from "../../../lib/types";
 
 function readJson<T>(relPath: string): T {
@@ -22,6 +24,8 @@ export default function HealthDocumentationPage() {
   const reliability = readJson<HealthReliabilityChart>("charts/reliability.json");
   const thresholdCurve = readJson<HealthThresholdChart>("charts/threshold_curve.json");
   const fairness = readJson<HealthSubgroupFairnessChart>("charts/subgroup_fairness.json");
+  const learningCurve = readJson<HealthLearningCurveChart>("charts/learning_curve.json");
+  const whatIf = readJson<HealthWhatIfChart>("charts/what_if_breakdown.json");
   const c = summary.datasets.clinic;
   const s = summary.datasets.survey;
 
@@ -154,6 +158,8 @@ export default function HealthDocumentationPage() {
           reliability={reliability}
           thresholdCurve={thresholdCurve}
           fairness={fairness}
+          learningCurve={learningCurve}
+          whatIf={whatIf}
         />
       </div>
     </DossierShell>

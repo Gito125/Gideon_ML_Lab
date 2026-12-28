@@ -1,0 +1,33 @@
+{
+  "meta": {
+    "project": "01_EPL_Predictor",
+    "model_name": "Ensemble: Stacking (Time-OOF)",
+    "phase": 3,
+    "dataset_label": "20 Seasons (2006-07 to 2025-26)",
+    "git_commit": "d7f50dd",
+    "generated_at_utc": "2026-12-28T08:59:19.944946+00:00",
+    "source_files": [
+      "01_EPL_Predictor/models/test_preds_champion_2025_26.csv"
+    ]
+  },
+  "rows": [
+    {
+      "outcome": "Home win",
+      "actual_pct": 42.6,
+      "avg_prob_pct": 42.1,
+      "argmax_pct": 59.5
+    },
+    {
+      "outcome": "Draw",
+      "actual_pct": 27.4,
+      "avg_prob_pct": 25.0,
+      "argmax_pct": 0.0
+    },
+    {
+      "outcome": "Away win",
+      "actual_pct": 30.0,
+      "avg_prob_pct": 32.9,
+      "argmax_pct": 40.5
+    }
+  ]
+}

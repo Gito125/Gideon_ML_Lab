@@ -1,0 +1,258 @@
+{
+  "meta": {
+    "project": "02_HealthML",
+    "model_name": "Learning curve models",
+    "phase": "1 & 2",
+    "dataset_label": "Clinic exam & Health survey",
+    "git_commit": "d7f50dd",
+    "generated_at_utc": "2026-12-28T08:59:02.409311+00:00",
+    "source_files": [
+      "02_HealthML/reports/generated/learning_curve_phase1.csv",
+      "02_HealthML/reports/generated/learning_curve_phase2.csv"
+    ]
+  },
+  "clinic": [
+    {
+      "model": "Logistic Regression",
+      "train_fraction": 0.2,
+      "n_train": 8223,
+      "roc_auc": 0.79353,
+      "pr_auc": 0.76841,
+      "brier": 0.18442
+    },
+    {
+      "model": "Logistic Regression",
+      "train_fraction": 0.4,
+      "n_train": 16446,
+      "roc_auc": 0.79389,
+      "pr_auc": 0.7688,
+      "brier": 0.18421
+    },
+    {
+      "model": "Logistic Regression",
+      "train_fraction": 0.6,
+      "n_train": 24669,
+      "roc_auc": 0.79428,
+      "pr_auc": 0.7691,
+      "brier": 0.18403
+    },
+    {
+      "model": "Logistic Regression",
+      "train_fraction": 0.8,
+      "n_train": 32892,
+      "roc_auc": 0.79441,
+      "pr_auc": 0.76955,
+      "brier": 0.18399
+    },
+    {
+      "model": "Logistic Regression",
+      "train_fraction": 1.0,
+      "n_train": 41115,
+      "roc_auc": 0.79453,
+      "pr_auc": 0.7695,
+      "brier": 0.18393
+    },
+    {
+      "model": "Random Forest",
+      "train_fraction": 0.2,
+      "n_train": 8223,
+      "roc_auc": 0.7948,
+      "pr_auc": 0.76899,
+      "brier": 0.18314
+    },
+    {
+      "model": "Random Forest",
+      "train_fraction": 0.4,
+      "n_train": 16446,
+      "roc_auc": 0.79872,
+      "pr_auc": 0.77839,
+      "brier": 0.18147
+    },
+    {
+      "model": "Random Forest",
+      "train_fraction": 0.6,
+      "n_train": 24669,
+      "roc_auc": 0.8003,
+      "pr_auc": 0.78191,
+      "brier": 0.18079
+    },
+    {
+      "model": "Random Forest",
+      "train_fraction": 0.8,
+      "n_train": 32892,
+      "roc_auc": 0.80015,
+      "pr_auc": 0.78275,
+      "brier": 0.18086
+    },
+    {
+      "model": "Random Forest",
+      "train_fraction": 1.0,
+      "n_train": 41115,
+      "roc_auc": 0.80026,
+      "pr_auc": 0.78327,
+      "brier": 0.18083
+    },
+    {
+      "model": "XGBoost",
+      "train_fraction": 0.2,
+      "n_train": 8223,
+      "roc_auc": 0.79484,
+      "pr_auc": 0.76832,
+      "brier": 0.18285
+    },
+    {
+      "model": "XGBoost",
+      "train_fraction": 0.4,
+      "n_train": 16446,
+      "roc_auc": 0.79792,
+      "pr_auc": 0.77629,
+      "brier": 0.18158
+    },
+    {
+      "model": "XGBoost",
+      "train_fraction": 0.6,
+      "n_train": 24669,
+      "roc_auc": 0.79991,
+      "pr_auc": 0.77982,
+      "brier": 0.18078
+    },
+    {
+      "model": "XGBoost",
+      "train_fraction": 0.8,
+      "n_train": 32892,
+      "roc_auc": 0.80019,
+      "pr_auc": 0.78176,
+      "brier": 0.18064
+    },
+    {
+      "model": "XGBoost",
+      "train_fraction": 1.0,
+      "n_train": 41115,
+      "roc_auc": 0.80026,
+      "pr_auc": 0.78127,
+      "brier": 0.18079
+    }
+  ],
+  "survey": [
+    {
+      "model": "Logistic Regression",
+      "train_fraction": 0.2,
+      "n_train": 27536,
+      "roc_auc": 0.83455,
+      "pr_auc": 0.37018,
+      "brier": 0.0771
+    },
+    {
+      "model": "Logistic Regression",
+      "train_fraction": 0.4,
+      "n_train": 55073,
+      "roc_auc": 0.83519,
+      "pr_auc": 0.37103,
+      "brier": 0.07697
+    },
+    {
+      "model": "Logistic Regression",
+      "train_fraction": 0.6,
+      "n_train": 82610,
+      "roc_auc": 0.8356,
+      "pr_auc": 0.37209,
+      "brier": 0.07692
+    },
+    {
+      "model": "Logistic Regression",
+      "train_fraction": 0.8,
+      "n_train": 110147,
+      "roc_auc": 0.83562,
+      "pr_auc": 0.37246,
+      "brier": 0.0769
+    },
+    {
+      "model": "Logistic Regression",
+      "train_fraction": 1.0,
+      "n_train": 137684,
+      "roc_auc": 0.83567,
+      "pr_auc": 0.37273,
+      "brier": 0.0769
+    },
+    {
+      "model": "Random Forest",
+      "train_fraction": 0.2,
+      "n_train": 27536,
+      "roc_auc": 0.83154,
+      "pr_auc": 0.36724,
+      "brier": 0.07756
+    },
+    {
+      "model": "Random Forest",
+      "train_fraction": 0.4,
+      "n_train": 55073,
+      "roc_auc": 0.83401,
+      "pr_auc": 0.37224,
+      "brier": 0.07724
+    },
+    {
+      "model": "Random Forest",
+      "train_fraction": 0.6,
+      "n_train": 82610,
+      "roc_auc": 0.83508,
+      "pr_auc": 0.37546,
+      "brier": 0.07699
+    },
+    {
+      "model": "Random Forest",
+      "train_fraction": 0.8,
+      "n_train": 110147,
+      "roc_auc": 0.83528,
+      "pr_auc": 0.3764,
+      "brier": 0.0769
+    },
+    {
+      "model": "Random Forest",
+      "train_fraction": 1.0,
+      "n_train": 137684,
+      "roc_auc": 0.83594,
+      "pr_auc": 0.37709,
+      "brier": 0.07679
+    },
+    {
+      "model": "XGBoost",
+      "train_fraction": 0.2,
+      "n_train": 27536,
+      "roc_auc": 0.83471,
+      "pr_auc": 0.36735,
+      "brier": 0.07714
+    },
+    {
+      "model": "XGBoost",
+      "train_fraction": 0.4,
+      "n_train": 55073,
+      "roc_auc": 0.83725,
+      "pr_auc": 0.37224,
+      "brier": 0.07673
+    },
+    {
+      "model": "XGBoost",
+      "train_fraction": 0.6,
+      "n_train": 82610,
+      "roc_auc": 0.83775,
+      "pr_auc": 0.37446,
+      "brier": 0.07662
+    },
+    {
+      "model": "XGBoost",
+      "train_fraction": 0.8,
+      "n_train": 110147,
+      "roc_auc": 0.83839,
+      "pr_auc": 0.37786,
+      "brier": 0.07644
+    },
+    {
+      "model": "XGBoost",
+      "train_fraction": 1.0,
+      "n_train": 137684,
+      "roc_auc": 0.83875,
+      "pr_auc": 0.37838,
+      "brier": 0.07638
+    }
+  ]
+}

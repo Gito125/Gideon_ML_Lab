@@ -1,0 +1,442 @@
+{
+  "meta": {
+    "project": "03_ShopML",
+    "model_name": "All models",
+    "phase": "1, 2 & 3",
+    "dataset_label": "Online retail, Beauty & Appliances",
+    "git_commit": "d7f50dd",
+    "generated_at_utc": "2026-12-28T08:59:10.569883+00:00",
+    "source_files": [
+      "03_ShopML/reports/generated/model_leaderboard_all_phases.csv",
+      "03_ShopML/reports/generated/cold_start_and_bias_audit_phase1.csv",
+      "03_ShopML/reports/generated/cold_start_and_bias_audit_phase2.csv",
+      "03_ShopML/reports/generated/cold_start_and_bias_audit_phase3.csv"
+    ]
+  },
+  "retail": [
+    {
+      "model": "Global Popularity",
+      "fraction": 0.2,
+      "events": 130048,
+      "ndcg_at_10": 0.03315,
+      "coverage_at_10": 0.01154
+    },
+    {
+      "model": "SVD Content Profile",
+      "fraction": 0.2,
+      "events": 130048,
+      "ndcg_at_10": 0.02944,
+      "coverage_at_10": 0.28516
+    },
+    {
+      "model": "Best Pure (Cosine User-User CF)",
+      "fraction": 0.2,
+      "events": 130048,
+      "ndcg_at_10": 0.06296,
+      "coverage_at_10": 0.1772
+    },
+    {
+      "model": "Best Hybrid (Two-Stage XGBoost Hybrid LTR)",
+      "fraction": 0.2,
+      "events": 130048,
+      "ndcg_at_10": 0.08834,
+      "coverage_at_10": 0.18991
+    },
+    {
+      "model": "Global Popularity",
+      "fraction": 0.4,
+      "events": 260095,
+      "ndcg_at_10": 0.03326,
+      "coverage_at_10": 0.01369
+    },
+    {
+      "model": "SVD Content Profile",
+      "fraction": 0.4,
+      "events": 260095,
+      "ndcg_at_10": 0.02663,
+      "coverage_at_10": 0.29806
+    },
+    {
+      "model": "Best Pure (Cosine User-User CF)",
+      "fraction": 0.4,
+      "events": 260095,
+      "ndcg_at_10": 0.06566,
+      "coverage_at_10": 0.21162
+    },
+    {
+      "model": "Best Hybrid (Two-Stage XGBoost Hybrid LTR)",
+      "fraction": 0.4,
+      "events": 260095,
+      "ndcg_at_10": 0.1033,
+      "coverage_at_10": 0.19793
+    },
+    {
+      "model": "Global Popularity",
+      "fraction": 0.6,
+      "events": 390143,
+      "ndcg_at_10": 0.03922,
+      "coverage_at_10": 0.01369
+    },
+    {
+      "model": "SVD Content Profile",
+      "fraction": 0.6,
+      "events": 390143,
+      "ndcg_at_10": 0.02666,
+      "coverage_at_10": 0.28789
+    },
+    {
+      "model": "Best Pure (Cosine User-User CF)",
+      "fraction": 0.6,
+      "events": 390143,
+      "ndcg_at_10": 0.07382,
+      "coverage_at_10": 0.22726
+    },
+    {
+      "model": "Best Hybrid (Two-Stage XGBoost Hybrid LTR)",
+      "fraction": 0.6,
+      "events": 390143,
+      "ndcg_at_10": 0.11786,
+      "coverage_at_10": 0.20145
+    },
+    {
+      "model": "Global Popularity",
+      "fraction": 0.8,
+      "events": 520190,
+      "ndcg_at_10": 0.03672,
+      "coverage_at_10": 0.01428
+    },
+    {
+      "model": "SVD Content Profile",
+      "fraction": 0.8,
+      "events": 520190,
+      "ndcg_at_10": 0.02583,
+      "coverage_at_10": 0.29415
+    },
+    {
+      "model": "Best Pure (Cosine User-User CF)",
+      "fraction": 0.8,
+      "events": 520190,
+      "ndcg_at_10": 0.07436,
+      "coverage_at_10": 0.23743
+    },
+    {
+      "model": "Best Hybrid (Two-Stage XGBoost Hybrid LTR)",
+      "fraction": 0.8,
+      "events": 520190,
+      "ndcg_at_10": 0.12134,
+      "coverage_at_10": 0.20829
+    },
+    {
+      "model": "Global Popularity",
+      "fraction": 1.0,
+      "events": 650238,
+      "ndcg_at_10": 0.03845,
+      "coverage_at_10": 0.01565
+    },
+    {
+      "model": "SVD Content Profile",
+      "fraction": 1.0,
+      "events": 650238,
+      "ndcg_at_10": 0.02345,
+      "coverage_at_10": 0.29709
+    },
+    {
+      "model": "Best Pure (Cosine User-User CF)",
+      "fraction": 1.0,
+      "events": 650238,
+      "ndcg_at_10": 0.07612,
+      "coverage_at_10": 0.24878
+    },
+    {
+      "model": "Best Hybrid (Two-Stage XGBoost Hybrid LTR)",
+      "fraction": 1.0,
+      "events": 650238,
+      "ndcg_at_10": 0.12017,
+      "coverage_at_10": 0.20771
+    }
+  ],
+  "beauty": [
+    {
+      "model": "Global Popularity",
+      "fraction": 0.2,
+      "events": 1446,
+      "ndcg_at_10": 0.004,
+      "coverage_at_10": 0.00313
+    },
+    {
+      "model": "SVD Content Profile",
+      "fraction": 0.2,
+      "events": 1446,
+      "ndcg_at_10": 0.01274,
+      "coverage_at_10": 0.2875
+    },
+    {
+      "model": "Best Pure (Time-Decayed Trending)",
+      "fraction": 0.2,
+      "events": 1446,
+      "ndcg_at_10": 0.00827,
+      "coverage_at_10": 0.00268
+    },
+    {
+      "model": "Best Hybrid (Two-Stage XGBoost Hybrid LTR)",
+      "fraction": 0.2,
+      "events": 1446,
+      "ndcg_at_10": 0.01308,
+      "coverage_at_10": 0.02478
+    },
+    {
+      "model": "Global Popularity",
+      "fraction": 0.4,
+      "events": 2892,
+      "ndcg_at_10": 0.00201,
+      "coverage_at_10": 0.00446
+    },
+    {
+      "model": "SVD Content Profile",
+      "fraction": 0.4,
+      "events": 2892,
+      "ndcg_at_10": 0.01107,
+      "coverage_at_10": 0.30737
+    },
+    {
+      "model": "Best Pure (Time-Decayed Trending)",
+      "fraction": 0.4,
+      "events": 2892,
+      "ndcg_at_10": 0.00827,
+      "coverage_at_10": 0.00268
+    },
+    {
+      "model": "Best Hybrid (Two-Stage XGBoost Hybrid LTR)",
+      "fraction": 0.4,
+      "events": 2892,
+      "ndcg_at_10": 0.02296,
+      "coverage_at_10": 0.10022
+    },
+    {
+      "model": "Global Popularity",
+      "fraction": 0.6,
+      "events": 4339,
+      "ndcg_at_10": 0.00067,
+      "coverage_at_10": 0.00379
+    },
+    {
+      "model": "SVD Content Profile",
+      "fraction": 0.6,
+      "events": 4339,
+      "ndcg_at_10": 0.01008,
+      "coverage_at_10": 0.31071
+    },
+    {
+      "model": "Best Pure (Time-Decayed Trending)",
+      "fraction": 0.6,
+      "events": 4339,
+      "ndcg_at_10": 0.00827,
+      "coverage_at_10": 0.00268
+    },
+    {
+      "model": "Best Hybrid (Two-Stage XGBoost Hybrid LTR)",
+      "fraction": 0.6,
+      "events": 4339,
+      "ndcg_at_10": 0.01799,
+      "coverage_at_10": 0.12321
+    },
+    {
+      "model": "Global Popularity",
+      "fraction": 0.8,
+      "events": 5785,
+      "ndcg_at_10": 0.00063,
+      "coverage_at_10": 0.00313
+    },
+    {
+      "model": "SVD Content Profile",
+      "fraction": 0.8,
+      "events": 5785,
+      "ndcg_at_10": 0.00964,
+      "coverage_at_10": 0.31094
+    },
+    {
+      "model": "Best Pure (Time-Decayed Trending)",
+      "fraction": 0.8,
+      "events": 5785,
+      "ndcg_at_10": 0.00827,
+      "coverage_at_10": 0.00268
+    },
+    {
+      "model": "Best Hybrid (Two-Stage XGBoost Hybrid LTR)",
+      "fraction": 0.8,
+      "events": 5785,
+      "ndcg_at_10": 0.02269,
+      "coverage_at_10": 0.13304
+    },
+    {
+      "model": "Global Popularity",
+      "fraction": 1.0,
+      "events": 7231,
+      "ndcg_at_10": 0.00072,
+      "coverage_at_10": 0.00335
+    },
+    {
+      "model": "SVD Content Profile",
+      "fraction": 1.0,
+      "events": 7231,
+      "ndcg_at_10": 0.00951,
+      "coverage_at_10": 0.31518
+    },
+    {
+      "model": "Best Pure (Time-Decayed Trending)",
+      "fraction": 1.0,
+      "events": 7231,
+      "ndcg_at_10": 0.00827,
+      "coverage_at_10": 0.00268
+    },
+    {
+      "model": "Best Hybrid (Two-Stage XGBoost Hybrid LTR)",
+      "fraction": 1.0,
+      "events": 7231,
+      "ndcg_at_10": 0.03423,
+      "coverage_at_10": 0.23906
+    }
+  ],
+  "appliances": [
+    {
+      "model": "Global Popularity",
+      "fraction": 0.2,
+      "events": 6821,
+      "ndcg_at_10": 0.01753,
+      "coverage_at_10": 0.00155
+    },
+    {
+      "model": "SVD Content Profile",
+      "fraction": 0.2,
+      "events": 6821,
+      "ndcg_at_10": 0.01256,
+      "coverage_at_10": 0.49095
+    },
+    {
+      "model": "Best Pure (Implicit ALS Matrix Factorization)",
+      "fraction": 0.2,
+      "events": 6821,
+      "ndcg_at_10": 0.01737,
+      "coverage_at_10": 0.13712
+    },
+    {
+      "model": "Best Hybrid (Two-Stage XGBoost Hybrid LTR)",
+      "fraction": 0.2,
+      "events": 6821,
+      "ndcg_at_10": 0.01929,
+      "coverage_at_10": 0.21206
+    },
+    {
+      "model": "Global Popularity",
+      "fraction": 0.4,
+      "events": 13642,
+      "ndcg_at_10": 0.01539,
+      "coverage_at_10": 0.00143
+    },
+    {
+      "model": "SVD Content Profile",
+      "fraction": 0.4,
+      "events": 13642,
+      "ndcg_at_10": 0.01665,
+      "coverage_at_10": 0.58554
+    },
+    {
+      "model": "Best Pure (Implicit ALS Matrix Factorization)",
+      "fraction": 0.4,
+      "events": 13642,
+      "ndcg_at_10": 0.0214,
+      "coverage_at_10": 0.12592
+    },
+    {
+      "model": "Best Hybrid (Two-Stage XGBoost Hybrid LTR)",
+      "fraction": 0.4,
+      "events": 13642,
+      "ndcg_at_10": 0.02807,
+      "coverage_at_10": 0.33452
+    },
+    {
+      "model": "Global Popularity",
+      "fraction": 0.6,
+      "events": 20462,
+      "ndcg_at_10": 0.01216,
+      "coverage_at_10": 0.00143
+    },
+    {
+      "model": "SVD Content Profile",
+      "fraction": 0.6,
+      "events": 20462,
+      "ndcg_at_10": 0.01893,
+      "coverage_at_10": 0.62664
+    },
+    {
+      "model": "Best Pure (Implicit ALS Matrix Factorization)",
+      "fraction": 0.6,
+      "events": 20462,
+      "ndcg_at_10": 0.02404,
+      "coverage_at_10": 0.1214
+    },
+    {
+      "model": "Best Hybrid (Two-Stage XGBoost Hybrid LTR)",
+      "fraction": 0.6,
+      "events": 20462,
+      "ndcg_at_10": 0.03423,
+      "coverage_at_10": 0.25494
+    },
+    {
+      "model": "Global Popularity",
+      "fraction": 0.8,
+      "events": 27283,
+      "ndcg_at_10": 0.0122,
+      "coverage_at_10": 0.00155
+    },
+    {
+      "model": "SVD Content Profile",
+      "fraction": 0.8,
+      "events": 27283,
+      "ndcg_at_10": 0.02068,
+      "coverage_at_10": 0.65428
+    },
+    {
+      "model": "Best Pure (Implicit ALS Matrix Factorization)",
+      "fraction": 0.8,
+      "events": 27283,
+      "ndcg_at_10": 0.02637,
+      "coverage_at_10": 0.11746
+    },
+    {
+      "model": "Best Hybrid (Two-Stage XGBoost Hybrid LTR)",
+      "fraction": 0.8,
+      "events": 27283,
+      "ndcg_at_10": 0.03966,
+      "coverage_at_10": 0.32869
+    },
+    {
+      "model": "Global Popularity",
+      "fraction": 1.0,
+      "events": 34104,
+      "ndcg_at_10": 0.01074,
+      "coverage_at_10": 0.00155
+    },
+    {
+      "model": "SVD Content Profile",
+      "fraction": 1.0,
+      "events": 34104,
+      "ndcg_at_10": 0.0202,
+      "coverage_at_10": 0.66953
+    },
+    {
+      "model": "Best Pure (Implicit ALS Matrix Factorization)",
+      "fraction": 1.0,
+      "events": 34104,
+      "ndcg_at_10": 0.02887,
+      "coverage_at_10": 0.11842
+    },
+    {
+      "model": "Best Hybrid (Two-Stage XGBoost Hybrid LTR)",
+      "fraction": 1.0,
+      "events": 34104,
+      "ndcg_at_10": 0.04388,
+      "coverage_at_10": 0.29235
+    }
+  ]
+}

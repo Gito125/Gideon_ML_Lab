@@ -3,10 +3,12 @@
 import { useState } from "react";
 import type {
   HealthDatasetKey,
+  HealthLearningCurveChart,
   HealthModelComparisonChart,
   HealthReliabilityChart,
   HealthSubgroupFairnessChart,
   HealthThresholdChart,
+  HealthWhatIfChart,
 } from "../lib/types";
 
 interface HealthChartsProps {
@@ -14,6 +16,8 @@ interface HealthChartsProps {
   reliability: HealthReliabilityChart;
   thresholdCurve: HealthThresholdChart;
   fairness: HealthSubgroupFairnessChart;
+  learningCurve: HealthLearningCurveChart;
+  whatIf: HealthWhatIfChart;
 }
 
 function BarRow({
@@ -40,7 +44,7 @@ function BarRow({
       </div>
       <div className="w-full h-3 border border-ink bg-paper">
         <div
-          className={emphasis ? "h-full bg-home" : "h-full bg-ink"}
+          className={emphasis ? "h-full bg-home bar-fill" : "h-full bg-ink bar-fill"}
           style={{ width: `${pct}%` }}
         />
       </div>
@@ -53,6 +57,8 @@ export function HealthCharts({
   reliability,
   thresholdCurve,
   fairness,
+  learningCurve,
+  whatIf,
 }: HealthChartsProps) {
   const [ds, setDs] = useState<HealthDatasetKey>("clinic");
 
@@ -60,6 +66,9 @@ export function HealthCharts({
   const rel = reliability[ds];
   const thr = thresholdCurve[ds];
   const fairRows = fairness[ds];
+  const lcRows = learningCurve[ds];
+  const wiRows = whatIf[ds];
+  const lcModels = Array.from(new Set(lcRows.map((r) => r.model)));
 
   const maxBrier = Math.max(...compRows.map((r) => r.brier), 0.1);
 
@@ -396,6 +405,86 @@ export function HealthCharts({
             </table>
           </div>
         </details>
+      </section>
+
+      {/* 5. Learning curve */}
+      <section className="space-y-3 border-t border-ink pt-4">
+        <div>
+          <h2 className="type-label-lg text-ink">
+            5. Learning curve — ROC-AUC vs training size ({ds === "clinic" ? "Clinic exam" : "Health survey"})
+          </h2>
+          <p className="text-ink-muted">
+            Validation ROC-AUC as training data scales from 10% to 100%. Shows diminishing returns
+            once enough records are available.
+          </p>
+        </div>
+        <div className="border border-ink p-3 space-y-4">
+          {lcModels.map((modelName) => {
+            const pts = lcRows.filter((r) => r.model === modelName);
+            return (
+              <div key={modelName} className="space-y-1.5">
+                <p className="type-label-md text-ink">{modelName}</p>
+                {pts.map((p) => (
+                  <BarRow
+                    key={`${modelName}-${p.train_fraction}`}
+                    label={`${Math.round(p.train_fraction * 100)}% train (${p.n_train.toLocaleString()} rows)`}
+                    value={p.roc_auc}
+                    max={1}
+                    formatted={`AUC ${p.roc_auc.toFixed(4)} | PR ${p.pr_auc.toFixed(4)}`}
+                    emphasis={p.train_fraction >= 0.99}
+                  />
+                ))}
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* 6. What-If interaction breakdown */}
+      <section className="space-y-3 border-t border-ink pt-4">
+        <div>
+          <h2 className="type-label-lg text-ink">
+            6. What-If interaction breakdown — single vs combined changes
+          </h2>
+          <p className="text-ink-muted">
+            Model output on the reference high-risk profile when factors change one at a time vs
+            together. Non-additive drops reflect interaction features and high-risk plateaus
+            (observational associations only, not causal effects).
+          </p>
+        </div>
+        <div className="border border-ink p-3 space-y-2.5">
+          {wiRows.map((r) => {
+            const sign = r.abs_change_pp > 0 ? "+" : "";
+            return (
+              <div key={r.key} className="space-y-0.5">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className={r.key === "baseline" || r.key.includes("combined") || r.key.includes("all") ? "type-label-md text-ink" : "type-label-sm text-ink"}>
+                    {r.label}
+                  </span>
+                  <span className="type-label-sm text-ink tabular-nums shrink-0">
+                    {r.risk_pct.toFixed(1)}% ({r.key === "baseline" ? "baseline" : `${sign}${r.abs_change_pp.toFixed(1)} pp`})
+                  </span>
+                </div>
+                <div className="relative w-full h-3 border border-ink bg-paper">
+                  <div
+                    className={r.risk_pct >= r.cutoff_pct ? "h-full bg-ink bar-fill" : "h-full bg-home bar-fill"}
+                    style={{ width: `${Math.max(0, Math.min(100, r.risk_pct))}%` }}
+                  />
+                  <div
+                    className="absolute top-0 bottom-0 w-0.5 bg-paper border-r border-ink"
+                    style={{ left: `${r.cutoff_pct}%` }}
+                    title={`Screening cutoff: ${r.cutoff_pct.toFixed(1)}%`}
+                  />
+                </div>
+              </div>
+            );
+          })}
+          {wiRows[0] && (
+            <p className="type-label-sm text-ink-muted pt-1">
+              Vertical tick marks the {wiRows[0].cutoff_pct.toFixed(1)}% screening cutoff.
+            </p>
+          )}
+        </div>
       </section>
     </div>
   );

@@ -4,8 +4,8 @@
     "model_name": "Two-Stage XGBoost Hybrid LTR",
     "phase": "1, 2 & 3",
     "dataset_label": "Online retail, Beauty & Appliances",
-    "git_commit": "46b84bc",
-    "generated_at_utc": "2026-12-28T08:16:11.832627+00:00",
+    "git_commit": "d7f50dd",
+    "generated_at_utc": "2026-12-28T08:59:10.500091+00:00",
     "source_files": [
       "03_ShopML/reports/generated/test_finalists_summary_phase1.json",
       "03_ShopML/reports/generated/test_finalists_summary_phase2.json",

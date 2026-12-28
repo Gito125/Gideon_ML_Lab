@@ -4,8 +4,8 @@
     "model_name": "Stacking (Clinic) / Optimal Weighted (Survey)",
     "phase": "1 & 2",
     "dataset_label": "Clinic exam & Health survey",
-    "git_commit": "bc9237e",
-    "generated_at_utc": "2026-12-27T19:12:39.284653+00:00",
+    "git_commit": "d7f50dd",
+    "generated_at_utc": "2026-12-28T08:59:02.299021+00:00",
     "source_files": [
       "02_HealthML/models/champion_phase1.joblib",
       "02_HealthML/models/champion_phase2.joblib",
@@ -90,8 +90,83 @@
       }
     },
     {
+      "id": "demo-high-bp",
+      "label": "High-risk profile: normotensive BP only (118/76)",
+      "result": {
+        "dataset": "clinic",
+        "model_name": "Ensemble: Stacking (Logit-OOF)",
+        "probability": 0.78462,
+        "cutoff": 0.265,
+        "flagged": true,
+        "risk_tier": "High Risk (Priority)",
+        "fields": {
+          "age_years": 60.0,
+          "sex": 1.0,
+          "height": 174.0,
+          "weight": 97.0,
+          "ap_hi": 118.0,
+          "ap_lo": 76.0,
+          "cholesterol": 3.0,
+          "gluc": 2.0,
+          "smoke": 1.0,
+          "alco": 1.0,
+          "active": 0.0
+        }
+      }
+    },
+    {
+      "id": "demo-high-lipids",
+      "label": "High-risk profile: normal cholesterol & glucose only",
+      "result": {
+        "dataset": "clinic",
+        "model_name": "Ensemble: Stacking (Logit-OOF)",
+        "probability": 0.86214,
+        "cutoff": 0.265,
+        "flagged": true,
+        "risk_tier": "High Risk (Priority)",
+        "fields": {
+          "age_years": 60.0,
+          "sex": 1.0,
+          "height": 174.0,
+          "weight": 97.0,
+          "ap_hi": 162.0,
+          "ap_lo": 98.0,
+          "cholesterol": 1.0,
+          "gluc": 1.0,
+          "smoke": 1.0,
+          "alco": 1.0,
+          "active": 0.0
+        }
+      }
+    },
+    {
+      "id": "demo-high-bp-lipids",
+      "label": "High-risk profile: normotensive BP + normal lipids/glucose",
+      "result": {
+        "dataset": "clinic",
+        "model_name": "Ensemble: Stacking (Logit-OOF)",
+        "probability": 0.47544,
+        "cutoff": 0.265,
+        "flagged": true,
+        "risk_tier": "Elevated Risk (Refer)",
+        "fields": {
+          "age_years": 60.0,
+          "sex": 1.0,
+          "height": 174.0,
+          "weight": 97.0,
+          "ap_hi": 118.0,
+          "ap_lo": 76.0,
+          "cholesterol": 1.0,
+          "gluc": 1.0,
+          "smoke": 1.0,
+          "alco": 1.0,
+          "active": 0.0
+        }
+      }
+    },
+    {
       "id": "demo-high-combined",
-      "label": "High-risk profile with normotensive BP, normal lipids, healthy BMI & active",
+      "label": "High-risk profile: all modifiable targets together",
       "result": {
         "dataset": "clinic",
         "model_name": "Ensemble: Stacking (Logit-OOF)",
@@ -222,8 +297,113 @@
       }
     },
     {
+      "id": "demo-high-bp",
+      "label": "High-risk profile: normal BP & cholesterol only",
+      "result": {
+        "dataset": "survey",
+        "model_name": "Ensemble: Optimal Weighted (OOF)",
+        "probability": 0.30819,
+        "cutoff": 0.06,
+        "flagged": true,
+        "risk_tier": "Elevated Risk (Refer)",
+        "fields": {
+          "diabetes_status": 1.0,
+          "high_bp": 0.0,
+          "high_chol": 0.0,
+          "chol_check": 1.0,
+          "bmi": 34.5,
+          "smoker": 1.0,
+          "stroke": 0.0,
+          "phys_activity": 0.0,
+          "fruits": 0.0,
+          "veggies": 0.0,
+          "hvy_alcohol_consump": 0.0,
+          "any_healthcare": 1.0,
+          "no_doc_bc_cost": 0.0,
+          "gen_hlth": 4.0,
+          "ment_hlth": 4.0,
+          "phys_hlth": 14.0,
+          "diff_walk": 1.0,
+          "sex": 1.0,
+          "age_bracket": 11.0,
+          "education": 4.0,
+          "income": 4.0
+        }
+      }
+    },
+    {
+      "id": "demo-high-lifestyle",
+      "label": "High-risk profile: non-smoker & physically active only",
+      "result": {
+        "dataset": "survey",
+        "model_name": "Ensemble: Optimal Weighted (OOF)",
+        "probability": 0.40307,
+        "cutoff": 0.06,
+        "flagged": true,
+        "risk_tier": "Elevated Risk (Refer)",
+        "fields": {
+          "diabetes_status": 1.0,
+          "high_bp": 1.0,
+          "high_chol": 1.0,
+          "chol_check": 1.0,
+          "bmi": 34.5,
+          "smoker": 0.0,
+          "stroke": 0.0,
+          "phys_activity": 1.0,
+          "fruits": 0.0,
+          "veggies": 0.0,
+          "hvy_alcohol_consump": 0.0,
+          "any_healthcare": 1.0,
+          "no_doc_bc_cost": 0.0,
+          "gen_hlth": 4.0,
+          "ment_hlth": 4.0,
+          "phys_hlth": 14.0,
+          "diff_walk": 1.0,
+          "sex": 1.0,
+          "age_bracket": 11.0,
+          "education": 4.0,
+          "income": 4.0
+        }
+      }
+    },
+    {
+      "id": "demo-high-genhlth",
+      "label": "High-risk profile: BMI 24 & very good general health",
+      "result": {
+        "dataset": "survey",
+        "model_name": "Ensemble: Optimal Weighted (OOF)",
+        "probability": 0.32206,
+        "cutoff": 0.06,
+        "flagged": true,
+        "risk_tier": "Elevated Risk (Refer)",
+        "fields": {
+          "diabetes_status": 1.0,
+          "high_bp": 1.0,
+          "high_chol": 1.0,
+          "chol_check": 1.0,
+          "bmi": 24.0,
+          "smoker": 1.0,
+          "stroke": 0.0,
+          "phys_activity": 0.0,
+          "fruits": 0.0,
+          "veggies": 0.0,
+          "hvy_alcohol_consump": 0.0,
+          "any_healthcare": 1.0,
+          "no_doc_bc_cost": 0.0,
+          "gen_hlth": 2.0,
+          "ment_hlth": 4.0,
+          "phys_hlth": 14.0,
+          "diff_walk": 1.0,
+          "sex": 1.0,
+          "age_bracket": 11.0,
+          "education": 4.0,
+          "income": 4.0
+        }
+      }
+    },
+    {
       "id": "demo-high-combined",
-      "label": "High-risk profile with normal BP/chol, BMI 24, non-smoker & active",
+      "label": "High-risk profile: all modifiable targets together",
       "result": {
         "dataset": "survey",
         "model_name": "Ensemble: Optimal Weighted (OOF)",

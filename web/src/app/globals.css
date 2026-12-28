@@ -130,6 +130,45 @@
   pointer-events: none;
 }
 
+/* Tactile dossier entrance & stamp slam (respects prefers-reduced-motion) */
+@keyframes dossierSettle {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes stampSlam {
+  0% {
+    opacity: 0;
+    transform: scale(1.18) rotate(-5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(-3deg);
+  }
+}
+
+.dossier-enter {
+  animation: dossierSettle 160ms ease-out both;
+}
+
+.bar-fill {
+  transition: width 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.case-entry {
+  transition: background-color var(--motion-state);
+}
+
+.case-entry:hover {
+  background-color: color-mix(in srgb, var(--color-ink) 4%, var(--color-paper));
+}
+
 /* Verdict stamp */
 .verdict-stamp {
   display: inline-block;
@@ -138,6 +177,7 @@
   padding: 6px 14px;
   transform: rotate(-3deg);
   border: 2px solid var(--color-ink);
+  animation: stampSlam 180ms cubic-bezier(0.2, 0, 0, 1) both;
 }
 
 /* Range slider styled in flat ink/paper */

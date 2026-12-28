@@ -4,8 +4,8 @@
     "model_name": "Champions",
     "phase": "1 & 2",
     "dataset_label": "Clinic exam & Health survey",
-    "git_commit": "bc9237e",
-    "generated_at_utc": "2026-12-27T19:12:39.300804+00:00",
+    "git_commit": "d7f50dd",
+    "generated_at_utc": "2026-12-28T08:59:02.379498+00:00",
     "source_files": [
       "02_HealthML/models/champion_phase1.joblib",
       "02_HealthML/models/champion_phase2.joblib"

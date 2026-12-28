@@ -298,7 +298,11 @@ def export_examples(engine: FootballEngine) -> None:
         ("top-clash", f"{elo_rank[0]} vs {elo_rank[1]} (Top-two Elo)", elo_rank[0], elo_rank[1], 0.0, 0.0, 0.0, 0.0),
         ("top-clash-shock", f"{elo_rank[0]} vs {elo_rank[1]} (Away +100 Elo, +0.5 form)", elo_rank[0], elo_rank[1], 0.0, 100.0, 0.0, 0.5),
         ("mismatch", f"{elo_rank[0]} vs {elo_rank[-1]} (Top vs bottom Elo)", elo_rank[0], elo_rank[-1], 0.0, 0.0, 0.0, 0.0),
+        ("top-home-boost", f"{elo_rank[2]} vs {elo_rank[0]} (Home +100 Elo boost)", elo_rank[2], elo_rank[0], 100.0, 0.0, 0.3, 0.0),
         ("mid-table", f"{elo_rank[9]} vs {elo_rank[10]} (Mid-table pair)", elo_rank[9], elo_rank[10], 0.0, 0.0, 0.0, 0.0),
+        ("away-form-surge", f"{elo_rank[6]} vs {elo_rank[12]} (Away +0.9 form surge)", elo_rank[6], elo_rank[12], 0.0, 0.0, 0.0, 0.9),
+        ("underdog-home", f"{elo_rank[16]} vs {elo_rank[3]} (Lower-table host vs top 4)", elo_rank[16], elo_rank[3], 0.0, 0.0, 0.0, 0.0),
+        ("relegation-six", f"{elo_rank[-2]} vs {elo_rank[-3]} (Relegation six-pointer)", elo_rank[-2], elo_rank[-3], 0.0, 0.0, 0.0, 0.0),
         ("long-names", "Wolverhampton Wanderers vs Brighton & Hove Albion", "Wolverhampton Wanderers", "Brighton & Hove Albion", 0.0, 0.0, 0.0, 0.0),
     ]
 
@@ -309,18 +313,20 @@ def export_examples(engine: FootballEngine) -> None:
         res["label"] = label
         match_examples.append(res)
 
-    season_baseline = engine.simulate_season(club_changes={}, seed=42, n_runs=2000)
-    season_baseline["id"] = "baseline"
-    season_baseline["label"] = "2025-26 baseline (no changes)"
-
-    shock_club = elo_rank[3]
-    season_shock = engine.simulate_season(
-        club_changes={shock_club: {"elo_delta": 100.0, "form_delta": 0.4}},
-        seed=42,
-        n_runs=2000,
-    )
-    season_shock["id"] = "elo-boost"
-    season_shock["label"] = f"{shock_club} +100 Elo, +0.4 form"
+    season_defs = [
+        ("baseline", "2025-26 baseline (no changes)", {}),
+        ("elo-boost", f"{elo_rank[3]} +100 Elo, +0.4 form (Title push)", {elo_rank[3]: {"elo_delta": 100.0, "form_delta": 0.4}}),
+        ("leader-slump", f"{elo_rank[0]} -100 Elo, -0.5 form (Leader slump)", {elo_rank[0]: {"elo_delta": -100.0, "form_delta": -0.5}}),
+        ("europe-push", f"{elo_rank[7]} +80 Elo, +0.4 form (Top-4 push)", {elo_rank[7]: {"elo_delta": 80.0, "form_delta": 0.4}}),
+        ("mid-surge", f"{elo_rank[12]} +100 Elo, +0.5 form (Mid-table surge)", {elo_rank[12]: {"elo_delta": 100.0, "form_delta": 0.5}}),
+        ("survival-push", f"{elo_rank[-3]} +120 Elo, +0.6 form (Survival push)", {elo_rank[-3]: {"elo_delta": 120.0, "form_delta": 0.6}}),
+    ]
+    season_examples = []
+    for sid, slabel, changes in season_defs:
+        s_res = engine.simulate_season(club_changes=changes, seed=42, n_runs=2000)
+        s_res["id"] = sid
+        s_res["label"] = slabel
+        season_examples.append(s_res)
 
     # 2026-27 dated projection snapshot
     live_table_path = EPL_ROOT / "reports/generated/live_2026_27_projected_table.csv"
@@ -362,7 +368,7 @@ def export_examples(engine: FootballEngine) -> None:
             "n_runs=2000 for baseline and #4 Elo club +100 Elo / +0.4 form."
         ),
         "match_examples": match_examples,
-        "season_examples": [season_baseline, season_shock],
+        "season_examples": season_examples,
         "projection_2026_27": {
             "as_of_utc": str(last_hist["timestamp_utc"]),
             "as_of_date": str(last_hist["timestamp_utc"])[:10],
@@ -574,7 +580,74 @@ def export_charts(test_summary: dict[str, Any]) -> None:
             "rows": cross_rows,
         },
     )
-    print("[OK] charts/*.json (5 charts)")
+
+    # 6. Matchweek 1-38 cumulative log-loss race (Champion vs Bookmakers vs Prior)
+    bm_preds = pd.read_csv(EPL_ROOT / "models/test_preds_bookmaker_odds_2025_26.csv")
+    feat_mw = feat_df[feat_df["season"] == "2025-26"][["match_id", "matchday"]]
+    race = preds.merge(feat_mw, on="match_id", how="left").merge(
+        bm_preds[["match_id", "prob_A", "prob_D", "prob_H"]],
+        on="match_id",
+        suffixes=("", "_bm"),
+    )
+    race = race.sort_values(["matchday", "date", "match_id"]).reset_index(drop=True)
+    y_r = race["target"].to_numpy(dtype=int)
+    p_ch = np.clip(race[["prob_A", "prob_D", "prob_H"]].to_numpy(dtype=np.float64), 1e-9, 1.0)
+    p_bm = np.clip(race[["prob_A_bm", "prob_D_bm", "prob_H_bm"]].to_numpy(dtype=np.float64), 1e-9, 1.0)
+    # Dev prior class frequencies from train+val (2006-07 to 2024-25)
+    dev_y = feat_df[feat_df["season"] != "2025-26"]["target"].to_numpy(dtype=int)
+    prior_vec = np.bincount(dev_y, minlength=3) / len(dev_y)
+    ll_ch = -np.log(p_ch[np.arange(len(y_r)), y_r])
+    ll_bm = -np.log(p_bm[np.arange(len(y_r)), y_r])
+    ll_pr = -np.log(np.clip(prior_vec[y_r], 1e-9, 1.0))
+
+    race["ll_ch"] = ll_ch
+    race["ll_bm"] = ll_bm
+    race["ll_pr"] = ll_pr
+    mw_points = []
+    for mw in sorted(race["matchday"].unique()):
+        sub = race[race["matchday"] <= mw]
+        mw_points.append(
+            {
+                "matchday": int(mw),
+                "n_matches": int(len(sub)),
+                "champion_ll": round(float(sub["ll_ch"].mean()), 4),
+                "bookmaker_ll": round(float(sub["ll_bm"].mean()), 4),
+                "prior_ll": round(float(sub["ll_pr"].mean()), 4),
+            }
+        )
+    _write_json(
+        CHARTS_DIR / "matchweek_race.json",
+        {
+            "meta": _meta(
+                [
+                    "01_EPL_Predictor/models/test_preds_champion_2025_26.csv",
+                    "01_EPL_Predictor/models/test_preds_bookmaker_odds_2025_26.csv",
+                ]
+            ),
+            "points": mw_points,
+        },
+    )
+
+    # 7. Predicted vs actual outcome mix (Home / Draw / Away)
+    pred_argmax = np.argmax(probs_adh, axis=1)
+    outcome_rows = []
+    for idx_cls, label in ((2, "Home win"), (1, "Draw"), (0, "Away win")):
+        outcome_rows.append(
+            {
+                "outcome": label,
+                "actual_pct": round(float((y_true == idx_cls).mean() * 100), 1),
+                "avg_prob_pct": round(float(probs_adh[:, idx_cls].mean() * 100), 1),
+                "argmax_pct": round(float((pred_argmax == idx_cls).mean() * 100), 1),
+            }
+        )
+    _write_json(
+        CHARTS_DIR / "outcome_mix.json",
+        {
+            "meta": _meta(["01_EPL_Predictor/models/test_preds_champion_2025_26.csv"]),
+            "rows": outcome_rows,
+        },
+    )
+    print("[OK] charts/*.json (7 charts)")
 
 
 def main() -> None:

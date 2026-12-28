@@ -350,6 +350,30 @@ export function ShopChallenge({
           </p>
         </div>
 
+        <div className="border border-ink p-3 space-y-1.5 text-ink">
+          <p className="type-label-sm text-ink-muted">HOW TO READ THIS SCORE</p>
+          <ul className="list-disc pl-5 space-y-1 type-label-sm">
+            {scoringMode === "brier" ? (
+              <li>
+                <strong>4-item Brier scale:</strong> 0.000 is perfect; 0.750 is a blind 25/25/25/25
+                guess. Confident wrong picks cost quadratically, so rounds won and average Brier can
+                disagree.
+              </li>
+            ) : (
+              <li>
+                <strong>Top-1 hit rate:</strong> random 1-in-4 guessing averages 25%. Scored
+                right/wrong here because ultra-sparse ranker logits did not beat uniform log loss on
+                validation.
+              </li>
+            )}
+            <li>
+              <strong>Why full-catalogue NDCG@10 looks small:</strong> choosing 1 of 4 items here is
+              far easier than ranking all {dsSummary.n_catalog_items.toLocaleString()} catalogue
+              items so real future purchases land in the top 10.
+            </li>
+          </ul>
+        </div>
+
         <div className="flex flex-wrap gap-3">
           <button
             type="button"
@@ -626,7 +650,8 @@ export function ShopChallenge({
                   </div>
                   <p className="col-span-2 type-label-sm text-ink-muted border-t border-ink/30 pt-1.5">
                     Brier {revealed.userBrier.toFixed(2)} vs {revealed.modelBrier.toFixed(2)} (lower
-                    wins)
+                    wins · 0.00 = perfect, 0.75 = blind 4-way guess; confident misses cost
+                    quadratically)
                   </p>
                 </div>
               ) : (
@@ -645,6 +670,9 @@ export function ShopChallenge({
                       {revealed.modelHit ? "Right" : "Wrong"})
                     </p>
                   </div>
+                  <p className="col-span-2 type-label-sm text-ink-muted border-t border-ink/30 pt-1.5">
+                    1-in-4 random guess = 25% hits (scored right/wrong under ultra-high sparsity)
+                  </p>
                 </div>
               )}
 
