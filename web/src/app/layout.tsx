@@ -3,6 +3,9 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://gideon-ml-lab.vercel.app"),
+  alternates: {
+    canonical: "https://gideon-ml-lab.vercel.app/",
+  },
   title: {
     default: "Gideon ML Lab - You vs Model vs Reality",
     template: "%s | Gideon ML Lab",
@@ -14,12 +17,14 @@ export const metadata: Metadata = {
     title: "Gideon ML Lab - You vs Model vs Reality",
     description:
       "Three finished ML projects as an interactive Evidence File: play against the models on held-out test cases, then audit the work.",
-    url: "https://gideon-ml-lab.vercel.app",
+    url: "https://gideon-ml-lab.vercel.app/",
     type: "website",
     siteName: "Gideon ML Lab",
     images: [
       {
-        url: "/og-image.png",
+        url: "https://gideon-ml-lab.vercel.app/og-image.png",
+        secureUrl: "https://gideon-ml-lab.vercel.app/og-image.png",
+        type: "image/png",
         width: 1200,
         height: 630,
         alt: "Gideon ML Lab - You vs Model vs Reality",
@@ -31,7 +36,7 @@ export const metadata: Metadata = {
     title: "Gideon ML Lab - You vs Model vs Reality",
     description:
       "Play against Gideon's ML models on real held-out test cases, then inspect splits, baselines, calibration, and limits.",
-    images: ["/og-image.png"],
+    images: ["https://gideon-ml-lab.vercel.app/og-image.png"],
   },
   robots: {
     index: true,
