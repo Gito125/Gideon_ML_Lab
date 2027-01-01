@@ -40,7 +40,7 @@ jobs:
       # Synchronize only the branches listed below.
       - name: Sync selected branches
         env:
-          TARGET_BRANCHES: "01-epl-predictor 02-health-ml 03-shop-ml web-and-api"
+          TARGET_BRANCHES: "01-epl-predictor 02-health-ml 03-shop-ml web-and-api 04-agri-prices 05-crop-disease"
         shell: bash
         run: |
           set -euo pipefail
