@@ -40,15 +40,23 @@ def predict_with_champion(champion: dict[str, Any], feat_df: pd.DataFrame) -> di
             art = joblib.load(MODELS_DIR / fname)
             preds.append(np.asarray(art["model"].predict(X), dtype=float))
         mat = np.column_stack(preds)
-        if champion.get("meta_model") is not None:
+        if champion.get("meta_model") is not None and mat.shape[1] == len(champion.get("member_slugs", [])):
             pred_ret = np.asarray(champion["meta_model"].predict(mat), dtype=float)
-        else:
-            w = np.asarray(champion["weights"], dtype=float)
-            w = w[: mat.shape[1]]
+        elif champion.get("weights") is not None:
+            raw_w = np.asarray(champion["weights"], dtype=float)
+            idxs = champion.get("live_member_indices")
+            w = raw_w[idxs] if idxs is not None else raw_w[: mat.shape[1]]
             w = w / max(float(np.sum(w)), 1e-8)
             pred_ret = mat @ w
-    else:
+        else:
+            pred_ret = np.mean(mat, axis=1)
+    elif "model" in champion and champion["model"] is not None:
         pred_ret = np.asarray(champion["model"].predict(X), dtype=float)
+    elif champion.get("fallback_ml_artifact"):
+        art = joblib.load(MODELS_DIR / str(champion["fallback_ml_artifact"]))
+        pred_ret = np.asarray(art["model"].predict(X), dtype=float)
+    else:
+        pred_ret = np.zeros(len(feat_df), dtype=float)
 
     pred_price = reconstruct_price(p0, pred_ret)
     bands = champion["calibrator"].predict_price_bands(p0, pred_ret)

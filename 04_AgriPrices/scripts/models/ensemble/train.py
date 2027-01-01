@@ -242,13 +242,28 @@ def run_ensemble_and_finalists(horizon: int = ACTIVE_HORIZON, phase: str = ACTIV
     best_ens = min(ens_records, key=lambda r: r["val_metrics"]["mase"])
 
     best_single_slug = str(best_single_row["slug"])
-    best_single_art = joblib.load(model_artifact_path(best_single_slug, horizon=horizon, phase=phase))
+    best_single_path = model_artifact_path(best_single_slug, horizon=horizon, phase=phase)
+    # Best ML regressor with a .joblib artifact (used for feature-based what-if/live inference if winner is per-series stat TS)
+    ml_joblib_candidates = [
+        str(s) for s in singles["slug"].tolist()
+        if model_artifact_path(str(s), horizon=horizon, phase=phase).exists()
+    ]
+    fallback_ml_artifact = (
+        str(model_artifact_path(ml_joblib_candidates[0], horizon=horizon, phase=phase).name)
+        if ml_joblib_candidates
+        else None
+    )
 
     if best_ens["val_metrics"]["mase"] <= float(best_single_row["val_mase"]):
         champ_slug = str(best_ens["slug"])
         champ_name = str(best_ens["display_name"])
         champ_role = "Best Ensemble"
         champ_pred_df = best_ens["pred_df"]
+        live_members = [
+            (s, str(model_artifact_path(s, horizon=horizon, phase=phase).name))
+            for s in member_slugs
+            if model_artifact_path(s, horizon=horizon, phase=phase).exists()
+        ]
         champ_bundle = {
             "is_ensemble": True,
             "slug": champ_slug,
@@ -256,11 +271,9 @@ def run_ensemble_and_finalists(horizon: int = ACTIVE_HORIZON, phase: str = ACTIV
             "phase": phase,
             "horizon": horizon,
             "member_slugs": member_slugs,
-            "member_artifacts": [
-                str(model_artifact_path(s, horizon=horizon, phase=phase).name)
-                for s in member_slugs
-                if model_artifact_path(s, horizon=horizon, phase=phase).exists()
-            ],
+            "member_artifacts": [fname for _, fname in live_members],
+            "live_member_indices": [member_slugs.index(s) for s, _ in live_members],
+            "fallback_ml_artifact": fallback_ml_artifact,
             "weights": best_ens["weights"],
             "meta_model": best_ens["meta_model"],
             "calibrator": best_ens["calibrator"],
@@ -274,10 +287,33 @@ def run_ensemble_and_finalists(horizon: int = ACTIVE_HORIZON, phase: str = ACTIV
         champ_name = str(best_single_row["display_name"])
         champ_role = "Best Single Model"
         champ_pred_df = pd.read_parquet(oof_predictions_path(best_single_slug, horizon=horizon, phase=phase))
-        champ_bundle = {
-            "is_ensemble": False,
-            **best_single_art,
-        }
+        if best_single_path.exists():
+            best_single_art = joblib.load(best_single_path)
+            champ_bundle = {
+                "is_ensemble": False,
+                **best_single_art,
+            }
+        else:
+            # Per-series statistical TS winner (no tabular .joblib model; attach best ML regressor for what-if inference)
+            val_sub = champ_pred_df[champ_pred_df["split"] == "val"]
+            cal = ConformalCalibrator.fit(
+                val_sub[TARGET_LOG_RETURN_COL].to_numpy(dtype=float),
+                val_sub["pred_log_return"].to_numpy(dtype=float),
+            )
+            champ_bundle = {
+                "is_ensemble": False,
+                "artifact_type": "statistical_ts",
+                "slug": champ_slug,
+                "display_name": champ_name,
+                "phase": phase,
+                "horizon": horizon,
+                "fallback_ml_artifact": fallback_ml_artifact,
+                "calibrator": cal,
+                "feature_columns": FEATURE_COLUMNS,
+                "val_metrics": {"mase": float(best_single_row["val_mase"]), "smape": float(best_single_row["val_smape"])},
+                "test_metrics": {"mase": float(best_single_row["test_mase"]), "smape": float(best_single_row["test_smape"])},
+                "trained_at_utc": datetime.now(timezone.utc).isoformat(),
+            }
 
     joblib.dump(champ_bundle, model_artifact_path("champion", horizon=horizon, phase=phase))
     champ_pred_df.to_parquet(oof_predictions_path("champion", horizon=horizon, phase=phase), index=False)
