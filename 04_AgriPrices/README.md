@@ -66,4 +66,26 @@ AGRI_PHASE=1 .venv/bin/python scripts/forecasting/shock_what_if_simulator.py
 AGRI_PHASE=1 .venv/bin/python scripts/forecasting/predict_market_prices.py --market Kampala --commodity Maize
 ```
 
-*(Headline results will be populated from `reports/generated/test_finalists_summary_phase{1,2}.json` after you run both phases!)*
+## Verified Test Results (2025-2026 Untouched Test Window)
+
+All metrics below are copied directly from `reports/generated/test_finalists_summary_phase{1,2}.json`, `horizon_comparison_phase{1,2}.md`, and `cross_phase_comparison_report.md`.
+
+### Headline Finalists (`h=1m`)
+
+| Phase | Split (Train / Val / Test) | Baseline: Seasonal Naive MASE | Best Statistical TS MASE | Best Linear MASE | Best Single ML MASE | Champion (Selected by Val) | Champion Test MASE | Champion sMAPE | Conformal 80% / 90% Cov |
+|---|---|---:|---:|---:|---:|---|---:|---:|---|
+| **Phase 1 (Uganda)** | `13,051 / 5,596 / 5,106` | `1.1635` (`23.09%`) | `0.6480` (Theta) | `0.6339` (Huber) | `0.6134` (LightGBM L1) | Optimal Non-Negative Weighted Ensemble | **`0.6145`** (`+47.2%` vs SNaive) | `12.21%` | `72.9% / 84.5%` |
+| **Phase 2 (East Africa)** | `201,900 / 18,526 / 23,509` | `3.4535` (`19.86%`) | `2.1591` (AR3-Diff) | `1.8371` (Huber) | `1.6418` (Quantile HistGBDT) | Optimal Non-Negative Weighted Ensemble | **`1.6537`** (`+52.1%` vs SNaive) | **`7.99%`** | **`82.3% / 90.5%`** |
+
+### Multi-Horizon Decay (`h=1m` vs `h=3m` vs `h=6m`)
+
+| Phase | `h=1m` Test MASE (Gain vs SNaive) | `h=3m` Test MASE (Gain vs SNaive) | `h=6m` Test MASE (Gain vs SNaive) |
+|---|---|---|---|
+| **Phase 1 (Uganda)** | `0.6145` (`+47.2%`, sMAPE `12.21%`) | `0.9090` (`+21.7%`, sMAPE `17.89%`) | `1.1922` (`-2.6%`, sMAPE `23.52%`) |
+| **Phase 2 (East Africa)** | `1.6537` (`+52.1%`, sMAPE `7.99%`) | `2.2636` (`+42.0%`, sMAPE `12.16%`) | `2.0106` (`+30.8%`, sMAPE `15.42%`) |
+
+### Research Question Verdict (5,106 Exact Overlapping Uganda Test Rows, `h=1m`)
+
+1. **Global multi-series ML vs per-market statistical & linear models:** Confirmed. Across both phases, global multi-series ensembles beat Seasonal Naive by `+47.2%` (Phase 1) and `+52.1%` (Phase 2), and outperform both per-series statistical models (Theta/AR3-Diff) and global linear models (Huber) on Test MASE and sMAPE.
+2. **East Africa pooled (Phase 2) vs Uganda solo (Phase 1) on Uganda test rows:** Effectively a tie at `h=1m` (`0.6178` vs `0.6145` MASE; `12.33%` vs `12.21%` sMAPE), meaning one regional model serves all 5 countries (`4,336` series) without losing local Ugandan accuracy, while unlocking strong `+30.8%` gains over Seasonal Naive at `h=6m` where Uganda-only data plateaued (`-2.6%`).
+3. **Honest weak spots:** On Test MASE alone, the best single GBDT (`LightGBM L1` in Phase 1; `Median Quantile HistGBDT` in Phase 2) essentially ties the validation-selected ensemble (`0.6134` vs `0.6145`; `1.6418` vs `1.6537`), and Phase 1 conformal intervals slightly under-cover on 2025-2026 (`72.9%` vs `80%`) due to higher test volatility whereas Phase 2 hits `82.3% / 90.5%`.
