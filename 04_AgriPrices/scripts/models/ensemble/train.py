@@ -177,7 +177,7 @@ def run_ensemble_and_finalists(horizon: int = ACTIVE_HORIZON, phase: str = ACTIV
     ridge_meta = Ridge(alpha=5.0).fit(val_mat, yret_va)
     ridge_va_ret, ridge_te_ret = ridge_meta.predict(val_mat), ridge_meta.predict(test_mat)
 
-    huber_meta = HuberRegressor(alpha=5.0, max_iter=500).fit(val_mat, yret_va)
+    huber_meta = HuberRegressor(alpha=5.0, max_iter=2000).fit(val_mat, yret_va)
     huber_va_ret, huber_te_ret = huber_meta.predict(val_mat), huber_meta.predict(test_mat)
 
     ensemble_specs = [

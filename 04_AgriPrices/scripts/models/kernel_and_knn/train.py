@@ -13,7 +13,7 @@ from typing import Any
 
 from sklearn.neighbors import KNeighborsRegressor
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import RobustScaler
+from sklearn.preprocessing import RobustScaler, StandardScaler
 from sklearn.svm import LinearSVR
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
@@ -41,9 +41,24 @@ def run_kernel_and_knn(horizon: int = ACTIVE_HORIZON, phase: str = ACTIVE_PHASE)
         ),
         (
             "svr_linear_l1",
-            "Kernel: LinearSVR (epsilon-insensitive L1)",
-            lambda: Pipeline([("scaler", RobustScaler()), ("reg", LinearSVR(C=0.5, epsilon=0.01, max_iter=3000, random_state=RANDOM_SEED))]),
-            {"C": 0.5, "epsilon": 0.01},
+            "Kernel: LinearSVR (Primal Squared-Epsilon)",
+            lambda: Pipeline(
+                [
+                    ("scaler", StandardScaler()),
+                    (
+                        "reg",
+                        LinearSVR(
+                            loss="squared_epsilon_insensitive",
+                            dual=False,
+                            C=0.5,
+                            epsilon=0.01,
+                            max_iter=5000,
+                            random_state=RANDOM_SEED,
+                        ),
+                    ),
+                ]
+            ),
+            {"loss": "squared_epsilon_insensitive", "dual": False, "C": 0.5, "epsilon": 0.01},
         ),
     ]
     return train_and_evaluate_regressor_candidates("Kernel/KNN", candidates, horizon=horizon, phase=phase, logger=logger)

@@ -13,7 +13,7 @@ from typing import Any
 
 from sklearn.linear_model import ElasticNet, HuberRegressor, Ridge, SGDRegressor
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import RobustScaler
+from sklearn.preprocessing import RobustScaler, StandardScaler
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 if str(PROJECT_ROOT) not in sys.path:
@@ -47,8 +47,8 @@ def run_linear_models(horizon: int = ACTIVE_HORIZON, phase: str = ACTIVE_PHASE) 
         (
             "linear_huber",
             "Linear: Robust HuberRegressor",
-            lambda: Pipeline([("scaler", RobustScaler()), ("reg", HuberRegressor(alpha=10.0, epsilon=1.35, max_iter=500))]),
-            {"alpha": 10.0, "epsilon": 1.35},
+            lambda: Pipeline([("scaler", StandardScaler()), ("reg", HuberRegressor(alpha=25.0, epsilon=1.35, max_iter=2000, tol=1e-4))]),
+            {"alpha": 25.0, "epsilon": 1.35, "max_iter": 2000},
         ),
         (
             "linear_sgd_l1_robust",
