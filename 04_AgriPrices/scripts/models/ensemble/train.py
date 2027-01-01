@@ -127,7 +127,7 @@ def run_ensemble_and_finalists(horizon: int = ACTIVE_HORIZON, phase: str = ACTIV
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
 
     print_banner(
-        f"{PROJECT_NAME} — Multi-Family Ensembling & Champion Selection (Phase {phase}, h={horizon}m)",
+        f"{PROJECT_NAME} - Multi-Family Ensembling & Champion Selection (Phase {phase}, h={horizon}m)",
         [f"Active Phase : [bold cyan]{PHASE_CONFIG['name']}[/bold cyan]"],
     )
 
@@ -400,7 +400,7 @@ def run_ensemble_and_finalists(horizon: int = ACTIVE_HORIZON, phase: str = ACTIV
 
     # Render Finalist Table
     table = make_table(
-        f"Finalists & Champion (Phase {phase}, h={horizon}m — Selected by Val MASE)",
+        f"Finalists & Champion (Phase {phase}, h={horizon}m - Selected by Val MASE)",
         [
             ("Role", "left", "dim"),
             ("Model", "left", "bold cyan"),

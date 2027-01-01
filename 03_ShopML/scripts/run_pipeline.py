@@ -67,7 +67,7 @@ def main() -> None:
             raise FileNotFoundError(f"Expected pipeline script missing: {PROJECT_ROOT / rel}")
 
     print_banner(
-        f"{PROJECT_NAME} — Full Pipeline Runner",
+        f"{PROJECT_NAME} - Full Pipeline Runner",
         [
             f"Active Phase : [bold cyan]{PHASE_CONFIG['name']}[/bold cyan]",
             f"Steps Queued : {len(steps)}",

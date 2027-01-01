@@ -1,7 +1,7 @@
 # ==============================================================================
 # FILE: scripts/config.py
 # PURPOSE: Single source of truth for 04_AgriPrices across two data-scale phases:
-#          - Phase 1: Uganda Multi-Market Core (WFP HDX — 43 markets, 2006–2026)
+#          - Phase 1: Uganda Multi-Market Core (WFP HDX - 43 markets, 2006–2026)
 #          - Phase 2: East Africa Cross-Border Expansion (UGA, KEN, TZA, RWA, ETH)
 # ==============================================================================
 

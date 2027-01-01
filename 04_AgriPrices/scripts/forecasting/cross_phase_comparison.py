@@ -83,7 +83,7 @@ def main() -> None:
     comp_df.to_csv(csv_out, index=False)
 
     md_lines = [
-        f"# Cross-Phase Comparison Report — {PROJECT_NAME} (h={ACTIVE_HORIZON}m)",
+        f"# Cross-Phase Comparison Report - {PROJECT_NAME} (h={ACTIVE_HORIZON}m)",
         "",
         f"**Research Question:** {RESEARCH_QUESTION}",
         "",
@@ -93,14 +93,14 @@ def main() -> None:
         "|---|---:|---:|---:|---:|---:|",
     ]
     for _, r in comp_df.iterrows():
-        c80 = f"{r['coverage_80_pct']:.1f}%" if pd.notna(r.get("coverage_80_pct")) else "—"
+        c80 = f"{r['coverage_80_pct']:.1f}%" if pd.notna(r.get("coverage_80_pct")) else "-"
         md_lines.append(
             f"| {r['model']} | {r['mase']:.5f} | {r['rmsse']:.5f} | {r['smape']:.2f} | {r['directional_acc_pct']:.1f} | {c80} |"
         )
     md_out.write_text("\n".join(md_lines) + "\n", encoding="utf-8")
 
     print_banner(
-        f"{PROJECT_NAME} — Cross-Phase Comparison (Uganda Exact Overlap: {len(overlap):,} rows)",
+        f"{PROJECT_NAME} - Cross-Phase Comparison (Uganda Exact Overlap: {len(overlap):,} rows)",
         [f"Research Question: {RESEARCH_QUESTION}"],
     )
     table = make_table(

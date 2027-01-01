@@ -65,7 +65,7 @@ def load_raw_phase_dataframe(countries: list[str] | None = None, raw_dir: Path =
 def main() -> None:
     logger = get_file_logger(__name__, phase_log_stem("02_load_and_harmonize"))
     print_banner(
-        f"{PROJECT_NAME} — Step 02: Load & Harmonize Raw CSVs",
+        f"{PROJECT_NAME} - Step 02: Load & Harmonize Raw CSVs",
         [f"Active Phase : [bold cyan]{PHASE_CONFIG['name']}[/bold cyan]"],
     )
     df = load_raw_phase_dataframe()

@@ -86,7 +86,7 @@ def main() -> None:
     out_df.to_csv(csv_path, index=False)
 
     print_banner(
-        f"{PROJECT_NAME} — Multi-Horizon Forecast Decay Comparison",
+        f"{PROJECT_NAME} - Multi-Horizon Forecast Decay Comparison",
         [
             f"Active Phase : [bold cyan]{PHASE_CONFIG['name']}[/bold cyan]",
             f"Horizons     : {', '.join(f'h={h}m' for h in horizons)}",
@@ -107,14 +107,14 @@ def main() -> None:
     )
 
     md_lines = [
-        f"# Multi-Horizon Comparison — {PHASE_CONFIG['name']}",
+        f"# Multi-Horizon Comparison - {PHASE_CONFIG['name']}",
         "",
         "| Horizon | Champion (by Val) | Champ Test MASE | SNaive MASE | Gain vs SNaive | sMAPE (%) | Dir Acc (%) |",
         "|---|---|---:|---:|---:|---:|---:|",
     ]
     for _, r in out_df.iterrows():
-        sn = f"{r['snaive_test_mase']:.4f}" if pd.notna(r["snaive_test_mase"]) else "—"
-        gn = f"{r['gain_vs_snaive_pct']:+.1f}%" if pd.notna(r["gain_vs_snaive_pct"]) else "—"
+        sn = f"{r['snaive_test_mase']:.4f}" if pd.notna(r["snaive_test_mase"]) else "-"
+        gn = f"{r['gain_vs_snaive_pct']:+.1f}%" if pd.notna(r["gain_vs_snaive_pct"]) else "-"
         table.add_row(
             f"h={int(r['horizon_months'])}m",
             str(r["champion_model"]),
@@ -145,7 +145,7 @@ def main() -> None:
     axes[0].set_xticks(hs)
     axes[0].set_xticklabels([f"h={int(h)}m" for h in hs])
     axes[0].set_ylabel("Test MASE (Lower is Better)")
-    axes[0].set_title(f"Forecast Error Across Horizons — {PHASE_CONFIG['short_label']}")
+    axes[0].set_title(f"Forecast Error Across Horizons - {PHASE_CONFIG['short_label']}")
     axes[0].legend(frameon=False, fontsize=8.5)
 
     axes[1].bar([f"h={int(h)}m" for h in hs], out_df["champion_test_smape"], color=PALETTE["teal"], width=0.5)

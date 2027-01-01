@@ -69,7 +69,7 @@ def build_clean_panel() -> pd.DataFrame:
     PROCESSED_DATA_DIR.mkdir(parents=True, exist_ok=True)
 
     print_banner(
-        f"{PROJECT_NAME} — Step 05: Build Clean Monthly Panel Table",
+        f"{PROJECT_NAME} - Step 05: Build Clean Monthly Panel Table",
         [
             f"Active Phase : [bold cyan]{PHASE_CONFIG['name']}[/bold cyan]",
             f"Output       : {CLEAN_PANEL_PARQUET.name}",

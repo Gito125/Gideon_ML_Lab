@@ -37,7 +37,7 @@ def main() -> None:
     ax.set_yticks(y)
     ax.set_yticklabels(sub["label"], fontsize=9)
     ax.set_xlabel("MASE (Lower is Better)")
-    ax.set_title(f"Subgroup & Shock-Regime Error Audit — {PHASE_CONFIG['short_label']}")
+    ax.set_title(f"Subgroup & Shock-Regime Error Audit - {PHASE_CONFIG['short_label']}")
     ax.legend(frameon=False, loc="lower right")
 
     out = save_figure(fig, PHASE_VISUALIZATIONS_DIR / f"05_regime_and_error_audit_phase{ACTIVE_PHASE}.png")

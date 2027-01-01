@@ -52,7 +52,7 @@ def build_horizon_supervised_frame(enriched_df: pd.DataFrame, horizon: int) -> p
     base = enriched_df.copy()
     base[TARGET_DATE_COL] = base[DATE_COL] + pd.DateOffset(months=horizon)
 
-    # Exact calendar lookup of future price at (series_id, target_date) — handles missing months safely!
+    # Exact calendar lookup of future price at (series_id, target_date) - handles missing months safely!
     future_lookup = enriched_df[[SERIES_ID_COL, DATE_COL, PRICE_COL, "is_actual"]].rename(
         columns={
             DATE_COL: TARGET_DATE_COL,
@@ -78,7 +78,7 @@ def build_horizon_supervised_frame(enriched_df: pd.DataFrame, horizon: int) -> p
     merged["seasonal_naive_price"] = merged["seasonal_naive_price"].fillna(merged[PRICE_COL])
     merged["naive_price"] = merged[PRICE_COL]
 
-    # Target: horizon log-return log(P_{t+h} / P_t) — enables trees to extrapolate inflation cleanly!
+    # Target: horizon log-return log(P_{t+h} / P_t) - enables trees to extrapolate inflation cleanly!
     merged[TARGET_LOG_RETURN_COL] = np.log(merged[TARGET_PRICE_COL] / merged[PRICE_COL].clip(lower=1e-6))
     merged["horizon_months"] = int(horizon)
     merged["is_shock_target"] = (merged[TARGET_LOG_RETURN_COL].abs() >= SHOCK_MOM_THRESHOLD * np.sqrt(horizon)).astype(int)
@@ -102,7 +102,7 @@ def build_all_horizon_features(horizons: tuple[int, ...] = ALL_HORIZONS) -> dict
     GENERATED_REPORTS_DIR.mkdir(parents=True, exist_ok=True)
 
     print_banner(
-        f"{PROJECT_NAME} — Feature Engineering (Horizons: {', '.join(f'h={h}m' for h in horizons)})",
+        f"{PROJECT_NAME} - Feature Engineering (Horizons: {', '.join(f'h={h}m' for h in horizons)})",
         [
             f"Active Phase : [bold cyan]{PHASE_CONFIG['name']}[/bold cyan]",
             f"Input Panel  : {CLEAN_PANEL_PARQUET.name}",

@@ -1,6 +1,6 @@
 # ==============================================================================
 # FILE: scripts/visualization/01_plot_eda.py
-# PURPOSE: EDA figures — top staple price trajectories & monthly seasonality.
+# PURPOSE: EDA figures - top staple price trajectories & monthly seasonality.
 # ==============================================================================
 
 from __future__ import annotations
@@ -32,7 +32,7 @@ def main() -> None:
     med_ts = sub.groupby([DATE_COL, "commodity"])[USD_PRICE_COL].median().unstack()
     for col in med_ts.columns:
         axes[0].plot(med_ts.index, med_ts[col], linewidth=1.6, label=col)
-    axes[0].set_title(f"Top Staple Median Prices (USD/kg) — {PHASE_CONFIG['short_label']}")
+    axes[0].set_title(f"Top Staple Median Prices (USD/kg) - {PHASE_CONFIG['short_label']}")
     axes[0].set_ylabel("Median Price (USD / std unit)")
     axes[0].legend(frameon=False, fontsize=8)
 

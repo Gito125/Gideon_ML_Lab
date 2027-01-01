@@ -76,7 +76,7 @@ def download_phase_datasets(force: bool = False) -> Path:
     countries: list[str] = list(PHASE_CONFIG["countries"])
 
     print_banner(
-        f"{PROJECT_NAME} — Step 01: Download WFP HDX Datasets",
+        f"{PROJECT_NAME} - Step 01: Download WFP HDX Datasets",
         [
             f"Active Phase : [bold cyan]{PHASE_CONFIG['name']}[/bold cyan]",
             f"Countries    : {', '.join(countries)}",

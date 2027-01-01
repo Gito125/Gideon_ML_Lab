@@ -32,7 +32,7 @@ except Exception:
 def run_catboost_or_huber_gb(horizon: int = ACTIVE_HORIZON, phase: str = ACTIVE_PHASE) -> list[dict[str, Any]]:
     logger = get_file_logger(__name__, phase_log_stem("train_catboost", phase))
     print_banner(
-        f"{PROJECT_NAME} — CatBoost / Huber Gradient Boosting (Phase {phase}, h={horizon}m)",
+        f"{PROJECT_NAME} - CatBoost / Huber Gradient Boosting (Phase {phase}, h={horizon}m)",
         [
             f"Active Phase : [bold cyan]{PHASE_CONFIG['name']}[/bold cyan]",
             f"Backend      : {'CatBoostRegressor' if HAS_CATBOOST else 'Huber GradientBoostingRegressor (cp315 wheel-safe fallback)'}",
@@ -66,7 +66,7 @@ def run_catboost_or_huber_gb(horizon: int = ACTIVE_HORIZON, phase: str = ACTIVE_
         ]
         family = "CatBoost"
     else:
-        console.print("[yellow]CatBoost wheel unavailable on Python 3.15 — running Huber GradientBoostingRegressor.[/yellow]")
+        console.print("[yellow]CatBoost wheel unavailable on Python 3.15 - running Huber GradientBoostingRegressor.[/yellow]")
         candidates = [
             (
                 "gb_huber_sklearn",

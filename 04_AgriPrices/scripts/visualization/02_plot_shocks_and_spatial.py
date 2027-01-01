@@ -29,7 +29,7 @@ def main() -> None:
     df["year"] = pd.to_datetime(df[TARGET_DATE_COL]).dt.year
     shock_yr = df.groupby("year")["is_shock_target"].mean() * 100.0
     axes[0].bar(shock_yr.index, shock_yr.values, color=PALETTE["accent"], alpha=0.85)
-    axes[0].set_title(f"Annual Price-Shock Incidence (>=10% Jump) — {PHASE_CONFIG['short_label']}")
+    axes[0].set_title(f"Annual Price-Shock Incidence (>=10% Jump) - {PHASE_CONFIG['short_label']}")
     axes[0].set_ylabel("Shock Observations (%)")
     axes[0].set_xlabel("Year")
 

@@ -84,7 +84,7 @@ def main() -> None:
             raise FileNotFoundError(f"Expected pipeline script missing: {PROJECT_ROOT / rel}")
 
     print_banner(
-        f"{PROJECT_NAME} — Full Pipeline Runner",
+        f"{PROJECT_NAME} - Full Pipeline Runner",
         [
             f"Active Phase : [bold cyan]{PHASE_CONFIG['name']}[/bold cyan]",
             f"Horizon      : h={args.horizon} months",
@@ -98,7 +98,7 @@ def main() -> None:
         [("#", "right", "dim"), ("Script", "left", "bold cyan"), ("Args", "left", "dim")],
     )
     for idx, (rel, extra) in enumerate(steps, start=1):
-        table.add_row(str(idx), rel, " ".join(extra) or "—")
+        table.add_row(str(idx), rel, " ".join(extra) or "-")
     console.print(table)
 
     if args.dry_run:

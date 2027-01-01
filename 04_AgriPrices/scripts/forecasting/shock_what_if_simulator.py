@@ -92,9 +92,9 @@ def run_shock_what_if(horizon: int = ACTIVE_HORIZON, phase: str = ACTIVE_PHASE) 
     WHAT_IF_JSON.write_text(json.dumps({"phase": phase, "horizon": horizon, "scenarios": rows}, indent=2), encoding="utf-8")
 
     print_banner(
-        f"{PROJECT_NAME} — Shock What-If Simulator (Phase {phase}, h={horizon}m)",
+        f"{PROJECT_NAME} - Shock What-If Simulator (Phase {phase}, h={horizon}m)",
         [
-            f"Anchor Series : {rows[0]['market']} — {rows[0]['commodity']} ({rows[0]['currency']})",
+            f"Anchor Series : {rows[0]['market']} - {rows[0]['commodity']} ({rows[0]['currency']})",
             f"Champion      : {champ['display_name']}",
         ],
     )

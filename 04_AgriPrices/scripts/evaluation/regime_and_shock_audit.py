@@ -121,7 +121,7 @@ def main() -> None:
         )
 
     print_banner(
-        f"{PROJECT_NAME} — Regime, Shock & Subgroup Audit (h={ACTIVE_HORIZON}m)",
+        f"{PROJECT_NAME} - Regime, Shock & Subgroup Audit (h={ACTIVE_HORIZON}m)",
         [f"Active Phase : [bold cyan]{PHASE_CONFIG['name']}[/bold cyan]"],
     )
 
@@ -130,7 +130,7 @@ def main() -> None:
     audit_df.to_csv(REGIME_AUDIT_CSV, index=False)
 
     md_lines = [
-        f"# Regime & Shock Audit — {PHASE_CONFIG['name']} (h={ACTIVE_HORIZON}m)",
+        f"# Regime & Shock Audit - {PHASE_CONFIG['name']} (h={ACTIVE_HORIZON}m)",
         "",
         "| Group | Slice | Obs | Champion MASE | Seasonal Naive MASE | Gain vs SNaive | sMAPE (%) | Dir Acc (%) | Cov 80% |",
         "|---|---|---:|---:|---:|---:|---:|---:|---:|",
@@ -149,7 +149,7 @@ def main() -> None:
         ],
     )
     for _, r in audit_df.iterrows():
-        cov80 = f"{r['coverage_80_pct']:.1f}%" if pd.notna(r["coverage_80_pct"]) else "—"
+        cov80 = f"{r['coverage_80_pct']:.1f}%" if pd.notna(r["coverage_80_pct"]) else "-"
         md_lines.append(
             f"| {r['group']} | {r['slice']} | {int(r['n_obs']):,} | {r['mase']:.4f} | "
             f"{r['snaive_mase']:.4f} | {r['mase_gain_pct']:+.1f}% | {r['smape']:.2f} | "

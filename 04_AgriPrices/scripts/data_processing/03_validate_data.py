@@ -75,7 +75,7 @@ def audit_raw_dataframe(df: pd.DataFrame) -> dict[str, Any]:
 def write_validation_report(audit: dict[str, Any], out_path: Path = VALIDATION_REPORT_MD) -> Path:
     GENERATED_REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     lines = [
-        f"# Data Validation Report — {PHASE_CONFIG['name']}",
+        f"# Data Validation Report - {PHASE_CONFIG['name']}",
         "",
         f"- **Rows audited:** {audit['n_rows']:,}",
         f"- **Countries / Markets / Commodities:** {audit['n_countries']} / {audit['n_markets']:,} / {audit['n_commodities']:,}",
@@ -106,7 +106,7 @@ def write_validation_report(audit: dict[str, Any], out_path: Path = VALIDATION_R
 def main() -> None:
     logger = get_file_logger(__name__, phase_log_stem("03_validate_data"))
     print_banner(
-        f"{PROJECT_NAME} — Step 03: Data Quality & Integrity Audit",
+        f"{PROJECT_NAME} - Step 03: Data Quality & Integrity Audit",
         [f"Active Phase : [bold cyan]{PHASE_CONFIG['name']}[/bold cyan]"],
     )
     df = load_raw_phase_dataframe()

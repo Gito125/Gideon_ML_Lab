@@ -49,11 +49,11 @@ def main() -> None:
         ax.plot(sub[TARGET_DATE_COL], sub["pred_price"], color=PALETTE["accent"], linewidth=1.8, linestyle="-", label="Champion Forecast")
         ax.plot(sub[TARGET_DATE_COL], sub["seasonal_naive_price"], color=PALETTE["muted"], linewidth=1.1, linestyle="--", label="Seasonal Naive")
         r0 = sub.iloc[0]
-        ax.set_title(f"{r0['market']} ({r0['country_iso']}) — {r0['commodity']} [{r0['currency']}/{r0['std_unit']}]", fontsize=10)
+        ax.set_title(f"{r0['market']} ({r0['country_iso']}) - {r0['commodity']} [{r0['currency']}/{r0['std_unit']}]", fontsize=10)
         ax.tick_params(axis="x", rotation=25)
         ax.legend(frameon=False, fontsize=7.5)
 
-    fig.suptitle(f"Market Forecast Report Cards — {PHASE_CONFIG['short_label']} (Untouched Test, h={ACTIVE_HORIZON}m)", fontsize=13, fontweight="bold")
+    fig.suptitle(f"Market Forecast Report Cards - {PHASE_CONFIG['short_label']} (Untouched Test, h={ACTIVE_HORIZON}m)", fontsize=13, fontweight="bold")
     fig.tight_layout()
     out = save_figure(fig, PHASE_VISUALIZATIONS_DIR / f"06_market_report_card_phase{ACTIVE_PHASE}_h{ACTIVE_HORIZON}.png")
     console.print(f"[green]Saved figure:[/green] {out}")

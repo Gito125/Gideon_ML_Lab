@@ -39,7 +39,7 @@ def main() -> None:
     fig, axes = plt.subplots(1, 2, figsize=(13.5, 5.0))
     axes[0].plot(lc["train_fraction"] * 100.0, lc["val_mase"], marker="o", color=PALETTE["teal"], linewidth=2, label="Validation MASE")
     axes[0].plot(lc["train_fraction"] * 100.0, lc["test_mase"], marker="s", color=PALETTE["accent"], linewidth=2, label="Test MASE")
-    axes[0].set_title(f"Training History Learning Curve — {PHASE_CONFIG['short_label']}")
+    axes[0].set_title(f"Training History Learning Curve - {PHASE_CONFIG['short_label']}")
     axes[0].set_xlabel("Most-Recent Training History Used (%)")
     axes[0].set_ylabel("MASE (Lower is Better)")
     axes[0].legend(frameon=False)

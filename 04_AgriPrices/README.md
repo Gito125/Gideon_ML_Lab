@@ -1,8 +1,8 @@
-# 04_AgriPrices — East African Agricultural Commodity Price Forecasting
+# 04_AgriPrices - East African Agricultural Commodity Price Forecasting
 
 ## Problem & Research Question
 
-- **Problem:** Staple food prices across Ugandan and East African markets swing sharply with harvest cycles, transport bottlenecks, and regional supply/FX shocks — leaving farmers, traders, and food-security planners without calibrated multi-month forecasts.
+- **Problem:** Staple food prices across Ugandan and East African markets swing sharply with harvest cycles, transport bottlenecks, and regional supply/FX shocks - leaving farmers, traders, and food-security planners without calibrated multi-month forecasts.
 - **Research Question:** *Does a global multi-series regression ensemble trained across East African markets outperform per-market statistical and linear forecasters at 1- and 3-month horizons, and does pooling cross-border markets (Phase 2) improve accuracy during price shocks over single-country modeling (Phase 1)?*
 
 ## Two-Phase Data Progression
@@ -10,7 +10,7 @@
 | Phase | Env Var | Scope | Data Source & Licence |
 |---|---|---|---|
 | **Phase 1** | `AGRI_PHASE=1` | **Uganda Multi-Market Core** (43 markets, 2006–2026, 100% direct `actual` observations) | WFP Food Prices via HDX (`CC BY-IGO`) |
-| **Phase 2** | `AGRI_PHASE=2` | **East Africa Cross-Border Expansion** (Uganda, Kenya, Tanzania, Rwanda, Ethiopia — 574 markets, 2000–2026) | WFP Food Prices via HDX (`CC BY-IGO`) |
+| **Phase 2** | `AGRI_PHASE=2` | **East Africa Cross-Border Expansion** (Uganda, Kenya, Tanzania, Rwanda, Ethiopia - 574 markets, 2000–2026) | WFP Food Prices via HDX (`CC BY-IGO`) |
 
 ## Model Zoo (11 Families, 20+ Candidates)
 

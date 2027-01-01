@@ -58,7 +58,7 @@ def main() -> None:
     preds = predict_with_champion(champ, latest)
 
     print_banner(
-        f"{PROJECT_NAME} — Market Price Forecast CLI (h={args.horizon}m)",
+        f"{PROJECT_NAME} - Market Price Forecast CLI (h={args.horizon}m)",
         [
             f"Active Phase : [bold cyan]{PHASE_CONFIG['name']}[/bold cyan]",
             f"Champion     : [bold green]{champ['display_name']}[/bold green]",

@@ -24,7 +24,7 @@ from scripts.utils.terminal_ui import get_file_logger, print_banner
 def run_hist_gbdt(horizon: int = ACTIVE_HORIZON, phase: str = ACTIVE_PHASE) -> list[dict[str, Any]]:
     logger = get_file_logger(__name__, phase_log_stem("train_hist_gbdt", phase))
     print_banner(
-        f"{PROJECT_NAME} — HistGradientBoosting Regressors (Phase {phase}, h={horizon}m)",
+        f"{PROJECT_NAME} - HistGradientBoosting Regressors (Phase {phase}, h={horizon}m)",
         [f"Active Phase : [bold cyan]{PHASE_CONFIG['name']}[/bold cyan]"],
     )
 

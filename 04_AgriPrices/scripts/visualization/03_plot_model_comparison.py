@@ -36,7 +36,7 @@ def main() -> None:
     ax.set_yticks(y)
     ax.set_yticklabels(sub["display_name"], fontsize=9)
     ax.set_xlabel("MASE (Lower is Better)")
-    ax.set_title(f"Model Leaderboard Across Families — {PHASE_CONFIG['short_label']} (h={ACTIVE_HORIZON}m)")
+    ax.set_title(f"Model Leaderboard Across Families - {PHASE_CONFIG['short_label']} (h={ACTIVE_HORIZON}m)")
     ax.legend(frameon=False, loc="lower right")
 
     out = save_figure(fig, PHASE_VISUALIZATIONS_DIR / f"03_model_comparison_phase{ACTIVE_PHASE}_h{ACTIVE_HORIZON}.png")
