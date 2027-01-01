@@ -1,0 +1,104 @@
+
+name: Sync Selected Branches
+
+# Run whenever main is updated.
+on:
+  push:
+    branches:
+      - main
+
+  # Also allow manual execution from GitHub Actions.
+  workflow_dispatch:
+
+# Allow the workflow to update repository branches.
+permissions:
+  contents: write
+
+# Prevent synchronization jobs from running simultaneously.
+concurrency:
+  group: sync-main-branches
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Synchronize Selected Branches
+    runs-on: ubuntu-latest
+
+    steps:
+      # Get the complete Git history and branch references.
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # Configure identity for automated merge commits.
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      # Synchronize only the branches listed below.
+      - name: Sync selected branches
+        env:
+          TARGET_BRANCHES: "01-epl-predictor 02-health-ml 03-shop-ml web-and-api"
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # Convert the configured branch names into an array.
+          read -r -a branches <<< "$TARGET_BRANCHES"
+
+          if (( ${#branches[@]} == 0 )); then
+            echo "::error::No target branches configured."
+            exit 1
+          fi
+
+          # Get the latest remote branches.
+          git fetch origin --prune
+
+          for branch in "${branches[@]}"; do
+
+            echo "--------------------------------"
+            echo "Synchronizing $branch"
+            echo "--------------------------------"
+
+            # Never allow main to appear in the target list.
+            if [[ "$branch" == "main" ]]; then
+              echo "::error::main cannot be a target branch."
+              exit 1
+            fi
+
+            # Validate the branch name.
+            if ! git check-ref-format --branch "$branch" >/dev/null; then
+              echo "::error::Invalid branch name: $branch"
+              exit 1
+            fi
+
+            # Ensure the remote branch exists.
+            if ! git show-ref --verify --quiet "refs/remotes/origin/$branch"; then
+              echo "::error::Remote branch $branch does not exist."
+              exit 1
+            fi
+
+            # Check out the remote branch without creating
+            # or modifying a permanent local branch.
+            git switch --detach "refs/remotes/origin/$branch"
+
+            # Merge the latest main into the target branch.
+            if ! git merge --no-edit origin/main; then
+              echo "::error::Merge conflict in $branch."
+              git merge --abort || true
+              exit 1
+            fi
+
+            # Push the updated branch without force.
+            if ! git push origin "HEAD:refs/heads/$branch"; then
+              echo "::error::Could not push $branch."
+              exit 1
+            fi
+
+            echo "Successfully synchronized $branch."
+
+          done
+
+          echo "All selected branches synchronized!"
