@@ -1,0 +1,15 @@
+# Pinned Python 3.15.3 environment for 04_AgriPrices (verified in Gate 0)
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+pyarrow==27.0.0
+scikit-learn==1.10.0
+statsmodels==0.15.0
+xgboost==3.5.0
+lightgbm==4.7.0
+optuna==5.1.0
+matplotlib==3.11.2
+seaborn==0.13.2
+rich==15.0.0
+joblib==1.6.0
+requests==2.34.2
