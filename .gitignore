@@ -55,3 +55,4 @@ Thumbs.db
 # Local agent rules and planning docs
 AGENTS.md
 docs/
+temp/
