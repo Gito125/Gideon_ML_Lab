@@ -12,7 +12,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-from sklearn.ensemble import GradientBoostingRegressor
+from sklearn.ensemble import HistGradientBoostingRegressor
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 if str(PROJECT_ROOT) not in sys.path:
@@ -66,22 +66,23 @@ def run_catboost_or_huber_gb(horizon: int = ACTIVE_HORIZON, phase: str = ACTIVE_
         ]
         family = "CatBoost"
     else:
-        console.print("[yellow]CatBoost wheel unavailable on Python 3.15 - running Huber GradientBoostingRegressor.[/yellow]")
+        console.print("[yellow]CatBoost wheel unavailable on Python 3.15 - running Median Quantile HistGradientBoostingRegressor.[/yellow]")
         candidates = [
             (
                 "gb_huber_sklearn",
-                "GBDT: GradientBoostingRegressor (Huber)",
-                lambda: GradientBoostingRegressor(
-                    loss="huber",
-                    alpha=0.85,
-                    n_estimators=250,
-                    learning_rate=0.04,
-                    max_depth=5,
-                    min_samples_leaf=20,
-                    subsample=0.8,
+                "GBDT: HistGradientBoosting (Median Quantile q50)",
+                lambda: HistGradientBoostingRegressor(
+                    loss="quantile",
+                    quantile=0.5,
+                    max_iter=450,
+                    learning_rate=0.035,
+                    max_leaf_nodes=63,
+                    min_samples_leaf=30,
+                    l2_regularization=5.0,
+                    early_stopping=True,
                     random_state=RANDOM_SEED,
                 ),
-                {"loss": "huber", "n_estimators": 250, "max_depth": 5},
+                {"loss": "quantile", "quantile": 0.5, "max_iter": 450, "max_leaf_nodes": 63},
             ),
         ]
         family = "GradientBoosting"

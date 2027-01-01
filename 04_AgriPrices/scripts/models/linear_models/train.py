@@ -35,8 +35,8 @@ def run_linear_models(horizon: int = ACTIVE_HORIZON, phase: str = ACTIVE_PHASE) 
         (
             "linear_ridge",
             "Linear: Global Ridge (L2)",
-            lambda: Pipeline([("scaler", RobustScaler()), ("reg", Ridge(alpha=25.0))]),
-            {"alpha": 25.0},
+            lambda: Pipeline([("scaler", StandardScaler()), ("reg", Ridge(alpha=50.0, solver="svd"))]),
+            {"alpha": 50.0, "solver": "svd"},
         ),
         (
             "linear_elasticnet",
