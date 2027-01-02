@@ -2,9 +2,9 @@
 
 **Live interactive dossier:** [gideon-ml-lab.vercel.app](https://gideon-ml-lab.vercel.app/)
 
-A practical, reproducible machine-learning laboratory spanning three distinct real-world ML paradigms: **multiclass sports forecasting and Monte Carlo simulation**, **calibrated binary clinical risk screening and fairness auditing**, and **two-stage e-commerce product discovery and learning-to-rank**.
+A practical, reproducible machine-learning laboratory spanning five real-world ML projects: **multiclass sports forecasting and Monte Carlo simulation**, **clinical risk screening and fairness auditing**, **e-commerce product discovery and learning-to-rank**, **East African agricultural price forecasting**, and **cassava leaf and root disease image classification**.
 
-Every project in this repository is built around the same engineering backbone: automated public HTTPS data provenance with SHA-256 checksums, multi-phase dataset scaling, strict leakage prevention, principled Locked Test finalist showdowns, zero-retraining CLI applications, publication-grade 300-DPI editorial visuals, and an interactive **You vs Model vs Reality** web interface.
+The projects compare models on held-out test data, document data provenance and limitations, and provide reproducible pipelines and practical tools. The interactive **You vs Model vs Reality** web dossier brings all five projects together with saved examples and local model-backed simulators.
 
 ![Gideon ML Lab Web Interface](assets/readme/00_web_home.png)
 
@@ -12,11 +12,13 @@ Every project in this repository is built around the same engineering backbone: 
 
 ## Portfolio At A Glance
 
-| Project | ML Paradigm | Multi-Phase Scope | Crowned Test Champion | Headline Locked Test Result |
+| Project | ML Paradigm | Multi-Phase Scope | Test Champion | Headline Test Result |
 |---|---|---|---|---|
 | [`01_EPL_Predictor`](01_EPL_Predictor/README.md) | 3-Class Probabilistic Forecasting + 10,000-Run Season Simulation | `EPL_PHASE=1\|2\|3` (5, 10, and 20 EPL seasons; locked `2025-26` Test) | `Ensemble: Stacking (Time-OOF)` (P3, 20 seasons) | `Log Loss = 1.0256`, `Brier = 0.6171`, `ECE = 0.0394`, Table MAE `6.33 pts` (Bookmakers `1.0153` / `0.6100` / `0.0400`) |
 | [`02_HealthML`](02_HealthML/README.md) | Imbalanced Binary Risk Classification + Threshold & Fairness Auditing | `HEALTH_PHASE=1\|2` (70k Clinical Exam vs. 253k CDC Survey) | `Stacking (Logit-OOF)` (P1) / `Optimal Weighted (OOF)` (P2) | `ROC-AUC = 0.8001`, `Brier = 0.1808` (P1) / `ROC-AUC = 0.8383`, `Brier = 0.0764` (P2), `~90%` screening sensitivity |
 | [`03_ShopML`](03_ShopML/README.md) | Top-K E-Commerce Ranking + Two-Stage Hybrid Retrieval & LTR | `SHOP_PHASE=1\|2\|3` (1.07M Retail II, 701k Beauty, 1.34M Appliances 2019-2023) | `Two-Stage XGBoost Hybrid LTR` (All 3 Phases) | `Discovery NDCG@10`: `0.1202` (P1, `20.8%` Cov), `0.0342` (P2, `23.9%` Cov), `0.0439` (P3, `29.2%` Cov) |
+| [`04_AgriPrices`](04_AgriPrices/README.md) | Multi-Series Agricultural Price Forecasting | `AGRI_PHASE=1\|2` (Uganda; then five East African countries) | Optimal Non-Negative Weighted Ensemble (both phases, selected on validation) | 1-month test MASE: `0.6145` (Uganda) and `1.6537` (East Africa); sMAPE: `12.21%` and `7.99%` |
+| [`05_CropDisease`](05_CropDisease/README.md) | Cassava Disease Computer Vision | `CROP_PHASE=1\|2` (leaf disease; then root necrosis severity) | Stacking Balanced Logit-OOF (leaves); MobileViT-S (roots) | Test Macro-F1: `0.6785` (leaves) and `0.6977` (roots) |
 
 ---
 
@@ -76,23 +78,52 @@ Every project in this repository is built around the same engineering backbone: 
 
 ---
 
+## Project 04: AgriPrices (East African Agricultural Price Forecasting)
+
+**Read full documentation:** [`04_AgriPrices/README.md`](04_AgriPrices/README.md)
+
+- **The task:** Forecast monthly food prices at 1-, 3-, and 6-month horizons from historical market prices and cross-market signals.
+- **Data progression:** Phase 1 models 43 Ugandan markets; Phase 2 pools 574 markets across Uganda, Kenya, Tanzania, Rwanda, and Ethiopia. Both use WFP Food Prices data via HDX.
+- **Test result:** At the 1-month horizon, the validation-selected ensemble reached MASE `0.6145` in Uganda and `1.6537` across East Africa. At 6 months, the pooled East Africa model improved on its seasonal-naive baseline by `30.8%`; Uganda-only data did not beat that baseline at this horizon.
+- **Scope:** Forecasts use price-history and spatial features. They do not include rainfall, satellite vegetation, fuel prices, or exchange rates.
+
+![04 AgriPrices cross-phase test comparison](assets/readme/04_agri_cross_phase_comparison.png)
+
+![04 AgriPrices East Africa market forecast report cards](assets/readme/04_agri_market_forecast_report_card.png)
+
+---
+
+## Project 05: CropDisease (Ugandan Cassava Leaf & Root Disease Diagnostics)
+
+**Read full documentation:** [`05_CropDisease/README.md`](05_CropDisease/README.md)
+
+- **The task:** Classify disease in field photos of cassava leaves and grade necrosis in cassava root cross-sections.
+- **Data progression:** Phase 1 covers 21,397 leaf photos across five classes. Phase 2 covers 1,036 root images across four severity grades.
+- **Test result:** The leaf stacking model reached Macro-F1 `0.6785`; the root MobileViT-S model reached Macro-F1 `0.6977`. The root dataset is small, with 156 held-out test images.
+- **Scope:** The models are limited to the documented East African cassava image datasets and are not agronomic or phytosanitary advice.
+
+![05 CropDisease cassava leaf diagnostic examples and Grad-CAM](assets/readme/05_crop_leaf_gradcam_report_card.png)
+
+![05 CropDisease cassava root diagnostic examples and Grad-CAM](assets/readme/05_crop_root_gradcam_report_card.png)
+
+---
+
 ## Shared Engineering & Editorial Standards
 
-All three projects follow a unified set of working principles:
+The projects share several working principles:
 
-1. **Understand and audit data before modelling:** Every pipeline downloads public datasets via direct HTTPS, writes SHA-256 provenance manifests, and exports structured validation reports before cleaning.
-2. **Prevent data leakage strictly:** Time-ordered problems (`01_EPL_Predictor`, `03_ShopML`) use strict chronological cutoffs; tabular clinical cohorts (`02_HealthML`) purge exact duplicates before stratified splitting; all feature scalers, embeddings, and out-of-fold ensemble/LTR weights are fit strictly inside training windows.
-3. **Compare against honest baselines:** Every leaderboard benchmarks complex models against simple domain baselines (historical priors, bookmaker odds, global popularity) and evaluates beyond-accuracy health checks (calibration `ECE`, subgroup fairness, catalog coverage, and exposure Gini).
-4. **Shared publication visual standard:** All 300-DPI figures use the shared editorial palette (`#1E3A5F` deep navy, `#B83A2D` muted crimson, `#2A6F68` slate teal, `#B7791F` warm ochre, `#64748B` stone gray) with `#E2E8F0` hairline gridlines, plain-English domain axis labels, and clean typography (no em dashes, decorative emojis, Unicode directional arrows, or raw `snake_case` labels).
+1. **Document data and evaluation:** Project READMEs describe dataset sources, split choices, metrics, and known limits; results are reported from held-out test data.
+2. **Prevent leakage:** Time-ordered projects use chronological cutoffs; clinical cohorts remove exact duplicates before stratified splitting; fitted preprocessing and ensemble components stay within their training windows.
+3. **Compare against baselines:** Model results are assessed alongside domain baselines and task-specific checks such as calibration, subgroup performance, catalog coverage, forecast intervals, and image robustness.
 
 ---
 
 ## Interactive Web Interface & Local Live API (`web/` + `api/`)
 
-The static web dossier is deployed at **[gideon-ml-lab.vercel.app](https://gideon-ml-lab.vercel.app/)** with saved test challenges, pre-computed simulator examples, and interactive documentation charts. To run **live model inference** locally (custom head-to-head matches, live Monte Carlo season runs, live patient risk sliders, and live shopping-cart re-ranking):
+The static web dossier is deployed at **[gideon-ml-lab.vercel.app](https://gideon-ml-lab.vercel.app/)** with saved test challenges, pre-computed simulator examples, and interactive documentation charts for all five projects. To run **live model inference** locally (football, health, shopping, price forecasting, and cassava image diagnosis):
 
 ```bash
-# 1. Start the local FastAPI model server (Python 3.15 + uv, requires trained models in 01/02/03)
+# 1. Start the local FastAPI model server (Python 3.15 + uv; project workers use their own model environments)
 cd api
 uv sync
 uv run uvicorn serve.main:app --host 127.0.0.1 --port 8000
@@ -110,10 +141,10 @@ Open `http://localhost:3000`. Without `NEXT_PUBLIC_API_URL` (or if the local API
 
 ## Quick Start (Independent Project Environments)
 
-Each project maintains its own independent virtual environment via [uv](https://docs.astral.sh/uv/) and `requirements.txt` (Python 3.11+):
+Each project maintains its own independent virtual environment via [uv](https://docs.astral.sh/uv/). Use the Python version and setup commands documented in that project's README:
 
 ```bash
-# Example: set up any project (01_EPL_Predictor, 02_HealthML, or 03_ShopML)
+# Example: set up a project (use the Python version documented in that project's README)
 cd 03_ShopML
 uv venv
 uv pip install -r requirements.txt
