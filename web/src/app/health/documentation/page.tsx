@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
 import { DossierShell } from "../../../components/DossierShell";
+import { DocumentationGlossary } from "../../../components/GlossaryBlocks";
 import { HealthCharts } from "../../../components/HealthCharts";
 import { HealthMedicalNotice } from "../../../components/HealthMedicalNotice";
 import { ModelLimitationsBlock, ResearchBriefCard } from "../../../components/ResearchBriefBlock";
@@ -169,6 +170,8 @@ export default function HealthDocumentationPage() {
             </div>
           </dl>
         </section>
+
+        <DocumentationGlossary project="health" />
 
         <HealthCharts
           modelComparison={modelComparison}

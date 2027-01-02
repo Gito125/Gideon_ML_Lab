@@ -17,6 +17,7 @@ import type {
 import { DossierShell } from "./DossierShell";
 import { DotField } from "./DotField";
 import { FootballChallenge } from "./FootballChallenge";
+import { SimulateQuickGuide } from "./GlossaryBlocks";
 
 interface FootballSimulateClientProps {
   summary: FootballSummaryFile;
@@ -293,12 +294,12 @@ export function FootballSimulateClient({ summary, examples }: FootballSimulateCl
 
                     <div className="space-y-2">
                       <p className="text-ink-muted">
-                        Elo is a long-term club strength rating (+100 is roughly the gap between a
-                        title contender and upper mid-table).
+                        Club strength (Elo) tracks long-term power (+100 is roughly a title
+                        contender vs upper mid-table).
                       </p>
                       <div className="flex justify-between">
                         <label htmlFor="home-elo" className="type-label-sm">
-                          Home Elo change
+                          Home club strength shift (Elo)
                         </label>
                         <span className="type-label-md tabular-nums">
                           {homeEloDelta >= 0 ? `+${homeEloDelta}` : homeEloDelta}
@@ -820,6 +821,8 @@ export function FootballSimulateClient({ summary, examples }: FootballSimulateCl
               </div>
             </div>
           )}
+
+          <SimulateQuickGuide project="football" />
         </div>
       )}
     </DossierShell>

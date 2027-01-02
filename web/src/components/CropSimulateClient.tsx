@@ -14,6 +14,7 @@ import { CropChallenge, tokensForCropDataset } from "./CropChallenge";
 import { CropScopeNotice } from "./CropScopeNotice";
 import { DossierShell } from "./DossierShell";
 import { DotField, type DotSegment } from "./DotField";
+import { SimulateQuickGuide } from "./GlossaryBlocks";
 
 interface CropSimulateClientProps {
   summary: CropSummaryFile;
@@ -325,12 +326,15 @@ export function CropSimulateClient({ summary, examples }: CropSimulateClientProp
                     <div className="space-y-1">
                       <div className="flex justify-between">
                         <label htmlFor="crop-brightness" className="type-label-sm text-ink">
-                          Sun glare / canopy shadow (brightness factor)
+                          Photo brightness (glare / shadow)
                         </label>
                         <span className="type-label-md text-ink tabular-nums">
                           {brightness.toFixed(2)}x
                         </span>
                       </div>
+                      <p className="text-ink-muted">
+                        Above 1.0x mimics harsh midday sun glare; below 1.0x mimics dark canopy shade.
+                      </p>
                       <input
                         id="crop-brightness"
                         type="range"
@@ -346,12 +350,15 @@ export function CropSimulateClient({ summary, examples }: CropSimulateClientProp
                     <div className="space-y-1">
                       <div className="flex justify-between">
                         <label htmlFor="crop-blur" className="type-label-sm text-ink">
-                          Camera focus blur (Gaussian radius)
+                          Camera focus blur
                         </label>
                         <span className="type-label-md text-ink tabular-nums">
                           r={blurRadius.toFixed(1)}
                         </span>
                       </div>
+                      <p className="text-ink-muted">
+                        Simulates a shaky or out-of-focus phone camera (leaf accuracy drops fast above r=1.5).
+                      </p>
                       <input
                         id="crop-blur"
                         type="range"
@@ -367,10 +374,13 @@ export function CropSimulateClient({ summary, examples }: CropSimulateClientProp
                     <div className="space-y-1">
                       <div className="flex justify-between">
                         <label htmlFor="crop-jpeg" className="type-label-sm text-ink">
-                          2G JPEG quality compression
+                          WhatsApp / 2G photo compression
                         </label>
                         <span className="type-label-md text-ink tabular-nums">q={jpegQuality}</span>
                       </div>
+                      <p className="text-ink-muted">
+                        Lower quality mimics heavy file compression on slow rural networks.
+                      </p>
                       <input
                         id="crop-jpeg"
                         type="range"
@@ -390,7 +400,10 @@ export function CropSimulateClient({ summary, examples }: CropSimulateClientProp
                         onChange={(e) => setUseTta(e.target.checked)}
                         className="w-4 h-4 accent-ink"
                       />
-                      Enable 4-view Test-Time Augmentation (TTA)
+                      <span>
+                        4-angle accuracy boost (TTA){" "}
+                        <span className="text-ink-muted">(checks 4 flips/rotations and averages)</span>
+                      </span>
                     </label>
 
                     <button
@@ -511,6 +524,8 @@ export function CropSimulateClient({ summary, examples }: CropSimulateClientProp
                 )}
               </div>
             </div>
+
+            <SimulateQuickGuide project="crop" />
           </div>
         )}
       </div>

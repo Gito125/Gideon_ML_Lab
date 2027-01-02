@@ -10,6 +10,7 @@ import type {
   PricesSummaryFile,
 } from "../lib/types";
 import { DossierShell } from "./DossierShell";
+import { SimulateQuickGuide } from "./GlossaryBlocks";
 import { PriceSparkline, PricesChallenge } from "./PricesChallenge";
 
 interface PricesSimulateClientProps {
@@ -297,12 +298,15 @@ export function PricesSimulateClient({ summary, examples }: PricesSimulateClient
                     <div className="space-y-1">
                       <div className="flex justify-between">
                         <label htmlFor="local-shock" className="type-label-sm text-ink">
-                          Local market momentum shock
+                          Local price jump / drop
                         </label>
                         <span className="type-label-md text-ink tabular-nums">
                           {localShock >= 0 ? `+${localShock}%` : `${localShock}%`}
                         </span>
                       </div>
+                      <p className="text-ink-muted">
+                        Simulates a sudden local shortage (+%) or bumper harvest (-%) in this market.
+                      </p>
                       <input
                         id="local-shock"
                         type="range"
@@ -318,12 +322,15 @@ export function PricesSimulateClient({ summary, examples }: PricesSimulateClient
                     <div className="space-y-1">
                       <div className="flex justify-between">
                         <label htmlFor="regional-shock" className="type-label-sm text-ink">
-                          Regional cross-border USD spread shock
+                          Neighboring-country price spike
                         </label>
                         <span className="type-label-md text-ink tabular-nums">
                           {regionalShock >= 0 ? `+${regionalShock}%` : `${regionalShock}%`}
                         </span>
                       </div>
+                      <p className="text-ink-muted">
+                        Simulates food prices rising or falling across neighboring East African markets.
+                      </p>
                       <input
                         id="regional-shock"
                         type="range"
@@ -339,12 +346,15 @@ export function PricesSimulateClient({ summary, examples }: PricesSimulateClient
                     <div className="space-y-1">
                       <div className="flex justify-between">
                         <label htmlFor="fx-shock" className="type-label-sm text-ink">
-                          Implied FX depreciation pressure
+                          Currency weakening (FX)
                         </label>
                         <span className="type-label-md text-ink tabular-nums">
                           {fxShock >= 0 ? `+${fxShock}%` : `${fxShock}%`}
                         </span>
                       </div>
+                      <p className="text-ink-muted">
+                        Simulates local currency losing value against USD (+%), raising import and transport costs.
+                      </p>
                       <input
                         id="fx-shock"
                         type="range"
@@ -479,6 +489,8 @@ export function PricesSimulateClient({ summary, examples }: PricesSimulateClient
                 )}
               </div>
             </div>
+
+            <SimulateQuickGuide project="prices" />
           </div>
         )}
       </div>

@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
 import { DossierShell } from "../../../components/DossierShell";
+import { DocumentationGlossary } from "../../../components/GlossaryBlocks";
 import { ModelLimitationsBlock, ResearchBriefCard } from "../../../components/ResearchBriefBlock";
 import { buildPageMetadata } from "../../../lib/seo";
 
@@ -192,6 +193,9 @@ export default function FootballDocumentationPage() {
             </div>
           </dl>
         </section>
+
+        {/* Key terms & plain-English glossary */}
+        <DocumentationGlossary project="football" />
 
         {/* All 7 paper-style charts */}
         <ModelComparisonSection data={modelComparison} />

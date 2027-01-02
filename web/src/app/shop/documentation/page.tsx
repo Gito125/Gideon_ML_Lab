@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
 import { DossierShell } from "../../../components/DossierShell";
+import { DocumentationGlossary } from "../../../components/GlossaryBlocks";
 import { ModelLimitationsBlock, ResearchBriefCard } from "../../../components/ResearchBriefBlock";
 import { ShopCharts } from "../../../components/ShopCharts";
 import { buildPageMetadata } from "../../../lib/seo";
@@ -173,6 +174,8 @@ export default function ShopDocumentationPage() {
             </div>
           </dl>
         </section>
+
+        <DocumentationGlossary project="shop" />
 
         <ShopCharts
           ndcg={ndcg}

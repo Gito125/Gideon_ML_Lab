@@ -267,7 +267,7 @@ function wrapShell(activeProj, innerPaperHtml, routeLabel = "gideon-ml-lab.verce
     </div>
     <div class="desk-bar" style="font-size:12px;font-weight:500;">
       <span>${esc(routeLabel)}</span>
-      <span>iamgideon.dev</span>
+      <span>github.com/Gito125/Gideon_ML_Lab</span>
     </div>
   </body></html>`;
 }

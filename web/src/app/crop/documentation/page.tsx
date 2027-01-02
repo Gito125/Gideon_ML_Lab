@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { CropCharts } from "../../../components/CropCharts";
 import { CropScopeNotice } from "../../../components/CropScopeNotice";
 import { DossierShell } from "../../../components/DossierShell";
+import { DocumentationGlossary } from "../../../components/GlossaryBlocks";
 import { ModelLimitationsBlock, ResearchBriefCard } from "../../../components/ResearchBriefBlock";
 import { buildPageMetadata } from "../../../lib/seo";
 import type {
@@ -144,6 +145,8 @@ export default function CropDocumentationPage() {
             </div>
           </dl>
         </section>
+
+        <DocumentationGlossary project="crop" />
 
         <CropCharts
           modelComparison={modelComparison}

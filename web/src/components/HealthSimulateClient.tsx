@@ -11,6 +11,7 @@ import type {
 } from "../lib/types";
 import { DossierShell } from "./DossierShell";
 import { DotField } from "./DotField";
+import { SimulateQuickGuide } from "./GlossaryBlocks";
 import { HealthChallenge } from "./HealthChallenge";
 import { HealthMedicalNotice } from "./HealthMedicalNotice";
 
@@ -463,6 +464,8 @@ export function HealthSimulateClient({ summary, examples }: HealthSimulateClient
                 </p>
               </div>
             </div>
+
+            <SimulateQuickGuide project="health" />
           </div>
         )}
       </div>

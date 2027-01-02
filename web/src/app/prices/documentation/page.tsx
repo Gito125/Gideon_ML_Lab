@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
 import { DossierShell } from "../../../components/DossierShell";
+import { DocumentationGlossary } from "../../../components/GlossaryBlocks";
 import { PricesCharts } from "../../../components/PricesCharts";
 import { ModelLimitationsBlock, ResearchBriefCard } from "../../../components/ResearchBriefBlock";
 import { buildPageMetadata } from "../../../lib/seo";
@@ -141,6 +142,8 @@ export default function PricesDocumentationPage() {
             </div>
           </dl>
         </section>
+
+        <DocumentationGlossary project="prices" />
 
         <PricesCharts
           modelComparison={modelComparison}

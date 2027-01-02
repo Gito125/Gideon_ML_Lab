@@ -11,6 +11,7 @@ import type {
   ShopSummaryFile,
 } from "../lib/types";
 import { DossierShell } from "./DossierShell";
+import { SimulateQuickGuide } from "./GlossaryBlocks";
 import { ShopChallenge } from "./ShopChallenge";
 
 interface ShopSimulateClientProps {
@@ -388,6 +389,8 @@ export function ShopSimulateClient({ summary, examples }: ShopSimulateClientProp
               )}
             </div>
           </div>
+
+          <SimulateQuickGuide project="shop" />
         </div>
       )}
     </DossierShell>
