@@ -65,4 +65,50 @@ If you want to fine-tune a custom selection of backbones or custom epoch budget 
 CROP_PHASE=1 .venv/bin/python scripts/run_pipeline.py --backbones mobilenet resnet efficientnet vision_transformer --epochs 8
 ```
 
-*(Verified test metrics and honest limitations will be synced from `reports/generated/test_finalists_summary_phase{1,2}.json` after Phase 1 and Phase 2 training runs complete.)*
+## Verified Test Results (Live Runs on Lenovo ThinkPad L480, CPU)
+
+### Phase 1: Ugandan Cassava Leaf Disease (`21,397` images, `3,210` held-out test images, 5 classes)
+
+| Model / Stage | Val Macro-F1 | Test Macro-F1 | Test Bal Acc | Test Accuracy | Test ECE | Notes |
+|---|---:|---:|---:|---:|---:|---|
+| Baseline: Empirical Class-Prior Floor | `0.1523` | `0.1523` | `20.00%` | `61.49%` | `0.0001` | Majority-class (`CMD`) accuracy trap |
+| Best Classical CV (`HSV+Texture + XGBoost`) | `0.4383` | `0.4213` | `42.86%` | `60.65%` | `0.0247` | Handcrafted color & texture descriptors |
+| Best Frozen Probe (`MLP-256: convnext_tiny`) | `0.6656` | `0.6699` | `66.54%` | `80.72%` | `0.0155` | Frozen ImageNet features + 256-unit MLP |
+| Fine-Tuned `ResNet-34` (5 epochs) | `0.5819` | `0.5870` | `60.04%` | - | `0.0157` | Two-gear progressive unfreezing |
+| Fine-Tuned `EfficientNet-B0` (5 epochs) | `0.6566` | `0.6254` | `67.24%` | - | `0.0254` | Two-gear progressive unfreezing |
+| Best Single Backbone (`MobileNetV3-Large`, epoch 7) | `0.6889` | `0.6728` | `68.18%` | `80.28%` | `0.0214` | Exported ONNX FP32 edge backbone |
+| **Phase 1 Champion (`Ensemble: Stacking Balanced Logit-OOF`)** | **`0.6968`** | **`0.6785`** | **`70.77%`** | **`80.03%`** | **`0.0328`** | Beats every single backbone & classical CV |
+
+- **Phase 1 Edge ONNX FP32 (`MobileNetV3-Large`):** `16.41 MB`, **`4.00 ms/img`** CPU latency (`5.05x` faster than PyTorch `20.21 ms`), `2.83e-36` max probability diff, exact `0.6728` Test Macro-F1.
+- **Phase 1 Field-Stress Resilience (`MobileNetV3-Large`):** Holds up under midday glare (`-0.0729` F1), canopy shadow (`-0.0622`), and 2G JPEG compression (`-0.1134`), but degrades sharply under heavy Gaussian focus blur (`r=2.0` -> `0.1433` F1).
+
+### Phase 2: Ugandan & Tanzanian Cassava Root Necrosis (`1,036` masked roots, `156` held-out test roots, 4 severity grades)
+
+| Model / Stage | Val Macro-F1 | Test Macro-F1 | Test Bal Acc | Test Accuracy | Test ECE | Notes |
+|---|---:|---:|---:|---:|---:|---|
+| Baseline: Empirical Class-Prior Floor | `0.1338` | `0.1338` | - | `36.54%` | - | Majority severity grade floor |
+| Best Classical CV (`HSV+Texture + LightGBM`) | `0.5464` | `0.4544` | - | `59.61%` | - | Handcrafted color & texture descriptors |
+| Best Frozen Probe (`Linear: densenet121`) | `0.5916` | `0.5943` | - | `64.74%` | - | Frozen ImageNet features |
+| **Best Single Backbone (`ViT: MobileViT-S Hybrid Attention`)** | **`0.7351`** | **`0.6977`** | **`69.77%`** | **`77.56%`** | **`0.0624`** | Strongest test generalization on small root set |
+| Phase 2 Val-Selected Ensemble (`Stacking Balanced Logit-OOF`) | `0.7853` | `0.6697` | - | `75.00%` | `0.0912` | Mild meta-overfitting on small 156-image val/test split |
+
+- **Phase 2 Edge ONNX FP32 (`MobileViT-S`):** `20.26 MB`, **`29.68 ms/img`** CPU latency (`2.56x` faster than PyTorch `76.02 ms`), `4.47e-07` max probability diff, exact `0.6977` Test Macro-F1.
+- **Weakly-Supervised Grad-CAM vs Ground-Truth Necrosis Mask Alignment (`80` necrotic test roots, zero pixel-mask supervision during training):** **`55.0%`** Pointing-Game peak hit rate and **`4.13x`** median inside/outside necrosis CAM saliency ratio.
+- **Phase 2 Field-Stress Resilience (`MobileViT-S` ONNX):** Baseline `0.6977` -> Glare `0.6699` (`-0.028`), Shadow `0.6943` (`-0.003`), Blur `r=2.0` `0.6937` (`-0.004`), Severe Blur `r=3.5` `0.6518` (`-0.046`), 2G JPEG `0.6828` (`-0.015`).
+
+### Cross-Organ Transfer Proof (`MobileNetV3-Large`, 10 epochs on Phase 2 Roots)
+
+| Initialization | Ep-2 Val F1 | Best Val F1 | Test Macro-F1 | Test Bal Acc | Test ECE |
+|---|---:|---:|---:|---:|---:|
+| `scratch` (random init) | `0.1392` | `0.4048` | `0.3408` | `35.15%` | `0.0849` |
+| `imagenet` (generic 1.28M ImageNet-1K) | `0.4494` | `0.5558` | `0.5546` | `55.18%` | `0.0755` |
+| **`phase1_leaf` (310/312 tensors from Ugandan Cassava Leaves)** | `0.4357` | **`0.6214`** | **`0.5878`** | **`58.51%`** | `0.1086` |
+
+- **Research Question Verdict:** **Confirmed.** Transferring Phase 1 Ugandan cassava-leaf weights to Phase 2 cassava root cross-sections beat generic ImageNet-1K pretraining by **`+0.0656` Val Macro-F1** and **`+0.0332` Test Macro-F1** (`+0.2470` over training from scratch), while weakly-supervised Grad-CAM localized true pixel-level root necrosis at `4.13x` background intensity without seeing a single pixel mask during training.
+
+## Honest Limitations & Weak Spots
+
+1. **Focus Blur Sensitivity on Field Leaves (Phase 1):** Under simulated Gaussian blur (`r=2.0`), `MobileNetV3-Large` Test Macro-F1 drops from `0.6728` to `0.1433`, meaning field apps must reject blurry photos before running inference.
+2. **Small-Sample Meta-Overfitting & Heavy-Backbone Underfitting (Phase 2):** With `724` training roots and `156` test roots, the Stacking Meta-Learner (`0.7853` Val -> `0.6697` Test) slightly trailed the single `MobileViT-S` backbone (`0.6977` Test), and `ConvNeXt-Tiny` underfit (`0.1568` Test F1) under the 10-epoch CPU budget.
+3. **INT8 Quantization Trap on Depthwise & Transformer Layers:** Dynamic INT8 degraded `MobileNetV3-Large` depthwise convolutions (`0.6728` -> `0.4693` F1), and Static QDQ INT8 degraded `MobileViT-S` LayerNorm blocks (`0.6977` -> `0.2124` F1); **FP32 ONNX** (`4.00 ms` on Phase 1, `29.68 ms` on Phase 2) is the verified edge artifact.
+4. **Geographic & Crop Scope:** Both phases cover East African cassava (Uganda / Tanzania) only; predictions are not validated on other crops, other regions, or non-cassava lookalike stress symptoms, and do not constitute agronomic or phytosanitary advice.

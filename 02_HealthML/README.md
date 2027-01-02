@@ -13,12 +13,24 @@
 
 ---
 
-## 2. Environment setup
+## 2. Environment setup & quickstart
+
+Requires `uv` and **Python `3.15`**:
 
 ```bash
 cd 02_HealthML
-uv venv
-uv pip install -r requirements.txt
+
+# 1. Create Python 3.15 virtual environment and install dependencies
+uv venv --python 3.15 .venv
+uv pip install --python .venv/bin/python -r requirements.txt
+
+# 2. Verify pipeline execution plan (--dry-run modifies zero files)
+HEALTH_PHASE=1 .venv/bin/python scripts/run_pipeline.py --dry-run
+HEALTH_PHASE=2 .venv/bin/python scripts/run_pipeline.py --dry-run
+
+# 3. Run Phase 1 (70k clinical exam) and Phase 2 (253k CDC survey) in one command
+HEALTH_PHASE=1 .venv/bin/python scripts/run_pipeline.py
+HEALTH_PHASE=2 .venv/bin/python scripts/run_pipeline.py
 ```
 
 Switching between **Phase 1** (`70k` clinical exam) and **Phase 2** (`253k` CDC indicators) is controlled in one place at line 28 of `scripts/config.py` (`ACTIVE_PHASE = os.getenv("HEALTH_PHASE", "1")`), or by prefixing any command with `HEALTH_PHASE=2`. Every output dataset, `.joblib` model, report, log, and visualization folder (`visualizations/phase1/`, `visualizations/phase2/`, `visualizations/cross_phase/`) is phase-scoped so phases never overwrite one another.

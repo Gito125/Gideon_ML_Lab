@@ -16,12 +16,26 @@
 
 ---
 
-## 2. Environment setup
+## 2. Environment setup & quickstart
+
+Requires `uv` and **Python `3.15`**:
 
 ```bash
 cd 03_ShopML
-uv venv
-uv pip install -r requirements.txt
+
+# 1. Create Python 3.15 virtual environment and install dependencies
+uv venv --python 3.15 .venv
+uv pip install --python .venv/bin/python -r requirements.txt
+
+# 2. Verify pipeline execution plan (--dry-run modifies zero files)
+SHOP_PHASE=1 .venv/bin/python scripts/run_pipeline.py --dry-run
+SHOP_PHASE=2 .venv/bin/python scripts/run_pipeline.py --dry-run
+SHOP_PHASE=3 .venv/bin/python scripts/run_pipeline.py --dry-run
+
+# 3. Run Phase 1 (Online Retail II), Phase 2 (Beauty), and Phase 3 (Appliances)
+SHOP_PHASE=1 .venv/bin/python scripts/run_pipeline.py
+SHOP_PHASE=2 .venv/bin/python scripts/run_pipeline.py
+SHOP_PHASE=3 .venv/bin/python scripts/run_pipeline.py
 ```
 
 Switching between **Phase 1** (`1.07M` UCI Online Retail II baskets), **Phase 2** (`701k` UCSD Amazon 2023 `All_Beauty`), and **Phase 3** (`2.13M` UCSD Amazon 2023 `Appliances`, `2019-2023` 5-year window) is controlled in one place at line 29 of `scripts/config.py` (`ACTIVE_PHASE = os.getenv("SHOP_PHASE", "3")`), or by prefixing any command with `SHOP_PHASE=1`, `SHOP_PHASE=2`, or `SHOP_PHASE=3`. Every processed Parquet dataset, `.joblib` model bundle, log file, generated report, and visualization directory (`visualizations/phase1/`, `visualizations/phase2/`, `visualizations/phase3/`, `visualizations/cross_phase/`) is phase-scoped so phases never overwrite one another.

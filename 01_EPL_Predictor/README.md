@@ -57,10 +57,24 @@ Football is strictly time-ordered-**never randomly shuffle matches across time**
 
 ## 4. Environment Setup & End-to-End Execution Order
 
+Requires `uv` and **Python `3.15`** (matching the pinned `.venv` used to train the models):
+
 ```bash
 cd 01_EPL_Predictor
-uv venv
-uv pip install -r requirements.txt
+
+# 1. Create Python 3.15 virtual environment and install dependencies
+uv venv --python 3.15 .venv
+uv pip install --python .venv/bin/python -r requirements.txt
+
+# 2. Verify pipeline execution plan (--dry-run modifies zero files)
+EPL_PHASE=1 .venv/bin/python scripts/run_pipeline.py --dry-run
+EPL_PHASE=2 .venv/bin/python scripts/run_pipeline.py --dry-run
+EPL_PHASE=3 .venv/bin/python scripts/run_pipeline.py --dry-run
+
+# 3. Run any phase end-to-end in one command (5, 10, or 20 seasons)
+EPL_PHASE=1 .venv/bin/python scripts/run_pipeline.py
+EPL_PHASE=2 .venv/bin/python scripts/run_pipeline.py
+EPL_PHASE=3 .venv/bin/python scripts/run_pipeline.py
 ```
 
 ### Step 1: Data Processing (`data/raw/` → `data/processed/matches_clean.parquet`)

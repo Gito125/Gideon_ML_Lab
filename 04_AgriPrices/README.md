@@ -26,22 +26,32 @@
 10. **Neural Forecasters (`neural_forecasters/`):** Compact MLP (64-32, ReLU) & Deep MLP (128-64-32, Tanh).
 11. **Multi-Family Ensembles (`ensemble/`):** Equal-Weight Blend, Optimal Non-Negative Weighted Blend, Ridge Meta-Stacker, Huber Meta-Stacker + Split-Conformal 80% / 90% Price Intervals.
 
-## How to Run (Step-by-Step or Full Pipeline)
+## Setup & Execution (Step-by-Step or Full Pipeline)
 
-All commands run from `04_AgriPrices/` using the pinned Python `3.15.3` `.venv`:
+Requires `uv` and **Python `3.15`**:
 
 ```bash
 cd 04_AgriPrices
 
-# Option A: Run the complete Phase 1 (Uganda) pipeline in one command
-AGRI_PHASE=1 AGRI_HORIZON=1 .venv/bin/python scripts/run_pipeline.py
+# 1. Create Python 3.15 virtual environment and install pinned dependencies
+uv venv --python 3.15 .venv
+uv pip install --python .venv/bin/python -r requirements.txt
 
-# Option B: Run Phase 2 (East Africa) + automatic Cross-Phase Comparison
-AGRI_PHASE=2 AGRI_HORIZON=1 .venv/bin/python scripts/run_pipeline.py
+# 2. Verify pipeline execution plan (--dry-run modifies zero files)
+AGRI_PHASE=1 AGRI_HORIZON=1 .venv/bin/python scripts/run_pipeline.py --dry-run
+AGRI_PHASE=2 AGRI_HORIZON=1 .venv/bin/python scripts/run_pipeline.py --dry-run
 
-# Also test 3-month planning horizon
+# 3. Run Phase 1 (Uganda Multi-Market Core: h=6, h=3, h=1 + horizon decay report)
+AGRI_PHASE=1 AGRI_HORIZON=6 .venv/bin/python scripts/run_pipeline.py
 AGRI_PHASE=1 AGRI_HORIZON=3 .venv/bin/python scripts/run_pipeline.py --skip-download
+AGRI_PHASE=1 AGRI_HORIZON=1 .venv/bin/python scripts/run_pipeline.py --skip-download
+AGRI_PHASE=1 .venv/bin/python scripts/forecasting/horizon_comparison.py
+
+# 4. Run Phase 2 (East Africa Cross-Border Expansion + Cross-Phase Uganda Overlap)
+AGRI_PHASE=2 AGRI_HORIZON=6 .venv/bin/python scripts/run_pipeline.py
 AGRI_PHASE=2 AGRI_HORIZON=3 .venv/bin/python scripts/run_pipeline.py --skip-download
+AGRI_PHASE=2 AGRI_HORIZON=1 .venv/bin/python scripts/run_pipeline.py --skip-download
+AGRI_PHASE=2 .venv/bin/python scripts/forecasting/horizon_comparison.py
 ```
 
 Or run each script individually to inspect every Rich CLI table step-by-step:
