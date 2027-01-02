@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DossierShell } from "../../../components/DossierShell";
+import { ModelLimitationsBlock, ResearchBriefCard } from "../../../components/ResearchBriefBlock";
 import {
   CrossPhaseSection,
   FeatureImportanceSection,
@@ -58,6 +59,9 @@ export default function FootballDocumentationPage() {
           </p>
         </section>
 
+        {/* Research brief */}
+        <ResearchBriefCard research={summary.research} />
+
         {/* Model Card */}
         <section className="space-y-3">
           <h2 className="type-label-lg text-ink">Model card</h2>
@@ -108,6 +112,9 @@ export default function FootballDocumentationPage() {
             ))}
           </dl>
         </section>
+
+        {/* Model limitations */}
+        <ModelLimitationsBlock limitations={summary.research.limitations} />
 
         {/* Weak spots stated openly */}
         <section className="space-y-2 border border-ink p-3">

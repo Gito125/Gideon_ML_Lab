@@ -1,0 +1,45 @@
+{
+  "generated_at_utc": "2027-01-02T11:00:00+00:00",
+  "projects": [
+    {
+      "case_code": "CASE 04",
+      "slug": "04_AgriPrices",
+      "title": "EAST AFRICAN AGRICULTURAL PRICE FORECASTING",
+      "tag": "MULTI-SERIES FORECASTING",
+      "github_url": "https://github.com/Gito125/Gideon_ML_Lab/tree/main/04_AgriPrices",
+      "headline_metric": "Uganda h=1m MASE 0.6145 (+47.2% vs SNaive) | East Africa h=1m MASE 1.6537 (+52.1% vs SNaive)",
+      "dataset_scope": "WFP HDX monthly market prices (Uganda 43 markets; East Africa 5 countries, 574 markets, 2000-2026)",
+      "research": {
+        "problem": "Staple food prices across Ugandan and East African markets swing sharply with harvest cycles, transport bottlenecks, and supply or FX shocks, leaving farmers, traders, and food-security planners without calibrated multi-month forecasts.",
+        "research_question": "Does a global multi-series regression ensemble trained across East African markets outperform per-market statistical and linear forecasters at 1- and 3-month horizons, and does pooling cross-border markets improve accuracy over single-country modeling?",
+        "test_finding": "Confirmed at 1-month and 3-month horizons. Global ensembles beat Seasonal Naive by +47.2% in Uganda (0.6145 MASE, 12.21% sMAPE) and +52.1% across East Africa (1.6537 MASE, 7.99% sMAPE), outperforming per-series statistical and linear forecasters. On the exact 5,106-row Uganda test overlap at h=1m, the regional model ties the Uganda-only model (0.6178 vs 0.6145 MASE) while serving all 5 countries and unlocking +30.8% gains at h=6m where Uganda-only data plateaued (-2.6%).",
+        "limitations": [
+          "Uses historical market prices and spatial spreads only, without rainfall, NDVI satellite vegetation, fuel, or FX feeds to foresee unannounced droughts or border closures.",
+          "Best single gradient-boosted trees (LightGBM L1 at 0.6134 in Uganda; Quantile HistGBDT at 1.6418 in East Africa) tie the validation-selected ensembles on Test MASE.",
+          "Uganda 2025-2026 conformal intervals slightly under-cover (72.9% vs 80% target) under higher volatility, whereas the East Africa regional model hits 82.3% / 90.5%.",
+          "Uganda-only 6-month forecasts plateau against Seasonal Naive (-2.6%), showing the practical horizon limit without exogenous climate signals or cross-border pooling."
+        ]
+      }
+    },
+    {
+      "case_code": "CASE 05",
+      "slug": "05_CropDisease",
+      "title": "UGANDAN CASSAVA LEAF & ROOT DISEASE DIAGNOSTICS",
+      "tag": "COMPUTER VISION + ONNX",
+      "github_url": "https://github.com/Gito125/Gideon_ML_Lab/tree/main/05_CropDisease",
+      "headline_metric": "Leaf Macro-F1 0.6785 (4.00 ms ONNX) | Root Macro-F1 0.6977 | Leaf->Root Transfer 0.5878 vs 0.5546 ImageNet",
+      "dataset_scope": "Makerere AI Lab / NaCRRI Ugandan Cassava Leaves (21,397 photos, 5 classes) + Uganda & Tanzania Masked Cassava Roots (1,036 photos, 4 grades)",
+      "research": {
+        "problem": "Viral and bacterial cassava leaf diseases (CMD, CBSD, CGM, CBB) and root necrosis destroy East African harvests while smallholder smartphone photos suffer from harsh glare, clutter, focus blur, and 12.1:1 class imbalance.",
+        "research_question": "Can a calibrated, CPU-deployable deep vision pipeline outperform classical computer vision on real Ugandan smartphone photos of leaves and root cross-sections, and does transferring cassava-leaf weights improve root necrosis diagnosis over generic ImageNet pretraining?",
+        "test_finding": "Confirmed. On 3,210 held-out Ugandan leaf photos, the calibrated stacking ensemble reaches 0.6785 Test Macro-F1 (80.03% Acc, 4.00 ms/img FP32 ONNX on MobileNetV3-Large) vs 0.4213 Classical CV. On 156 held-out masked root cross-sections, MobileViT-S reaches 0.6977 Test Macro-F1 (77.56% Acc) and weakly-supervised Grad-CAM localizes true necrotic pixels at 4.13x background intensity without pixel-mask supervision. Transferring 310/312 cassava-leaf tensors to roots beats ImageNet (0.5878 vs 0.5546 Test F1) and random init (0.3408).",
+        "limitations": [
+          "Focus blur sensitivity on field leaves: simulated Gaussian blur (r=2.0) drops MobileNetV3-Large leaf Macro-F1 from 0.6728 to 0.1433, so field apps must reject blurry photos before inference.",
+          "Small-sample meta-overfitting on roots: with 724 training and 156 test roots, the validation-selected stacking ensemble (0.6697 Test F1) trails the single MobileViT-S backbone (0.6977), and ConvNeXt-Tiny underfits (0.1568).",
+          "INT8 quantization degrades depthwise CNN and Vision Transformer layers (MobileNetV3 Dynamic INT8 drops to 0.4693; MobileViT-S Static INT8 drops to 0.2124), making FP32 ONNX the verified edge artifact.",
+          "Validated on East African cassava (Uganda and Tanzania) only; not validated on other crops or regions, and not agronomic or phytosanitary advice."
+        ]
+      }
+    }
+  ]
+}

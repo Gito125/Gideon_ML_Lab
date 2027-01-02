@@ -3,6 +3,7 @@ import path from "node:path";
 import { DossierShell } from "../../../components/DossierShell";
 import { HealthCharts } from "../../../components/HealthCharts";
 import { HealthMedicalNotice } from "../../../components/HealthMedicalNotice";
+import { ModelLimitationsBlock, ResearchBriefCard } from "../../../components/ResearchBriefBlock";
 import type {
   HealthLearningCurveChart,
   HealthModelComparisonChart,
@@ -52,6 +53,9 @@ export default function HealthDocumentationPage() {
           </p>
         </section>
 
+        {/* Research brief */}
+        <ResearchBriefCard research={summary.research} />
+
         {/* Model card */}
         <section className="space-y-3">
           <h2 className="type-label-lg text-ink">Model card</h2>
@@ -94,6 +98,9 @@ export default function HealthDocumentationPage() {
             ))}
           </dl>
         </section>
+
+        {/* Model limitations */}
+        <ModelLimitationsBlock limitations={summary.research.limitations} />
 
         {/* Weak spots stated openly */}
         <section className="space-y-2 border border-ink p-3">

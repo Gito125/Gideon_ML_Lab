@@ -1,5 +1,11 @@
 # 01: EPL Predictor
 
+## Problem, Research Question & Test Finding
+
+- **Problem:** Predicting Premier League match outcomes and full-season league standings before kick-off is difficult because football is low-scoring, noisy, and non-stationary, while raw accuracy rewards ignoring draws.
+- **Research Question:** *Can a strictly pre-match calibrated ensemble trained on 20 seasons of match history (`7,600` matches, `147` leakage-checked features, excluding bookmaker odds as inputs) approach bookmaker market calibration and accurately simulate the full 380-match league table?*
+- **Test Finding (Locked `2025-26` Test, `380` matches):** **Partially confirmed.** `Ensemble: Stacking (Time-OOF)` achieves `Log Loss = 1.0256`, `3-class Brier = 0.6171`, `Macro ECE = 0.0394`, and `10,000`-run Monte Carlo league-table `MAE = 6.33 pts` (Spearman `0.803`) vs. Development-Prior floor (`Log Loss = 1.0820`, `Brier = 0.6551`), coming close to Bookmaker Odds (`Log Loss = 1.0153`, `Brier = 0.6100`) without using odds as features.
+
 ## 1. Project Overview
 
 EPL Predictor is an educational football-analytics project built around two connected tasks:
@@ -289,3 +295,12 @@ uv run python scripts/simulation/predict_fixtures.py --fixtures-csv upcoming.csv
 - Key features include turning past match stats into pre-match Elo-strengths (seeded from Championship tables for new teams), rolling form (goals, shots, shots on target), attack/defence and home/away. No data from the actual game is allowed (data-leakage).
 - Models & hyper-parameters: Simple baselines (always choose H, historical priors, Elo’s only, bookies odds). Then 7 classifiers (Logistic regression, KNN, SVM, DT, RF, GBM, XGBoost) and 3 ensembles. Hyper-parameters (tree depth, regularisation, num neighbours) are set via the validation to avoid over-fitting.
 - **How we grade models:** We focus on **probability quality** (`Log Loss` and `Brier Score`), not just raw accuracy, because a confident wrong prediction should be penalized more than a cautious one, and the season simulator relies on honest probabilities.
+
+---
+
+## 9. Honest Limitations & Weak Spots
+
+1. **Close to the bookmaker market, does not beat it:** Closing bookmaker odds achieve `Log Loss = 1.0153` and `Brier = 0.6100` on `2025-26` vs. `1.0256` / `0.6171` for the champion ensemble, because bookmakers price live team news that historical match stats do not see.
+2. **Trivial prior calibration floor:** The constant development-prior baseline achieves a lower `Macro ECE` (`0.0199`) than the champion (`0.0394`) despite poor discrimination (`Log Loss = 1.0820`), so calibration must always be read alongside proper scoring rules.
+3. **Missing live pre-match context:** The feature pipeline has no injury lists, starting XI lineups, transfer-window signings, managerial changes, or weather feeds; newly promoted clubs rely on Championship priors until early Premier League matches accumulate.
+4. **Live simulator vs. locked test refit:** Locked test metrics refit finalists on train + validation (`2006-07` to `2024-25`), while the live local simulator loads saved train-only base artifacts (max probability difference `0.0543` on `2025-26`). Not intended for real-money wagering.

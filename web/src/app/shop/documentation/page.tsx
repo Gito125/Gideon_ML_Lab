@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { DossierShell } from "../../../components/DossierShell";
+import { ModelLimitationsBlock, ResearchBriefCard } from "../../../components/ResearchBriefBlock";
 import { ShopCharts } from "../../../components/ShopCharts";
 import type {
   ShopColdStartChart,
@@ -51,6 +52,9 @@ export default function ShopDocumentationPage() {
           </p>
         </section>
 
+        {/* Research brief */}
+        <ResearchBriefCard research={summary.research} />
+
         {/* Model card */}
         <section className="space-y-3">
           <h2 className="type-label-lg text-ink">Model card</h2>
@@ -92,6 +96,9 @@ export default function ShopDocumentationPage() {
             ))}
           </dl>
         </section>
+
+        {/* Model limitations */}
+        <ModelLimitationsBlock limitations={summary.research.limitations} />
 
         {/* Calibration decision recorded + weak spots */}
         <section className="space-y-2 border border-ink p-3">

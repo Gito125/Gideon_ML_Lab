@@ -3,6 +3,7 @@ import path from "node:path";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DossierShell } from "../../components/DossierShell";
+import { ResearchBriefCard } from "../../components/ResearchBriefBlock";
 import type { FootballSummaryFile } from "../../lib/types";
 
 export const metadata: Metadata = {
@@ -61,6 +62,9 @@ export default function FootballOverviewPage() {
             <p className="text-ink-muted">Over {h.n_test_matches} locked test matches</p>
           </div>
         </section>
+
+        {/* Research brief */}
+        <ResearchBriefCard research={data.research} />
 
         {/* What Gideon built */}
         <section className="grid grid-cols-1 md:grid-cols-2 gap-6 border-t border-ink pt-4">

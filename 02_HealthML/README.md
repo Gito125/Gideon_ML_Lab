@@ -1,5 +1,11 @@
 # 02: HealthML (Cardiovascular Risk Screening & Calibration Benchmark)
 
+## Problem, Research Question & Test Finding
+
+- **Problem:** Public cardiovascular risk cohorts differ sharply in measurement quality and disease prevalence (`~49.5%` clinical exams vs. `~10.3%` population surveys), causing standard accuracy metrics and single global cutoffs to fail silently across demographic groups.
+- **Research Question:** *Can calibrated tabular ensembles maintain strong discrimination (`ROC-AUC`, `Brier`, `ECE`) and `~90%` screening sensitivity across both a balanced clinical cohort (`70k`) and an imbalanced population survey (`253k`), and how do error rates shift across sex and age subgroups?*
+- **Test Finding (Locked Test Splits):** **Confirmed with clear caveats.** Clinic exam `Stacking (Logit-OOF)` achieves `ROC-AUC = 0.8001`, `Brier = 0.1808`, `ECE = 0.0108` (`90.5%` sensitivity at `26.5%` cutoff vs. `0.2500` prior Brier). Health survey `Optimal Weighted (OOF)` achieves `ROC-AUC = 0.8383`, `Brier = 0.0764`, `ECE = 0.0008` (`89.9%` sensitivity at `6.0%` cutoff vs. `0.0927` prior Brier).
+
 ## 1. Project overview
 
 `02_HealthML` is an educational machine-learning benchmark studying calibrated cardiovascular risk screening, high-sensitivity decision thresholds, sample-size scaling, counterfactual risk analysis, and demographic fairness across two distinct public cohorts:
@@ -187,3 +193,12 @@ uv run python scripts/screening/what_if_simulator.py --patient-id P1-000012 \
 - **Key features:** Raw measurements (height, weight, blood pressure, cholesterol, glucose, age, lifestyle habits) are transformed into clean domain features such as BMI, pulse pressure, mean arterial pressure, and combined cardiometabolic risk counts. Duplicates are removed before splitting so identical profiles cannot leak between Train and Test.
 - **Models & hyperparameters:** We benchmark 3 simple baselines against 7 classifiers (Logistic Regression, KNN, SVM, Decision Tree, Random Forest, Gradient Boosting, XGBoost) and 3 out-of-fold ensembles. Hyperparameters (tree depth, learning rate, `C`, neighbor count `k`) are tuned on Training/Validation folds before touching the locked 20% Test set.
 - **Calibration, thresholds & fairness:** Raw model scores are calibrated so a predicted "30% risk" actually matches ~30% historical frequency. Because missing a high-risk case is costly in screening, we tune the decision cutoff to reach `>=90%` sensitivity, then audit error rates across sex and age groups and run "What-If" feature simulations to see how predicted risk shifts when modifiable inputs change.
+
+---
+
+## 8. Honest Limitations & Weak Spots
+
+1. **Ensembles tie single `XGBoost` on held-out test:** Clinic exam Stacking (`0.8001` ROC-AUC) ties single `XGBoost` (`0.8003`), and Health survey Optimal Weighted (`0.8383`) ties single `XGBoost` (`0.8388`), meaning ensembling adds stability rather than a large test-AUC jump.
+2. **Cohorts are not directly comparable:** Clinic exam (`49.5%` prevalence, measured vitals) and CDC survey (`10.3%` prevalence, self-reported indicators) have different base rates and feature schemas; higher survey `ROC-AUC` or lower `Brier` does not imply a superior clinical model.
+3. **Age-group sensitivity disparity under a global cutoff:** Under a single `~90%` overall sensitivity threshold, patients under `45` experience much lower sensitivity (`66.2%` clinic, `41.1%` survey) due to lower baseline disease prevalence.
+4. **Non-additive observational counterfactuals (not medical advice):** Because the model uses interaction terms (`BMI x systolic BP`, `age x systolic BP`, metabolic risk count), single-factor what-if changes do not add linearly and reflect observational correlations only, never causal clinical advice.

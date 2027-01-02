@@ -1,3 +1,26 @@
+export interface ResearchBrief {
+  problem: string;
+  research_question: string;
+  test_finding: string;
+  limitations: string[];
+}
+
+export interface AgriResearchProject {
+  case_code: string;
+  slug: string;
+  title: string;
+  tag: string;
+  github_url: string;
+  headline_metric: string;
+  dataset_scope: string;
+  research: ResearchBrief;
+}
+
+export interface AgriResearchFile {
+  generated_at_utc: string;
+  projects: AgriResearchProject[];
+}
+
 export interface ExportMeta {
   project: string;
   model_name: string;
@@ -92,6 +115,7 @@ export interface FootballSummaryFile {
     form_pts5: number;
   }>;
   cutoff_date: string;
+  research: ResearchBrief;
   pipeline_steps: Array<{
     id: string;
     label: string;
@@ -301,6 +325,7 @@ export interface HealthSummaryFile {
     clinic: Record<string, [number, number]>;
     survey: Record<string, [number, number]>;
   };
+  research: ResearchBrief;
   pipeline_steps: Array<{
     id: string;
     label: string;
@@ -496,6 +521,7 @@ export interface ShopDatasetSummary {
 export interface ShopSummaryFile {
   meta: ExportMeta;
   datasets: Record<ShopDatasetKey, ShopDatasetSummary>;
+  research: ResearchBrief;
   pipeline_steps: Array<{ id: string; label: string; detail: string }>;
 }
 

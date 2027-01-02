@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DossierShell } from "../../components/DossierShell";
 import { HealthMedicalNotice } from "../../components/HealthMedicalNotice";
+import { ResearchBriefCard } from "../../components/ResearchBriefBlock";
 import type { HealthSummaryFile } from "../../lib/types";
 
 export const metadata: Metadata = {
@@ -78,6 +79,8 @@ export default function HealthOverviewPage() {
           These are different datasets with different inputs and base rates (~50% vs ~10%). A
           higher ROC-AUC or lower Brier on the survey does not make it a better model.
         </p>
+
+        <ResearchBriefCard research={data.research} />
 
         {/* Pipeline */}
         <section className="border-t border-ink pt-4 space-y-3">

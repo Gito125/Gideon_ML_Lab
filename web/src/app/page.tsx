@@ -3,7 +3,13 @@ import path from "node:path";
 import Link from "next/link";
 import { DossierShell } from "../components/DossierShell";
 import { DotField } from "../components/DotField";
-import type { FootballSummaryFile, HealthSummaryFile, ShopSummaryFile } from "../lib/types";
+import { ModelLimitationsBlock, ResearchBriefCard } from "../components/ResearchBriefBlock";
+import type {
+  AgriResearchFile,
+  FootballSummaryFile,
+  HealthSummaryFile,
+  ShopSummaryFile,
+} from "../lib/types";
 
 function readJson<T>(relPath: string): T {
   const p = path.join(process.cwd(), "public/data", relPath);
@@ -14,6 +20,7 @@ export default function HomePage() {
   const fb = readJson<FootballSummaryFile>("football/summary.json");
   const hl = readJson<HealthSummaryFile>("health/summary.json");
   const sh = readJson<ShopSummaryFile>("shop/summary.json");
+  const agri = readJson<AgriResearchFile>("agri_research.json");
 
   return (
     <DossierShell>
@@ -282,6 +289,54 @@ export default function HomePage() {
             </div>
           </div>
         </article>
+
+        {/* Cases 04 & 05: African Agriculture Research Expansion */}
+        <section className="border-t-2 border-ink pt-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink pb-2">
+            <h2 className="type-label-lg text-ink">
+              AFRICAN AGRICULTURE EXPANSION / CASES 04 AND 05
+            </h2>
+            <span className="type-label-sm text-ink-muted">
+              CLI PIPELINES &amp; VERIFIED TEST REPORTS
+            </span>
+          </div>
+
+          {agri.projects.map((proj) => (
+            <article key={proj.slug} className="border border-ink p-4 space-y-4 bg-paper">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ink/40 pb-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="bg-ink text-paper px-2 py-0.5 type-label-sm">
+                    {proj.case_code}
+                  </span>
+                  <span className="type-label-lg text-ink">{proj.title}</span>
+                </div>
+                <span className="type-label-sm text-ink-muted border border-ink px-2 py-0.5">
+                  {proj.tag}
+                </span>
+              </div>
+
+              <div className="border border-ink p-3 bg-paper space-y-1">
+                <p className="type-label-sm text-ink-muted">LOCKED TEST HEADLINE</p>
+                <p className="type-label-md text-ink">{proj.headline_metric}</p>
+                <p className="text-ink-muted">{proj.dataset_scope}</p>
+              </div>
+
+              <ResearchBriefCard research={proj.research} />
+              <ModelLimitationsBlock limitations={proj.research.limitations} />
+
+              <div className="pt-1">
+                <a
+                  href={proj.github_url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="min-h-[44px] px-4 bg-paper text-ink type-label-md inline-flex items-center justify-center border border-ink hover:bg-ink/10"
+                >
+                  Open {proj.slug} repository
+                </a>
+              </div>
+            </article>
+          ))}
+        </section>
       </div>
     </DossierShell>
   );

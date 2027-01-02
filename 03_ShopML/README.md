@@ -1,5 +1,11 @@
 # 03: ShopML (E-Commerce Product Discovery & Two-Stage Hybrid Ranking Benchmark)
 
+## Problem, Research Question & Test Finding
+
+- **Problem:** Real e-commerce catalogues are `98.4%` to `99.999%` sparse and suffer from constant new-item churn, causing popularity baselines to repeat bestsellers while pure collaborative filtering ignores zero-history cold products.
+- **Research Question:** *Does a two-stage hybrid recommender (multi-source Stage-1 retrieval with reserved content slots + out-of-time Stage-2 `XGBRanker`) outperform popularity, pure content, and pure collaborative models on strict new-item discovery (`NDCG@10`) and catalog coverage across contrasting retail sparsity regimes?*
+- **Test Finding (Locked Temporal Test Splits):** **Confirmed across all 3 marketplaces.** `Two-Stage XGBoost Hybrid LTR` beats both global popularity and the best pure baseline on Online Retail (`0.1202` vs. `0.0385` Pop / `0.0761` User-User CF, `20.8%` Cov@10), Beauty (`0.0342` vs. `0.0007` Pop / `0.0083` Trending, `23.9%` Cov@10), and Appliances (`0.0439` vs. `0.0107` Pop / `0.0289` ALS, `29.2%` Cov@10).
+
 ## 1. Project overview
 
 `03_ShopML` is an educational e-commerce recommendation and learning-to-rank benchmark studying new-item discovery, repeat-purchase behavior, catalog cold start, popularity bias, counterfactual shopping-cart re-ranking, and two-stage hybrid retrieval across three contrasting real-world online retail regimes:
@@ -198,3 +204,12 @@ uv run python scripts/recommender/cart_what_if_simulator.py --user-id CUST-12375
   - *Collaborative Filtering:* Learns purely from "who bought what" using nearest neighbors (`BM25 Item-kNN`, `User-User CF`, tuned via `top_neighbors`) and Matrix Factorization (`TruncatedSVD`, `Implicit ALS`, `Implicit BPR`, tuned via latent `factors` and `regularization`).
   - *Two-Stage `XGBoost` Hybrid LTR (Champion):* Stage 1 uses fast base models to shortlist 100 candidate products per shopper (reserving 12 seats for Content picks so cold products enter). Stage 2 uses `XGBRanker` (trained out-of-time on 24 clues like model agreement, 30-day velocity, price match, and cold-item content boost, tuned via `max_depth` and `n_estimators`) to sort the best 10 to the top.
 - **How we grade recommenders:** `NDCG@10` rewards putting true future purchases near Rank #1 (not just anywhere in Top 10); `Recall@10` and `HitRate@10` measure how many relevant items and shoppers we hit; `Catalog Coverage@10` and `Exposure Gini` check that the system surfaces diverse products instead of repeating the same 10 bestsellers to everyone.
+
+---
+
+## 8. Honest Limitations & Weak Spots
+
+1. **Low absolute discovery `NDCG@10` under extreme sparsity:** On `99.999%`-sparse marketplaces (`Beauty` `0.0342`, `Appliances` `0.0439`), absolute discovery scores remain modest; relative percentage lifts over near-zero popularity (`0.0007`) must never be presented without absolute scores.
+2. **Beauty 4-item challenge calibration fallback:** Under ultra-high sparsity on `Beauty`, validation temperature calibration did not beat uniform log loss (`1.3911` vs. `1.3863`), so the 4-item web challenge scores Beauty rounds by top-1 pick instead of Brier score.
+3. **Offline historical alignment only:** Offline Top-K metrics measure past purchase alignment without live session clickstream, price elasticity, inventory state, or randomized online A/B conversion testing.
+4. **Generic per-item explanations omitted:** Automated per-item reason strings collapsed to identical boilerplate across top-ranked items, so interactive views expose rank, category, price, and score rather than repetitive explanations.

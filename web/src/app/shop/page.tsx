@@ -3,6 +3,7 @@ import path from "node:path";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DossierShell } from "../../components/DossierShell";
+import { ResearchBriefCard } from "../../components/ResearchBriefBlock";
 import type { ShopSummaryFile } from "../../lib/types";
 
 export const metadata: Metadata = {
@@ -53,6 +54,8 @@ export default function ShopOverviewPage() {
             </div>
           ))}
         </section>
+
+        <ResearchBriefCard research={data.research} />
 
         {/* Pipeline */}
         <section className="border-t border-ink pt-4 space-y-3">

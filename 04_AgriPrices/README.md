@@ -1,9 +1,10 @@
 # 04_AgriPrices - East African Agricultural Commodity Price Forecasting
 
-## Problem & Research Question
+## Problem, Research Question & Test Finding
 
-- **Problem:** Staple food prices across Ugandan and East African markets swing sharply with harvest cycles, transport bottlenecks, and regional supply/FX shocks - leaving farmers, traders, and food-security planners without calibrated multi-month forecasts.
+- **Problem:** Staple food prices across Ugandan and East African markets swing sharply with harvest cycles, transport bottlenecks, and regional supply/FX shocks, leaving farmers, traders, and food-security planners without calibrated multi-month forecasts.
 - **Research Question:** *Does a global multi-series regression ensemble trained across East African markets outperform per-market statistical and linear forecasters at 1- and 3-month horizons, and does pooling cross-border markets (Phase 2) improve accuracy during price shocks over single-country modeling (Phase 1)?*
+- **Test Finding (Locked `2025-2026` Test Window):** **Confirmed at `h=1m` and `h=3m`, with an important `h=6m` cross-border bonus.** Global ensembles beat Seasonal Naive by `+47.2%` in Phase 1 Uganda (`0.6145` MASE, `12.21%` sMAPE) and `+52.1%` in Phase 2 East Africa (`1.6537` MASE, `7.99%` sMAPE), and beat per-series statistical and linear forecasters in both phases. On the exact `5,106`-row Uganda overlap at `h=1m`, Phase 2 pooled ties Phase 1 solo (`0.6178` vs. `0.6145` MASE) while serving all 5 countries and unlocking `+30.8%` gains at `h=6m` where Uganda-only data plateaued (`-2.6%`).
 
 ## Two-Phase Data Progression
 
@@ -98,4 +99,10 @@ All metrics below are copied directly from `reports/generated/test_finalists_sum
 
 1. **Global multi-series ML vs per-market statistical & linear models:** Confirmed. Across both phases, global multi-series ensembles beat Seasonal Naive by `+47.2%` (Phase 1) and `+52.1%` (Phase 2), and outperform both per-series statistical models (Theta/AR3-Diff) and global linear models (Huber) on Test MASE and sMAPE.
 2. **East Africa pooled (Phase 2) vs Uganda solo (Phase 1) on Uganda test rows:** Effectively a tie at `h=1m` (`0.6178` vs `0.6145` MASE; `12.33%` vs `12.21%` sMAPE), meaning one regional model serves all 5 countries (`4,336` series) without losing local Ugandan accuracy, while unlocking strong `+30.8%` gains over Seasonal Naive at `h=6m` where Uganda-only data plateaued (`-2.6%`).
-3. **Honest weak spots:** On Test MASE alone, the best single GBDT (`LightGBM L1` in Phase 1; `Median Quantile HistGBDT` in Phase 2) essentially ties the validation-selected ensemble (`0.6134` vs `0.6145`; `1.6418` vs `1.6537`), and Phase 1 conformal intervals slightly under-cover on 2025-2026 (`72.9%` vs `80%`) due to higher test volatility whereas Phase 2 hits `82.3% / 90.5%`.
+
+## Honest Limitations & Weak Spots
+
+1. **Pure price-history & spatial features only:** The pipeline uses WFP monthly market prices and cross-market spreads without exogenous rainfall, NDVI satellite vegetation, fuel-price, or exchange-rate feeds, so it cannot foresee unannounced droughts or sudden border closures before they appear in market quotes.
+2. **Best single GBDT ties the ensemble on Test MASE:** `LightGBM L1` (`0.6134`) ties the Phase 1 ensemble (`0.6145`), and `Median Quantile HistGBDT` (`1.6418`) ties the Phase 2 ensemble (`1.6537`), showing that ensembling primarily stabilizes variance across horizons rather than adding large point-accuracy jumps.
+3. **Phase 1 conformal under-coverage under `2025-2026` volatility:** Phase 1 Uganda Split-Conformal intervals cover `72.9%` (vs. `80%` target) and `84.5%` (vs. `90%` target) during higher `2025-2026` volatility, whereas Phase 2 East Africa hits `82.3% / 90.5%`.
+4. **Long-horizon decay on single-country data:** In Phase 1 Uganda alone, `h=6m` forecasts plateau against Seasonal Naive (`1.1922` vs. `1.1619`, `-2.6%`), highlighting the practical limit of 6-month forecasting without exogenous climate/macro signals or cross-border pooling.

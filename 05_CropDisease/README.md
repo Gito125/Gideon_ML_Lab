@@ -1,9 +1,10 @@
 # 05_CropDisease - Ugandan Cassava Leaf & Root Disease Diagnostics (Computer Vision)
 
-## Problem & Research Question
+## Problem, Research Question & Test Finding
 
 - **Problem:** Cassava is a staple food-security crop across Uganda and East Africa, yet viral and bacterial leaf diseases (CMD, CBSD, CGM, CBB) and subterranean root necrosis destroy harvests while smallholder smartphone photos suffer from harsh glare, clutter, focus blur, and `12.1 : 1` class imbalance.
 - **Research Question:** *Can a calibrated, CPU-deployable deep vision pipeline outperform classical computer vision and single backbones on real Ugandan smartphone imagery across both above-ground leaves (Phase 1) and harvested root cross-sections (Phase 2), and does transferring cassava-leaf weights improve or accelerate root necrosis diagnosis over generic ImageNet pretraining?*
+- **Test Finding (Live ThinkPad L480 Runs):** **Confirmed.** Phase 1 `Stacking Balanced Logit-OOF` reaches `0.6785` Test Macro-F1 (`80.03%` Acc, `4.00 ms/img` FP32 ONNX on `MobileNetV3-Large`) vs. `0.4213` Classical CV. Phase 2 `MobileViT-S` reaches `0.6977` Test Macro-F1 (`77.56%` Acc, `4.13x` weakly-supervised Grad-CAM necrosis alignment). Transferring `310/312` Phase 1 leaf tensors to Phase 2 roots beats generic ImageNet (`0.5878` vs. `0.5546` Test F1; `0.6214` vs. `0.5558` Val F1) and scratch (`0.3408`).
 
 ## Two-Phase Data Progression
 
