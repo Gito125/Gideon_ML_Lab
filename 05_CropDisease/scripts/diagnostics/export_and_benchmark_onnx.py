@@ -19,7 +19,8 @@ import numpy as np
 import onnx
 import onnxruntime as ort
 import torch
-from onnxruntime.quantization import QuantType, quantize_dynamic
+from onnxruntime.quantization import CalibrationDataReader, QuantFormat, QuantType, quantize_static
+from onnxruntime.quantization.shape_inference import quant_pre_process
 from PIL import Image
 from scipy.special import softmax
 
@@ -47,6 +48,20 @@ from scripts.utils.terminal_ui import console, get_file_logger, make_table, prin
 build_eval_transforms = importlib.import_module("scripts.feature_engineering.02_augmentations").build_eval_transforms
 
 
+class _ValidationCalibrationReader(CalibrationDataReader):
+    """Streams real Validation split images for Static QDQ INT8 activation calibration."""
+
+    def __init__(self, calib_arrays: list[np.ndarray], input_name: str = "input") -> None:
+        self._data = [{input_name: arr} for arr in calib_arrays]
+        self._iter = iter(self._data)
+
+    def get_next(self) -> dict[str, np.ndarray] | None:
+        return next(self._iter, None)
+
+    def rewind(self) -> None:
+        self._iter = iter(self._data)
+
+
 def export_and_benchmark(phase: str = ACTIVE_PHASE) -> dict[str, Any]:
     logger = get_file_logger(__name__, phase_log_stem("export_and_benchmark_onnx", phase))
     GENERATED_REPORTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -55,9 +70,12 @@ def export_and_benchmark(phase: str = ACTIVE_PHASE) -> dict[str, Any]:
     raw_model, ckpt, ckpt_path = load_best_finetuned_pytorch_model(phase=phase)
     temp = float(ckpt.get("temperature", 1.0))
     wrapped = CalibratedVisionModel(raw_model, temperature=temp).eval()
+    splits = load_vision_splits(phase)
+    tf = build_eval_transforms()
 
     fp32_path = onnx_model_path(quantized=False, phase=phase)
     int8_path = onnx_model_path(quantized=True, phase=phase)
+    preproc_path = fp32_path.with_name(fp32_path.stem + "_preproc.onnx")
     fp32_path.parent.mkdir(parents=True, exist_ok=True)
 
     # Clean up any stale external .data file before exporting
@@ -82,13 +100,31 @@ def export_and_benchmark(phase: str = ACTIVE_PHASE) -> dict[str, Any]:
     if ext_data_file.exists():
         ext_data_file.unlink()
 
-    # Dynamic INT8 quantization (with fallback notice if architecture op unsupported)
+    # Static Per-Channel QDQ INT8 quantization calibrated strictly on Validation images
     has_int8 = False
     try:
-        quantize_dynamic(str(fp32_path), str(int8_path), weight_type=QuantType.QUInt8)
+        quant_pre_process(str(fp32_path), str(preproc_path))
+        val_sample = splits.val.head(min(128, len(splits.val)))
+        calib_tensors: list[np.ndarray] = []
+        for rel_p in val_sample["cache_path"].tolist():
+            with Image.open(PROJECT_ROOT / str(rel_p)) as im:
+                calib_tensors.append(tf(im.convert("RGB")).unsqueeze(0).numpy())
+        reader = _ValidationCalibrationReader(calib_tensors, input_name="input")
+        quantize_static(
+            model_input=str(preproc_path),
+            model_output=str(int8_path),
+            calibration_data_reader=reader,
+            quant_format=QuantFormat.QDQ,
+            per_channel=True,
+            activation_type=QuantType.QUInt8,
+            weight_type=QuantType.QInt8,
+        )
         has_int8 = True
     except Exception as exc:
-        logger.warning("int8_quantization_skipped=%s", exc)
+        logger.warning("int8_static_quantization_skipped=%s", exc)
+    finally:
+        if preproc_path.exists():
+            preproc_path.unlink()
 
     sess_opts = ort.SessionOptions()
     sess_opts.intra_op_num_threads = CPU_THREADS
@@ -127,9 +163,7 @@ def export_and_benchmark(phase: str = ACTIVE_PHASE) -> dict[str, Any]:
     fp32_ms = _median_ms(lambda: sess_fp32.run(None, {"input": x1_np}))
     int8_ms = _median_ms(lambda: sess_int8.run(None, {"input": x1_np})) if sess_int8 is not None else None
 
-    # 3. Full Test-split Macro-F1 & ECE verification on ONNX FP32 (and INT8)
-    splits = load_vision_splits(phase)
-    tf = build_eval_transforms()
+    # 3. Full Test-split Macro-F1 & ECE verification on ONNX FP32 (and Static QDQ INT8)
     xs = []
     for rel_p in splits.test["cache_path"].tolist():
         with Image.open(PROJECT_ROOT / str(rel_p)) as im:
@@ -218,7 +252,7 @@ def export_and_benchmark(phase: str = ACTIVE_PHASE) -> dict[str, Any]:
     table.add_row("PyTorch FP32 (CPU)", "-", f"{pt_ms:.2f} ms", f"{fp32_m['macro_f1']:.4f}", f"{fp32_m['ece']:.4f}")
     table.add_row("ONNXRuntime FP32 (CPU)", f"{report['fp32_size_mb']:.2f}", f"{fp32_ms:.2f} ms", f"{fp32_m['macro_f1']:.4f}", f"{fp32_m['ece']:.4f}")
     if has_int8 and int8_m is not None and int8_ms is not None:
-        table.add_row("ONNXRuntime Dynamic INT8", f"{report['int8_size_mb']:.2f}", f"{int8_ms:.2f} ms", f"{int8_m['macro_f1']:.4f}", f"{int8_m['ece']:.4f}")
+        table.add_row("ONNXRuntime Static QDQ INT8", f"{report['int8_size_mb']:.2f}", f"{int8_ms:.2f} ms", f"{int8_m['macro_f1']:.4f}", f"{int8_m['ece']:.4f}")
     console.print(table)
     logger.info("onnx_benchmark=%s", report)
     return report
