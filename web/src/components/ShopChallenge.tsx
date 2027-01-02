@@ -466,7 +466,7 @@ export function ShopChallenge({
           {/* Shopper history */}
           <div className="border border-ink p-2.5 space-y-1.5">
             <p className="type-label-md text-ink">
-              {currentCase.shopper_label.toUpperCase()} — PREVIOUS PURCHASES
+              {currentCase.shopper_label.toUpperCase()} - PREVIOUS PURCHASES
             </p>
             {currentCase.history.length === 0 ? (
               <p className="type-label-sm text-ink-muted">Cold-start shopper (no prior history).</p>

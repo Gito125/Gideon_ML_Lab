@@ -123,7 +123,7 @@ export function ShopCharts({
       <section className="space-y-3 border-t border-ink pt-4">
         <div>
           <h2 className="type-label-lg text-ink">
-            1. Discovery NDCG@10 vs baselines — {LABELS[ds]} (validation)
+            1. Discovery NDCG@10 vs baselines: {LABELS[ds]} (validation)
           </h2>
           <p className="text-ink-muted">
             Absolute new-item discovery NDCG@10 (higher is better; bars start at 0).
@@ -174,7 +174,7 @@ export function ShopCharts({
       <section className="space-y-3 border-t border-ink pt-4">
         <div>
           <h2 className="type-label-lg text-ink">
-            2. Accuracy vs catalogue coverage — {LABELS[ds]}
+            2. Accuracy vs catalogue coverage: {LABELS[ds]}
           </h2>
           <p className="text-ink-muted">
             X-axis: share of catalogue recommended at least once (Coverage@10). Y-axis: Discovery
@@ -260,7 +260,7 @@ export function ShopCharts({
       <section className="space-y-3 border-t border-ink pt-4">
         <div>
           <h2 className="type-label-lg text-ink">
-            3. Cold-start shopper groups — {LABELS[ds]} (champion on test)
+            3. Cold-start shopper groups: {LABELS[ds]} (champion on test)
           </h2>
           <p className="text-ink-muted">
             Discovery NDCG@10 across shopper history tiers (higher is better; bars start at 0).
@@ -283,7 +283,7 @@ export function ShopCharts({
       <section className="space-y-3 border-t border-ink pt-4">
         <div>
           <h2 className="type-label-lg text-ink">
-            4. Popularity bias &amp; long-tail exposure — {LABELS[ds]} (test)
+            4. Popularity bias &amp; long-tail exposure: {LABELS[ds]} (test)
           </h2>
           <p className="text-ink-muted">
             Exposure Gini (0 = uniform, 1 = winner-take-all; lower is less concentrated) and
@@ -322,7 +322,7 @@ export function ShopCharts({
       <section className="space-y-3 border-t border-ink pt-4">
         <div>
           <h2 className="type-label-lg text-ink">
-            5. Learning curve — Discovery NDCG@10 vs history fraction ({LABELS[ds]})
+            5. Learning curve: Discovery NDCG@10 vs history fraction ({LABELS[ds]})
           </h2>
           <p className="text-ink-muted">
             How Discovery NDCG@10 changes as more historical interaction events are retained (20% to
@@ -355,7 +355,7 @@ export function ShopCharts({
       <section className="space-y-3 border-t border-ink pt-4">
         <div>
           <h2 className="type-label-lg text-ink">
-            6. New-item discovery vs repeat-inclusive NDCG@10 — {LABELS[ds]} (test)
+            6. New-item discovery vs repeat-inclusive NDCG@10: {LABELS[ds]} (test)
           </h2>
           <p className="text-ink-muted">
             Comparing strict new-item discovery (items the shopper has never bought before) against

@@ -278,6 +278,17 @@ def main() -> None:
             "clinic": CLINIC_RANGES,
             "survey": SURVEY_RANGES,
         },
+        "research": {
+            "problem": "Public cardiovascular risk cohorts differ sharply in measurement quality and disease prevalence (~49.5% clinical exams vs ~10.3% population surveys), causing standard accuracy metrics and single global cutoffs to fail silently across demographic groups.",
+            "research_question": "Can calibrated tabular ensembles maintain strong discrimination (ROC-AUC, Brier, ECE) and ~90% screening sensitivity across both a balanced clinical cohort (70k) and an imbalanced population survey (253k), and how do error rates shift across sex and age subgroups?",
+            "test_finding": "Confirmed with clear caveats on locked test splits. Clinic exam Stacking achieves ROC-AUC 0.8001, Brier 0.1808, and ECE 0.0108 (90.5% sensitivity at 26.5% cutoff vs 0.2500 prior Brier). Health survey Optimal Weighted achieves ROC-AUC 0.8383, Brier 0.0764, and ECE 0.0008 (89.9% sensitivity at 6.0% cutoff vs 0.0927 prior Brier).",
+            "limitations": [
+                "Ensembles tie single XGBoost on held-out test: Clinic Stacking (0.8001 ROC-AUC) ties XGBoost (0.8003), and Survey Optimal Weighted (0.8383) ties XGBoost (0.8388).",
+                "Cohorts are not directly comparable: Clinic exam (49.5% positive, measured vitals) and CDC survey (10.3% positive, self-reported indicators) have different base rates and feature schemas.",
+                "Under a single global ~90% sensitivity cutoff, younger patients (<45) experience much lower sensitivity (66.2% clinic, 41.1% survey) due to lower baseline disease prevalence.",
+                "Counterfactual what-if changes are non-additive because of interaction terms (BMI x systolic BP, age x systolic BP) and reflect observational correlations only, never medical advice.",
+            ],
+        },
         "pipeline_steps": [
             {"id": "01", "label": "Raw cohorts", "detail": "70k clinical exam (OpenML 45547) & 253k CDC BRFSS (UCI 891)"},
             {"id": "02", "label": "Clean & deduplicate", "detail": "Implausible BP/BMI bounds removed; exact duplicates dropped"},

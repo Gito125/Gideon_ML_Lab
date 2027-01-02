@@ -261,6 +261,17 @@ def export_summary(test_summary: dict[str, Any], engine: FootballEngine) -> None
         },
         "clubs": club_snapshots,
         "cutoff_date": engine.cutoff_date,
+        "research": {
+            "problem": "Predicting Premier League match outcomes and full-season league standings before kick-off is difficult because football is low-scoring, noisy, and non-stationary, while raw accuracy rewards ignoring draws.",
+            "research_question": "Can a strictly pre-match calibrated ensemble trained on 20 seasons of match history (7,600 matches, 147 leakage-checked features, excluding bookmaker odds as inputs) approach bookmaker market calibration and accurately simulate the full 380-match league table?",
+            "test_finding": "Partially confirmed on the locked 2025-26 test season (380 matches). Time-OOF Stacking achieves Log Loss 1.0256, 3-class Brier 0.6171, Macro ECE 0.0394, and 10,000-run Monte Carlo table MAE 6.33 pts (Spearman 0.803) vs the prior floor (Log Loss 1.0820), coming close to bookmaker closing odds (Log Loss 1.0153, Brier 0.6100) without using odds as features.",
+            "limitations": [
+                "Close to the bookmaker market, does not beat it: bookmakers achieve 2025-26 test Log Loss 1.0153 and Brier 0.6100 vs 1.0256 / 0.6171 for the champion ensemble.",
+                "Do not claim best calibration alone: the constant development-prior floor has lower Macro ECE (0.0199) than the champion (0.0394) despite poor discrimination (Log Loss 1.0820).",
+                "No live injury lists, starting XI lineups, transfer-window signings, managerial changes, or weather feeds; newly promoted clubs rely on Championship priors early in the season.",
+                "Locked test scores refit finalists on train + validation, while local live simulation loads saved train-only base artifacts (max probability difference 0.0543 on 2025-26). Not for real-money wagering.",
+            ],
+        },
         "pipeline_steps": [
             {"id": "01", "label": "Raw data", "detail": "OpenFootball + Football-Data (20 seasons, 7,600 matches)"},
             {"id": "02", "label": "Clean & validate", "detail": "Canonical club names, date order, missing-value checks"},

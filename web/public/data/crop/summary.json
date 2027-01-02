@@ -1,0 +1,225 @@
+{
+  "meta": {
+    "project": "05_CropDisease",
+    "model_name": "Stacking Logit-OOF (Leaf) / MobileViT-S ONNX (Root)",
+    "phase": "1 & 2",
+    "dataset_label": "Ugandan Cassava Leaves (21.4k) & Masked Roots (1,036)",
+    "git_commit": "dc68478",
+    "generated_at_utc": "2027-01-02T11:46:09.091802+00:00",
+    "source_files": [
+      "05_CropDisease/reports/generated/test_finalists_summary_phase1.json",
+      "05_CropDisease/reports/generated/test_finalists_summary_phase2.json",
+      "05_CropDisease/reports/generated/onnx_benchmark_phase1.json",
+      "05_CropDisease/reports/generated/onnx_benchmark_phase2.json",
+      "05_CropDisease/reports/generated/gradcam_audit_phase2.json",
+      "05_CropDisease/reports/generated/cross_phase_comparison.csv"
+    ]
+  },
+  "datasets": {
+    "leaf": {
+      "dataset": "leaf",
+      "label": "Ugandan cassava leaves (21,397 photos, 5 classes)",
+      "classes": [
+        {
+          "index": 0,
+          "code": "CBB",
+          "label": "Cassava Bacterial Blight (CBB)"
+        },
+        {
+          "index": 1,
+          "code": "CBSD",
+          "label": "Cassava Brown Streak Disease (CBSD)"
+        },
+        {
+          "index": 2,
+          "code": "CGM",
+          "label": "Cassava Green Mottle (CGM)"
+        },
+        {
+          "index": 3,
+          "code": "CMD",
+          "label": "Cassava Mosaic Disease (CMD)"
+        },
+        {
+          "index": 4,
+          "code": "Healthy",
+          "label": "Healthy"
+        }
+      ],
+      "n_train": 14977,
+      "n_val": 3210,
+      "n_test": 3210,
+      "headline_model_name": "Ensemble: Stacking (Balanced Logit-OOF)",
+      "test_macro_f1": 0.67846,
+      "test_balanced_accuracy": 0.70774,
+      "test_accuracy": 0.80031,
+      "test_brier": 0.28384,
+      "test_ece": 0.03281,
+      "ensemble_name": "Ensemble: Stacking (Balanced Logit-OOF)",
+      "ensemble_val_macro_f1": 0.69678,
+      "ensemble_test_macro_f1": 0.67846,
+      "best_backbone_name": "CNN: MobileNetV3-Large",
+      "best_backbone_test_macro_f1": 0.67284,
+      "best_probe_name": "Probe (MLP-256): convnext_tiny",
+      "best_probe_test_macro_f1": 0.66993,
+      "best_classical_name": "Classical CV: HSV+Texture + XGBoost",
+      "best_classical_test_macro_f1": 0.42129,
+      "prior_floor_macro_f1": 0.15231,
+      "prior_floor_accuracy": 0.61495,
+      "onnx": {
+        "backbone_name": "CNN: MobileNetV3-Large",
+        "fp32_size_mb": 16.41,
+        "fp32_ms": 7.15,
+        "pytorch_ms": 34.17,
+        "speedup": 4.78,
+        "fp32_macro_f1": 0.67284,
+        "int8_size_mb": 4.43,
+        "int8_ms": 11.07,
+        "int8_macro_f1": 0.57131
+      }
+    },
+    "root": {
+      "dataset": "root",
+      "label": "Cassava root cross-sections (1,036 masked photos, 4 grades)",
+      "classes": [
+        {
+          "index": 0,
+          "code": "Healthy",
+          "label": "Healthy / Trace (<1% necrosis)"
+        },
+        {
+          "index": 1,
+          "code": "Mild",
+          "label": "Mild Necrosis (1-5% root area)"
+        },
+        {
+          "index": 2,
+          "code": "Moderate",
+          "label": "Moderate Necrosis (5-15% root area)"
+        },
+        {
+          "index": 3,
+          "code": "Severe",
+          "label": "Severe Necrosis (>=15% root area)"
+        }
+      ],
+      "n_train": 724,
+      "n_val": 156,
+      "n_test": 156,
+      "headline_model_name": "ViT: MobileViT-S (Hybrid Attention)",
+      "test_macro_f1": 0.69769,
+      "test_balanced_accuracy": 0.69773,
+      "test_accuracy": 0.77564,
+      "test_brier": 0.32983,
+      "test_ece": 0.06237,
+      "ensemble_name": "Ensemble: Stacking (Balanced Logit-OOF)",
+      "ensemble_val_macro_f1": 0.78527,
+      "ensemble_test_macro_f1": 0.66969,
+      "best_backbone_name": "ViT: MobileViT-S (Hybrid Attention)",
+      "best_backbone_test_macro_f1": 0.69769,
+      "best_probe_name": "Probe (Linear): densenet121",
+      "best_probe_test_macro_f1": 0.5943,
+      "best_classical_name": "Classical CV: HSV+Texture + LightGBM",
+      "best_classical_test_macro_f1": 0.45439,
+      "prior_floor_macro_f1": 0.1338,
+      "prior_floor_accuracy": 0.36538,
+      "onnx": {
+        "backbone_name": "ViT: MobileViT-S (Hybrid Attention)",
+        "fp32_size_mb": 20.26,
+        "fp32_ms": 29.68,
+        "pytorch_ms": 76.02,
+        "speedup": 2.56,
+        "fp32_macro_f1": 0.69769,
+        "int8_size_mb": 5.17,
+        "int8_ms": 40.14,
+        "int8_macro_f1": 0.21242
+      }
+    }
+  },
+  "gradcam_mask_audit": {
+    "n_necrotic_roots": 80,
+    "pointing_game_hit_rate_pct": 55.0,
+    "median_cam_ratio": 4.126
+  },
+  "cross_organ_transfer": [
+    {
+      "init_mode": "scratch",
+      "label": "Random scratch initialization",
+      "ep2_val_f1": 0.1392,
+      "best_val_f1": 0.4048,
+      "test_macro_f1": 0.3408,
+      "test_bal_acc": 0.3515,
+      "test_accuracy": 0.4103,
+      "test_ece": 0.0849
+    },
+    {
+      "init_mode": "imagenet",
+      "label": "ImageNet-1K pretraining (1.28M generic photos)",
+      "ep2_val_f1": 0.4494,
+      "best_val_f1": 0.5558,
+      "test_macro_f1": 0.5546,
+      "test_bal_acc": 0.5518,
+      "test_accuracy": 0.6539,
+      "test_ece": 0.0755
+    },
+    {
+      "init_mode": "phase1_leaf",
+      "label": "Ugandan Cassava-Leaf transfer (310/312 tensors)",
+      "ep2_val_f1": 0.4357,
+      "best_val_f1": 0.6214,
+      "test_macro_f1": 0.5878,
+      "test_bal_acc": 0.5851,
+      "test_accuracy": 0.6923,
+      "test_ece": 0.1086
+    }
+  ],
+  "attribution": "Imagery courtesy of Makerere University AI Lab, NaCRRI Uganda, and TARI Tanzania (CC BY 4.0, DOI 10.17632/gvp7vshvnh).",
+  "research": {
+    "problem": "Viral and bacterial cassava leaf diseases (CMD, CBSD, CGM, CBB) and root necrosis destroy East African harvests while smallholder smartphone photos suffer from harsh glare, clutter, focus blur, and 12.1:1 class imbalance.",
+    "research_question": "Can a calibrated, CPU-deployable deep vision pipeline outperform classical computer vision on real Ugandan smartphone photos of leaves and root cross-sections, and does transferring cassava-leaf weights improve root necrosis diagnosis over generic ImageNet pretraining?",
+    "test_finding": "Confirmed. On 3,210 held-out Ugandan leaf photos, the calibrated stacking ensemble reaches 0.6785 Test Macro-F1 (80.03% Acc, 7.15 ms/img FP32 ONNX on MobileNetV3-Large) vs 0.4213 Classical CV. On 156 held-out masked root cross-sections, MobileViT-S reaches 0.6977 Test Macro-F1 (77.56% Acc, 29.68 ms/img ONNX) and weakly-supervised Grad-CAM localizes true necrotic pixels at 4.13x background intensity without pixel-mask supervision. Transferring 310/312 cassava-leaf tensors to roots beats ImageNet (0.5878 vs 0.5546 Test F1) and random init (0.3408).",
+    "limitations": [
+      "Focus blur sensitivity on field leaves: simulated Gaussian blur (r=2.0) drops MobileNetV3-Large leaf Macro-F1 from 0.6728 to 0.1433, so field apps must reject blurry photos before inference.",
+      "Small-sample meta-overfitting on roots: with 724 training and 156 test roots, the validation-selected stacking ensemble (0.6697 Test F1) trails the single MobileViT-S backbone (0.6977), and ConvNeXt-Tiny underfits (0.1568).",
+      "INT8 quantization degrades depthwise CNN and Vision Transformer layers (MobileNetV3 Static INT8 drops to 0.5713; MobileViT-S Static INT8 drops to 0.2124), making FP32 ONNX the verified edge artifact.",
+      "Validated on East African cassava (Uganda and Tanzania) only; not validated on other crops or regions, and not agronomic or phytosanitary advice."
+    ]
+  },
+  "pipeline_steps": [
+    {
+      "id": "01",
+      "label": "Field imagery",
+      "detail": "21,397 Ugandan cassava leaf photos + 1,036 pixel-masked root cross-sections"
+    },
+    {
+      "id": "02",
+      "label": "pHash dedup",
+      "detail": "EXIF orientation fix, 64-bit perceptual-hash cluster grouping, 70/15/15 split"
+    },
+    {
+      "id": "03",
+      "label": "Classical + 6 CNN/ViT",
+      "detail": "44 HSV/texture features, 12 frozen probes, MobileNetV3, ResNet34, DenseNet, EffNet, ConvNeXt, MobileViT"
+    },
+    {
+      "id": "04",
+      "label": "Focal + MixUp",
+      "detail": "Two-gear progressive unfreezing with class-balanced focal loss on CPU"
+    },
+    {
+      "id": "05",
+      "label": "Temp calibration",
+      "detail": "Out-of-fold logit stacking + post-hoc validation temperature scaling"
+    },
+    {
+      "id": "06",
+      "label": "ONNX FP32 edge",
+      "detail": "7.15 ms/img leaf (4.78x) & 29.68 ms/img root (2.56x) CPU inference"
+    },
+    {
+      "id": "07",
+      "label": "Grad-CAM & transfer",
+      "detail": "4.13x weakly-supervised necrosis saliency + Leaf-to-Root weight transfer proof"
+    }
+  ]
+}

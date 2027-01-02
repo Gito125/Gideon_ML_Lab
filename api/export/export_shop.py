@@ -458,6 +458,17 @@ def main() -> None:
                 dataset_label="Online retail, Beauty & Appliances",
             ),
             "datasets": datasets_summary,
+            "research": {
+                "problem": "Real e-commerce catalogues are 98.4% to 99.999% sparse and suffer from constant new-item churn, causing popularity baselines to repeat bestsellers while pure collaborative filtering ignores zero-history cold products.",
+                "research_question": "Does a two-stage hybrid recommender (multi-source Stage-1 retrieval with reserved content slots plus out-of-time Stage-2 XGBRanker) outperform popularity, pure content, and pure collaborative models on strict new-item discovery (NDCG@10) and catalog coverage across contrasting retail sparsity regimes?",
+                "test_finding": "Confirmed across all three locked temporal test splits. Two-Stage XGBoost Hybrid LTR beats both global popularity and the best pure baseline on Online retail (0.1202 vs 0.0385 Pop / 0.0761 User-User CF, 20.8% Cov@10), Beauty (0.0342 vs 0.0007 Pop / 0.0083 Trending, 23.9% Cov@10), and Appliances (0.0439 vs 0.0107 Pop / 0.0289 ALS, 29.2% Cov@10).",
+                "limitations": [
+                    "Absolute discovery NDCG@10 remains modest under 99.999% sparsity (Beauty 0.0342, Appliances 0.0439); relative percent lifts over near-zero popularity (0.0007) must never be shown without absolute scores.",
+                    "Under ultra-high sparsity on Beauty, validation temperature calibration did not beat uniform log loss (1.3911 vs 1.3863), so the 4-item challenge scores Beauty rounds by top-1 pick instead of Brier score.",
+                    "Offline Top-K ranking measures historical purchase alignment only, without live session clickstream, price elasticity, inventory state, or online A/B conversion testing.",
+                    "Generic per-item text explanations collapsed to identical boilerplate across top-ranked items and are intentionally omitted in favor of rank, category, price, and ranker score.",
+                ],
+            },
             "pipeline_steps": [
                 {"id": "01", "label": "Raw interactions", "detail": "Online Retail II (1.07M), Amazon Beauty (701k), Appliances (2.13M)"},
                 {"id": "02", "label": "Clean & deduplicate", "detail": "Valid timestamps, positive quantities, canonical item/user indices"},

@@ -1,8 +1,18 @@
 import fs from "node:fs";
 import path from "node:path";
+import type { Metadata } from "next";
 import { DossierShell } from "../../../components/DossierShell";
 import { ModelLimitationsBlock, ResearchBriefCard } from "../../../components/ResearchBriefBlock";
 import { ShopCharts } from "../../../components/ShopCharts";
+import { buildPageMetadata } from "../../../lib/seo";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "Model Card & Bias Audit - E-Commerce Product Ranking",
+  description:
+    "Model card, out-of-time 82/18 learning-to-rank split, cold-start and popularity-bias Gini audits, 4-item softmax calibration, and honest limits.",
+  path: "/shop/documentation",
+  ogSlug: "shop-documentation",
+});
 import type {
   ShopColdStartChart,
   ShopCoverageChart,

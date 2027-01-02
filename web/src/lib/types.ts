@@ -5,22 +5,6 @@ export interface ResearchBrief {
   limitations: string[];
 }
 
-export interface AgriResearchProject {
-  case_code: string;
-  slug: string;
-  title: string;
-  tag: string;
-  github_url: string;
-  headline_metric: string;
-  dataset_scope: string;
-  research: ResearchBrief;
-}
-
-export interface AgriResearchFile {
-  generated_at_utc: string;
-  projects: AgriResearchProject[];
-}
-
 export interface ExportMeta {
   project: string;
   model_name: string;
@@ -641,6 +625,501 @@ export interface ShopDiscoveryVsRepeatChart {
   retail: Array<{ model: string; discovery_ndcg: number; repeat_ndcg: number }>;
   beauty: Array<{ model: string; discovery_ndcg: number; repeat_ndcg: number }>;
   appliances: Array<{ model: string; discovery_ndcg: number; repeat_ndcg: number }>;
+}
+
+/* ---------- AgriPrices (Project 04) ---------- */
+
+export type PricesDatasetKey = "uganda" | "east_africa";
+
+export interface PriceHistoryPoint {
+  date: string;
+  price: number;
+}
+
+export interface PricesHorizonSummary {
+  horizon: number;
+  champion_name: string;
+  val_mase: number;
+  test_mase: number;
+  test_smape: number;
+  directional_acc_pct: number;
+  snaive_mase: number;
+  gain_vs_snaive_pct: number;
+}
+
+export interface PricesDatasetSummary {
+  dataset: PricesDatasetKey;
+  label: string;
+  champion_name: string;
+  n_countries: number;
+  n_markets: number;
+  n_commodities: number;
+  n_series: number;
+  n_train: number;
+  n_val: number;
+  n_test: number;
+  test_mase: number;
+  test_smape: number;
+  directional_acc_pct: number;
+  coverage_80_pct: number;
+  coverage_90_pct: number;
+  snaive_mase: number;
+  snaive_smape: number;
+  gain_vs_snaive_pct: number;
+  best_stat: { name: string; mase: number };
+  best_linear: { name: string; mase: number };
+  best_single_ml: { name: string; mase: number };
+  horizons: PricesHorizonSummary[];
+}
+
+export interface PricesSeriesCatalogItem {
+  series_id: string;
+  country_iso: string;
+  country_name: string;
+  market: string;
+  commodity: string;
+  pricetype: string;
+  unit: string;
+  currency: string;
+  latest_date: string;
+  latest_price: number;
+  n_months: number;
+}
+
+export interface PricesSummaryFile {
+  meta: ExportMeta;
+  datasets: Record<PricesDatasetKey, PricesDatasetSummary>;
+  series_catalog: Record<PricesDatasetKey, PricesSeriesCatalogItem[]>;
+  uganda_overlap: Array<{
+    model: string;
+    mase: number;
+    smape: number;
+    directional_acc_pct: number;
+    coverage_80_pct: number | null;
+  }>;
+  research: ResearchBrief;
+  pipeline_steps: Array<{ id: string; label: string; detail: string }>;
+}
+
+export interface PricesCase {
+  id: string;
+  series_id: string;
+  country_iso: string;
+  country_name: string;
+  market: string;
+  commodity: string;
+  pricetype: string;
+  unit: string;
+  currency: string;
+  origin_date: string;
+  target_date: string;
+  horizon: number;
+  origin_price: number;
+  seasonal_naive_price: number;
+  series_seasonal_scale: number;
+  model_pred_price: number;
+  lower_80: number;
+  upper_80: number;
+  actual_price: number;
+  is_shock: boolean;
+  history: PriceHistoryPoint[];
+}
+
+export interface PricesCasesFile {
+  meta: ExportMeta;
+  verified_full_test: {
+    n_test: number;
+    mase: number;
+    smape: number;
+    directional_acc_pct: number;
+    coverage_80_pct: number;
+    coverage_90_pct: number;
+    snaive_mase: number;
+  };
+  sample_size: number;
+  cases: PricesCase[];
+}
+
+export interface PricesForecastBand {
+  pred_log_return: number;
+  pred_price: number;
+  lower_80: number;
+  upper_80: number;
+  lower_90: number;
+  upper_90: number;
+}
+
+export interface PricesForecastResult {
+  dataset: PricesDatasetKey;
+  series_id: string;
+  country_iso: string;
+  country_name: string;
+  market: string;
+  commodity: string;
+  pricetype: string;
+  unit: string;
+  currency: string;
+  horizon: number;
+  model_name: string;
+  origin_date: string;
+  target_date: string;
+  origin_price: number;
+  seasonal_naive_price: number;
+  series_seasonal_scale: number;
+  shocks: {
+    local_shock_pct: number;
+    regional_shock_pct: number;
+    fx_shock_pct: number;
+  };
+  baseline: PricesForecastBand;
+  adjusted: PricesForecastBand & { delta_vs_baseline_pct: number };
+  history: PriceHistoryPoint[];
+}
+
+export interface PricesExampleItem {
+  id: string;
+  label: string;
+  result: PricesForecastResult;
+}
+
+export interface PricesExamplesFile {
+  meta: ExportMeta;
+  selection_rule: string;
+  uganda: PricesExampleItem[];
+  east_africa: PricesExampleItem[];
+}
+
+export interface PricesModelComparisonChart {
+  meta: ExportMeta;
+  uganda: Array<{
+    name: string;
+    family: string;
+    val_mase: number;
+    test_mase: number;
+    smape: number;
+    has_test: boolean;
+  }>;
+  east_africa: Array<{
+    name: string;
+    family: string;
+    val_mase: number;
+    test_mase: number;
+    smape: number;
+    has_test: boolean;
+  }>;
+}
+
+export interface PricesHorizonDecayChart {
+  meta: ExportMeta;
+  uganda: PricesHorizonSummary[];
+  east_africa: PricesHorizonSummary[];
+}
+
+export interface PricesShockRegimesChart {
+  meta: ExportMeta;
+  uganda: Array<{
+    group: string;
+    slice: string;
+    n_obs: number;
+    mase: number;
+    snaive_mase: number;
+    gain_pct: number;
+    smape: number;
+    coverage_80_pct: number;
+  }>;
+  east_africa: Array<{
+    group: string;
+    slice: string;
+    n_obs: number;
+    mase: number;
+    snaive_mase: number;
+    gain_pct: number;
+    smape: number;
+    coverage_80_pct: number;
+  }>;
+}
+
+export interface PricesCrossPhaseChart {
+  meta: ExportMeta;
+  rows: PricesSummaryFile["uganda_overlap"];
+}
+
+export interface PricesLearningCurveChart {
+  meta: ExportMeta;
+  uganda: Array<{
+    train_fraction: number;
+    n_train_rows: number;
+    val_mase: number;
+    test_mase: number;
+    test_smape: number;
+  }>;
+  east_africa: Array<{
+    train_fraction: number;
+    n_train_rows: number;
+    val_mase: number;
+    test_mase: number;
+    test_smape: number;
+  }>;
+}
+
+export interface PricesWhatIfShocksChart {
+  meta: ExportMeta;
+  uganda: Array<{
+    scenario: string;
+    market: string;
+    commodity: string;
+    currency: string;
+    origin_price: number;
+    pred_price: number;
+    delta_vs_baseline_pct: number;
+    lower_80: number;
+    upper_80: number;
+  }>;
+  east_africa: Array<{
+    scenario: string;
+    market: string;
+    commodity: string;
+    currency: string;
+    origin_price: number;
+    pred_price: number;
+    delta_vs_baseline_pct: number;
+    lower_80: number;
+    upper_80: number;
+  }>;
+}
+
+/* ---------- CropDisease (Project 05) ---------- */
+
+export type CropDatasetKey = "leaf" | "root";
+
+export interface CropClassSpec {
+  index: number;
+  code: string;
+  label: string;
+}
+
+export interface CropOnnxSummary {
+  backbone_name: string;
+  fp32_size_mb: number;
+  fp32_ms: number;
+  pytorch_ms: number;
+  speedup: number;
+  fp32_macro_f1: number;
+  int8_size_mb: number;
+  int8_ms: number;
+  int8_macro_f1: number;
+}
+
+export interface CropDatasetSummary {
+  dataset: CropDatasetKey;
+  label: string;
+  classes: CropClassSpec[];
+  n_train: number;
+  n_val: number;
+  n_test: number;
+  headline_model_name: string;
+  test_macro_f1: number;
+  test_balanced_accuracy: number;
+  test_accuracy: number;
+  test_brier: number;
+  test_ece: number;
+  ensemble_name: string;
+  ensemble_val_macro_f1: number;
+  ensemble_test_macro_f1: number;
+  best_backbone_name: string;
+  best_backbone_test_macro_f1: number;
+  best_probe_name: string;
+  best_probe_test_macro_f1: number;
+  best_classical_name: string;
+  best_classical_test_macro_f1: number;
+  prior_floor_macro_f1: number;
+  prior_floor_accuracy: number;
+  onnx: CropOnnxSummary;
+}
+
+export interface CropTransferRow {
+  init_mode: string;
+  label: string;
+  ep2_val_f1: number;
+  best_val_f1: number;
+  test_macro_f1: number;
+  test_bal_acc: number;
+  test_accuracy: number;
+  test_ece: number;
+}
+
+export interface CropSummaryFile {
+  meta: ExportMeta;
+  datasets: Record<CropDatasetKey, CropDatasetSummary>;
+  gradcam_mask_audit: {
+    n_necrotic_roots: number;
+    pointing_game_hit_rate_pct: number;
+    median_cam_ratio: number;
+  };
+  cross_organ_transfer: CropTransferRow[];
+  attribution: string;
+  research: ResearchBrief;
+  pipeline_steps: Array<{ id: string; label: string; detail: string }>;
+}
+
+export interface CropCase {
+  id: string;
+  sample_id: string;
+  dataset: CropDatasetKey;
+  image_url: string;
+  gradcam_url: string;
+  orig_resolution: string;
+  brightness: number;
+  sharpness: number;
+  necrosis_pct: number | null;
+  model_probs: number[];
+  model_pred_index: number;
+  actual_index: number;
+  actual_code: string;
+  actual_label: string;
+}
+
+export interface CropCasesFile {
+  meta: ExportMeta;
+  verified_full_test: {
+    n_test: number;
+    macro_f1: number;
+    balanced_accuracy: number;
+    accuracy: number;
+    brier: number;
+    ece: number;
+  };
+  classes: CropClassSpec[];
+  sample_size: number;
+  cases: CropCase[];
+}
+
+export interface CropDiagnosePrediction {
+  pred_index: number;
+  pred_code: string;
+  pred_label: string;
+  confidence: number;
+  needs_human_review: boolean;
+  latency_ms: number;
+  probs: number[];
+}
+
+export interface CropDiagnoseResult {
+  dataset: CropDatasetKey;
+  sample_id: string;
+  model_name: string;
+  use_tta: boolean;
+  stress: {
+    brightness_factor: number;
+    blur_radius: number;
+    jpeg_quality: number;
+  };
+  baseline: CropDiagnosePrediction;
+  stressed: CropDiagnosePrediction;
+}
+
+export interface CropExampleItem {
+  id: string;
+  label: string;
+  sample: CropCase;
+  result: CropDiagnoseResult;
+}
+
+export interface CropExamplesFile {
+  meta: ExportMeta;
+  selection_rule: string;
+  leaf: CropExampleItem[];
+  root: CropExampleItem[];
+}
+
+export interface CropModelComparisonChart {
+  meta: ExportMeta;
+  leaf: Array<{
+    name: string;
+    family: string;
+    val_macro_f1: number;
+    test_macro_f1: number;
+    test_accuracy: number;
+    test_ece: number;
+  }>;
+  root: Array<{
+    name: string;
+    family: string;
+    val_macro_f1: number;
+    test_macro_f1: number;
+    test_accuracy: number;
+    test_ece: number;
+  }>;
+}
+
+export interface CropPerClassF1Chart {
+  meta: ExportMeta;
+  leaf: Array<{
+    class_label: string;
+    precision: number;
+    recall: number;
+    f1: number;
+    support: number;
+  }>;
+  root: Array<{
+    class_label: string;
+    precision: number;
+    recall: number;
+    f1: number;
+    support: number;
+  }>;
+}
+
+export interface CropFieldStressChart {
+  meta: ExportMeta;
+  leaf: Array<{
+    scenario: string;
+    n_images: number;
+    macro_f1: number;
+    delta_macro_f1: number;
+    accuracy: number;
+    ece: number;
+  }>;
+  root: Array<{
+    scenario: string;
+    n_images: number;
+    macro_f1: number;
+    delta_macro_f1: number;
+    accuracy: number;
+    ece: number;
+  }>;
+}
+
+export interface CropRobustnessSlicesChart {
+  meta: ExportMeta;
+  leaf: Array<{
+    group: string;
+    slice: string;
+    n_images: number;
+    macro_f1: number;
+    accuracy: number;
+    ece: number;
+  }>;
+  root: Array<{
+    group: string;
+    slice: string;
+    n_images: number;
+    macro_f1: number;
+    accuracy: number;
+    ece: number;
+  }>;
+}
+
+export interface CropOnnxBenchmarkChart {
+  meta: ExportMeta;
+  leaf: CropOnnxSummary;
+  root: CropOnnxSummary;
+}
+
+export interface CropCrossOrganTransferChart {
+  meta: ExportMeta;
+  gradcam_mask_audit: CropSummaryFile["gradcam_mask_audit"];
+  rows: CropTransferRow[];
 }
 
 

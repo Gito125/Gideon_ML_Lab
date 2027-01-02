@@ -1,0 +1,168 @@
+{
+  "meta": {
+    "project": "05_CropDisease",
+    "model_name": "Classical CV, Frozen Probes, Fine-Tuned CNN/ViT & Ensembles",
+    "phase": "1 & 2",
+    "dataset_label": "Ugandan Cassava Leaves & Masked Roots",
+    "git_commit": "dc68478",
+    "generated_at_utc": "2027-01-02T11:46:10.206324+00:00",
+    "source_files": [
+      "05_CropDisease/reports/generated/model_leaderboard_all_phases.csv",
+      "05_CropDisease/reports/generated/what_if_simulation_phase1.csv",
+      "05_CropDisease/reports/generated/what_if_simulation_phase2.csv",
+      "05_CropDisease/reports/generated/robustness_audit_phase1.csv",
+      "05_CropDisease/reports/generated/robustness_audit_phase2.csv",
+      "05_CropDisease/reports/generated/onnx_benchmark_phase1.json",
+      "05_CropDisease/reports/generated/onnx_benchmark_phase2.json",
+      "05_CropDisease/reports/generated/cross_phase_comparison.csv"
+    ]
+  },
+  "leaf": [
+    {
+      "group": "Overall",
+      "slice": "All Test Images",
+      "n_images": 3210,
+      "macro_f1": 0.6785,
+      "accuracy": 0.8003,
+      "ece": 0.0328
+    },
+    {
+      "group": "Lighting",
+      "slice": "Q1 Dark/Shadow",
+      "n_images": 803,
+      "macro_f1": 0.6222,
+      "accuracy": 0.7397,
+      "ece": 0.0792
+    },
+    {
+      "group": "Lighting",
+      "slice": "Q2 Moderate-Low",
+      "n_images": 802,
+      "macro_f1": 0.6951,
+      "accuracy": 0.8092,
+      "ece": 0.044
+    },
+    {
+      "group": "Lighting",
+      "slice": "Q3 Moderate-High",
+      "n_images": 802,
+      "macro_f1": 0.6896,
+      "accuracy": 0.8342,
+      "ece": 0.0248
+    },
+    {
+      "group": "Lighting",
+      "slice": "Q4 Bright/Glare",
+      "n_images": 803,
+      "macro_f1": 0.6917,
+      "accuracy": 0.8182,
+      "ece": 0.0253
+    },
+    {
+      "group": "Focus/Blur",
+      "slice": "Q1 Blurry/Soft",
+      "n_images": 803,
+      "macro_f1": 0.6892,
+      "accuracy": 0.7522,
+      "ece": 0.0715
+    },
+    {
+      "group": "Focus/Blur",
+      "slice": "Q2 Moderate-Soft",
+      "n_images": 802,
+      "macro_f1": 0.6746,
+      "accuracy": 0.8017,
+      "ece": 0.0469
+    },
+    {
+      "group": "Focus/Blur",
+      "slice": "Q3 Crisp",
+      "n_images": 802,
+      "macro_f1": 0.6566,
+      "accuracy": 0.8092,
+      "ece": 0.0307
+    },
+    {
+      "group": "Focus/Blur",
+      "slice": "Q4 Ultra-Sharp",
+      "n_images": 803,
+      "macro_f1": 0.667,
+      "accuracy": 0.8381,
+      "ece": 0.0389
+    }
+  ],
+  "root": [
+    {
+      "group": "Overall",
+      "slice": "All Test Images",
+      "n_images": 156,
+      "macro_f1": 0.6697,
+      "accuracy": 0.75,
+      "ece": 0.0912
+    },
+    {
+      "group": "Lighting",
+      "slice": "Q1 Dark/Shadow",
+      "n_images": 39,
+      "macro_f1": 0.5872,
+      "accuracy": 0.7692,
+      "ece": 0.1586
+    },
+    {
+      "group": "Lighting",
+      "slice": "Q2 Moderate-Low",
+      "n_images": 39,
+      "macro_f1": 0.5243,
+      "accuracy": 0.6923,
+      "ece": 0.1649
+    },
+    {
+      "group": "Lighting",
+      "slice": "Q3 Moderate-High",
+      "n_images": 39,
+      "macro_f1": 0.7144,
+      "accuracy": 0.7949,
+      "ece": 0.1775
+    },
+    {
+      "group": "Lighting",
+      "slice": "Q4 Bright/Glare",
+      "n_images": 39,
+      "macro_f1": 0.7141,
+      "accuracy": 0.7436,
+      "ece": 0.1749
+    },
+    {
+      "group": "Focus/Blur",
+      "slice": "Q1 Blurry/Soft",
+      "n_images": 39,
+      "macro_f1": 0.7057,
+      "accuracy": 0.7179,
+      "ece": 0.1334
+    },
+    {
+      "group": "Focus/Blur",
+      "slice": "Q2 Moderate-Soft",
+      "n_images": 39,
+      "macro_f1": 0.6564,
+      "accuracy": 0.641,
+      "ece": 0.207
+    },
+    {
+      "group": "Focus/Blur",
+      "slice": "Q3 Crisp",
+      "n_images": 39,
+      "macro_f1": 0.7444,
+      "accuracy": 0.8461,
+      "ece": 0.2097
+    },
+    {
+      "group": "Focus/Blur",
+      "slice": "Q4 Ultra-Sharp",
+      "n_images": 39,
+      "macro_f1": 0.5596,
+      "accuracy": 0.7949,
+      "ece": 0.1202
+    }
+  ]
+}

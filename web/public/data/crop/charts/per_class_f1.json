@@ -1,0 +1,87 @@
+{
+  "meta": {
+    "project": "05_CropDisease",
+    "model_name": "Classical CV, Frozen Probes, Fine-Tuned CNN/ViT & Ensembles",
+    "phase": "1 & 2",
+    "dataset_label": "Ugandan Cassava Leaves & Masked Roots",
+    "git_commit": "dc68478",
+    "generated_at_utc": "2027-01-02T11:46:10.206324+00:00",
+    "source_files": [
+      "05_CropDisease/reports/generated/model_leaderboard_all_phases.csv",
+      "05_CropDisease/reports/generated/what_if_simulation_phase1.csv",
+      "05_CropDisease/reports/generated/what_if_simulation_phase2.csv",
+      "05_CropDisease/reports/generated/robustness_audit_phase1.csv",
+      "05_CropDisease/reports/generated/robustness_audit_phase2.csv",
+      "05_CropDisease/reports/generated/onnx_benchmark_phase1.json",
+      "05_CropDisease/reports/generated/onnx_benchmark_phase2.json",
+      "05_CropDisease/reports/generated/cross_phase_comparison.csv"
+    ]
+  },
+  "leaf": [
+    {
+      "class_label": "Cassava Bacterial Blight (CBB)",
+      "precision": 0.4574,
+      "recall": 0.622,
+      "f1": 0.5271,
+      "support": 164
+    },
+    {
+      "class_label": "Cassava Brown Streak Disease (CBSD)",
+      "precision": 0.6413,
+      "recall": 0.7173,
+      "f1": 0.6772,
+      "support": 329
+    },
+    {
+      "class_label": "Cassava Green Mottle (CGM)",
+      "precision": 0.6907,
+      "recall": 0.6676,
+      "f1": 0.679,
+      "support": 358
+    },
+    {
+      "class_label": "Cassava Mosaic Disease (CMD)",
+      "precision": 0.964,
+      "recall": 0.8825,
+      "f1": 0.9214,
+      "support": 1974
+    },
+    {
+      "class_label": "Healthy",
+      "precision": 0.5365,
+      "recall": 0.6493,
+      "f1": 0.5875,
+      "support": 385
+    }
+  ],
+  "root": [
+    {
+      "class_label": "Healthy / Trace (<1% necrosis)",
+      "precision": 0.3333,
+      "recall": 0.4167,
+      "f1": 0.3704,
+      "support": 12
+    },
+    {
+      "class_label": "Mild Necrosis (1-5% root area)",
+      "precision": 0.6429,
+      "recall": 0.6429,
+      "f1": 0.6429,
+      "support": 42
+    },
+    {
+      "class_label": "Moderate Necrosis (5-15% root area)",
+      "precision": 0.7273,
+      "recall": 0.7111,
+      "f1": 0.7191,
+      "support": 45
+    },
+    {
+      "class_label": "Severe Necrosis (>=15% root area)",
+      "precision": 0.9636,
+      "recall": 0.9298,
+      "f1": 0.9464,
+      "support": 57
+    }
+  ]
+}

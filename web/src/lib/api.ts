@@ -5,11 +5,15 @@
  */
 
 import type {
+  CropDatasetKey,
+  CropDiagnoseResult,
   FootballExamplesFile,
   FootballMatchResult,
   FootballSeasonResult,
   HealthDatasetKey,
   HealthPredictResult,
+  PricesDatasetKey,
+  PricesForecastResult,
   ShopDatasetKey,
   ShopRecommendResult,
 } from "./types";
@@ -210,4 +214,77 @@ export async function postShopRecommend(
     throw new Error(detail);
   }
   return (await res.json()) as ShopRecommendResult;
+}
+
+export interface PricesForecastPayload {
+  dataset: PricesDatasetKey;
+  series_id: string;
+  horizon: number;
+  local_shock_pct: number;
+  regional_shock_pct: number;
+  fx_shock_pct: number;
+}
+
+export async function postPricesForecast(
+  payload: PricesForecastPayload
+): Promise<PricesForecastResult> {
+  const base = getApiBaseUrl();
+  if (!base) {
+    throw new Error("No local API address configured.");
+  }
+  const res = await fetchWithTimeout(`${base}/prices/forecast`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    let detail = `Request failed (${res.status})`;
+    try {
+      const err = (await res.json()) as { detail?: string };
+      if (err.detail) detail = err.detail;
+    } catch {
+      // keep fallback detail
+    }
+    throw new Error(detail);
+  }
+  return (await res.json()) as PricesForecastResult;
+}
+
+export interface CropDiagnosePayload {
+  dataset: CropDatasetKey;
+  sample_id?: string;
+  image_base64?: string;
+  brightness_factor: number;
+  blur_radius: number;
+  jpeg_quality: number;
+  use_tta: boolean;
+}
+
+export async function postCropDiagnose(
+  payload: CropDiagnosePayload
+): Promise<CropDiagnoseResult> {
+  const base = getApiBaseUrl();
+  if (!base) {
+    throw new Error("No local API address configured.");
+  }
+  const res = await fetchWithTimeout(
+    `${base}/crop/diagnose`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    },
+    6000
+  );
+  if (!res.ok) {
+    let detail = `Request failed (${res.status})`;
+    try {
+      const err = (await res.json()) as { detail?: string };
+      if (err.detail) detail = err.detail;
+    } catch {
+      // keep fallback detail
+    }
+    throw new Error(detail);
+  }
+  return (await res.json()) as CropDiagnoseResult;
 }

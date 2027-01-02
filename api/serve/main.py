@@ -22,13 +22,23 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 FOOTBALL_WORKER_SCRIPT = Path(__file__).resolve().parent / "football_worker.py"
 HEALTH_WORKER_SCRIPT = Path(__file__).resolve().parent / "health_worker.py"
 SHOP_WORKER_SCRIPT = Path(__file__).resolve().parent / "shop_worker.py"
+PRICES_WORKER_SCRIPT = Path(__file__).resolve().parent / "prices_worker.py"
+CROP_WORKER_SCRIPT = Path(__file__).resolve().parent / "crop_worker.py"
+
+PRICES_VENV_PYTHON = REPO_ROOT / "04_AgriPrices/.venv/bin/python"
+CROP_VENV_PYTHON = REPO_ROOT / "05_CropDisease/.venv/bin/python"
 
 
 class SubprocessWorker:
     """Thread-safe persistent JSON-line worker subprocess."""
 
-    def __init__(self, script_path: Path) -> None:
+    def __init__(self, script_path: Path, python_executable: Path | None = None) -> None:
         self._script_path = script_path
+        self._python = (
+            str(python_executable)
+            if python_executable is not None and python_executable.exists()
+            else sys.executable
+        )
         self._proc: subprocess.Popen[str] | None = None
         self._lock = threading.Lock()
         self.loaded = False
@@ -36,7 +46,7 @@ class SubprocessWorker:
     def _ensure_started(self) -> subprocess.Popen[str]:
         if self._proc is None or self._proc.poll() is not None:
             self._proc = subprocess.Popen(
-                [sys.executable, str(self._script_path)],
+                [self._python, str(self._script_path)],
                 cwd=str(REPO_ROOT),
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
@@ -76,8 +86,10 @@ class SubprocessWorker:
 football_worker = SubprocessWorker(FOOTBALL_WORKER_SCRIPT)
 health_worker = SubprocessWorker(HEALTH_WORKER_SCRIPT)
 shop_worker = SubprocessWorker(SHOP_WORKER_SCRIPT)
+prices_worker = SubprocessWorker(PRICES_WORKER_SCRIPT, python_executable=PRICES_VENV_PYTHON)
+crop_worker = SubprocessWorker(CROP_WORKER_SCRIPT, python_executable=CROP_VENV_PYTHON)
 
-app = FastAPI(title="Gideon ML Lab Local API", version="0.1.0")
+app = FastAPI(title="Gideon ML Lab Local API", version="0.2.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
@@ -92,6 +104,8 @@ def _shutdown() -> None:
     football_worker.close()
     health_worker.close()
     shop_worker.close()
+    prices_worker.close()
+    crop_worker.close()
 
 
 class FootballMatchRequest(BaseModel):
@@ -130,6 +144,25 @@ class ShopRecommendRequest(BaseModel):
     k: int = Field(default=8, ge=1, le=20)
 
 
+class PricesForecastRequest(BaseModel):
+    dataset: str = Field(pattern="^(uganda|east_africa)$")
+    series_id: str = Field(min_length=3, max_length=180)
+    horizon: int = Field(default=1, ge=1, le=6)
+    local_shock_pct: float = Field(default=0.0, ge=-40.0, le=60.0)
+    regional_shock_pct: float = Field(default=0.0, ge=-40.0, le=60.0)
+    fx_shock_pct: float = Field(default=0.0, ge=-30.0, le=50.0)
+
+
+class CropDiagnoseRequest(BaseModel):
+    dataset: str = Field(pattern="^(leaf|root)$")
+    sample_id: str | None = None
+    image_base64: str | None = None
+    brightness_factor: float = Field(default=1.0, ge=0.35, le=1.85)
+    blur_radius: float = Field(default=0.0, ge=0.0, le=4.0)
+    jpeg_quality: int = Field(default=100, ge=10, le=100)
+    use_tta: bool = False
+
+
 @app.get("/health")
 def health() -> dict[str, Any]:
     return {
@@ -150,6 +183,18 @@ def health() -> dict[str, Any]:
                 "available": True,
                 "loaded": shop_worker.loaded,
                 "datasets": ["retail", "beauty", "appliances"],
+            },
+            "prices": {
+                "available": True,
+                "loaded": prices_worker.loaded,
+                "datasets": ["uganda", "east_africa"],
+                "horizons": [1, 3, 6],
+            },
+            "crop": {
+                "available": True,
+                "loaded": crop_worker.loaded,
+                "datasets": ["leaf", "root"],
+                "runtime": "onnx_fp32",
             },
         },
     }
@@ -186,3 +231,13 @@ def football_projection_refresh(
 ) -> dict[str, Any]:
     body = req or FootballProjectionRefreshRequest()
     return football_worker.call("refresh_projection", body.model_dump())
+
+
+@app.post("/prices/forecast")
+def prices_forecast(req: PricesForecastRequest) -> dict[str, Any]:
+    return prices_worker.call("forecast", req.model_dump())
+
+
+@app.post("/crop/diagnose")
+def crop_diagnose(req: CropDiagnoseRequest) -> dict[str, Any]:
+    return crop_worker.call("diagnose", req.model_dump())

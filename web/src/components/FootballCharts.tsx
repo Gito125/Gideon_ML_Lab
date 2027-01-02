@@ -417,7 +417,7 @@ export function CrossPhaseSection({ data }: { data: CrossPhaseChart }) {
         {data.rows.map((r, i) => (
           <BarRow
             key={r.history}
-            label={`${r.history} — ${r.champion}`}
+            label={`${r.history} - ${r.champion}`}
             value={r.test_log_loss}
             max={maxLL}
             formatted={`${r.test_log_loss.toFixed(4)} LL | ${r.sim_points_mae.toFixed(2)} pts MAE`}
@@ -501,15 +501,15 @@ export function MatchweekRaceSection({ data }: { data: FootballMatchweekRaceChar
         <div className="flex flex-wrap gap-4 type-label-sm text-ink">
           <span>
             <span className="inline-block w-4 border-t-2 border-home align-middle mr-1.5" />
-            Champion ({last ? last.champion_ll.toFixed(4) : "—"})
+            Champion ({last ? last.champion_ll.toFixed(4) : "-"})
           </span>
           <span>
             <span className="inline-block w-4 border-t-2 border-dashed border-ink align-middle mr-1.5" />
-            Bookmakers ({last ? last.bookmaker_ll.toFixed(4) : "—"})
+            Bookmakers ({last ? last.bookmaker_ll.toFixed(4) : "-"})
           </span>
           <span>
             <span className="inline-block w-4 border-t-2 border-dotted border-ink-muted align-middle mr-1.5" />
-            Prior floor ({last ? last.prior_ll.toFixed(4) : "—"})
+            Prior floor ({last ? last.prior_ll.toFixed(4) : "-"})
           </span>
         </div>
 

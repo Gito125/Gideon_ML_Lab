@@ -435,7 +435,7 @@ export function HealthSimulateClient({ summary, examples }: HealthSimulateClient
                     {(displayed.probability * 100).toFixed(1)}%
                   </p>
                   <p className="type-label-md text-ink">
-                    Screening cutoff {(displayed.cutoff * 100).toFixed(1)}% —{" "}
+                    Screening cutoff {(displayed.cutoff * 100).toFixed(1)}% -{" "}
                     <strong>{displayed.flagged ? "FLAGGED FOR FOLLOW-UP" : "BELOW CUTOFF"}</strong>
                   </p>
                   <p className="type-label-sm text-ink-muted">

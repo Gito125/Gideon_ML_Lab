@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "project": "05_CropDisease",
+    "model_name": "Classical CV, Frozen Probes, Fine-Tuned CNN/ViT & Ensembles",
+    "phase": "1 & 2",
+    "dataset_label": "Ugandan Cassava Leaves & Masked Roots",
+    "git_commit": "dc68478",
+    "generated_at_utc": "2027-01-02T11:46:10.206324+00:00",
+    "source_files": [
+      "05_CropDisease/reports/generated/model_leaderboard_all_phases.csv",
+      "05_CropDisease/reports/generated/what_if_simulation_phase1.csv",
+      "05_CropDisease/reports/generated/what_if_simulation_phase2.csv",
+      "05_CropDisease/reports/generated/robustness_audit_phase1.csv",
+      "05_CropDisease/reports/generated/robustness_audit_phase2.csv",
+      "05_CropDisease/reports/generated/onnx_benchmark_phase1.json",
+      "05_CropDisease/reports/generated/onnx_benchmark_phase2.json",
+      "05_CropDisease/reports/generated/cross_phase_comparison.csv"
+    ]
+  },
+  "leaf": {
+    "backbone_name": "CNN: MobileNetV3-Large",
+    "fp32_size_mb": 16.41,
+    "fp32_ms": 7.15,
+    "pytorch_ms": 34.17,
+    "speedup": 4.78,
+    "fp32_macro_f1": 0.67284,
+    "int8_size_mb": 4.43,
+    "int8_ms": 11.07,
+    "int8_macro_f1": 0.57131
+  },
+  "root": {
+    "backbone_name": "ViT: MobileViT-S (Hybrid Attention)",
+    "fp32_size_mb": 20.26,
+    "fp32_ms": 29.68,
+    "pytorch_ms": 76.02,
+    "speedup": 2.56,
+    "fp32_macro_f1": 0.69769,
+    "int8_size_mb": 5.17,
+    "int8_ms": 40.14,
+    "int8_macro_f1": 0.21242
+  }
+}

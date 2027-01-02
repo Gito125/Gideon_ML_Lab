@@ -1,0 +1,120 @@
+{
+  "meta": {
+    "project": "05_CropDisease",
+    "model_name": "Classical CV, Frozen Probes, Fine-Tuned CNN/ViT & Ensembles",
+    "phase": "1 & 2",
+    "dataset_label": "Ugandan Cassava Leaves & Masked Roots",
+    "git_commit": "dc68478",
+    "generated_at_utc": "2027-01-02T11:46:10.206324+00:00",
+    "source_files": [
+      "05_CropDisease/reports/generated/model_leaderboard_all_phases.csv",
+      "05_CropDisease/reports/generated/what_if_simulation_phase1.csv",
+      "05_CropDisease/reports/generated/what_if_simulation_phase2.csv",
+      "05_CropDisease/reports/generated/robustness_audit_phase1.csv",
+      "05_CropDisease/reports/generated/robustness_audit_phase2.csv",
+      "05_CropDisease/reports/generated/onnx_benchmark_phase1.json",
+      "05_CropDisease/reports/generated/onnx_benchmark_phase2.json",
+      "05_CropDisease/reports/generated/cross_phase_comparison.csv"
+    ]
+  },
+  "leaf": [
+    {
+      "scenario": "Baseline (Clean Field Capture)",
+      "n_images": 400,
+      "macro_f1": 0.6313,
+      "delta_macro_f1": 0.0,
+      "accuracy": 0.785,
+      "ece": 0.0868
+    },
+    {
+      "scenario": "Harsh Midday Sun Glare (+45% Brightness)",
+      "n_images": 400,
+      "macro_f1": 0.5584,
+      "delta_macro_f1": -0.0729,
+      "accuracy": 0.7325,
+      "ece": 0.0602
+    },
+    {
+      "scenario": "Deep Canopy Shadow (-45% Brightness)",
+      "n_images": 400,
+      "macro_f1": 0.569,
+      "delta_macro_f1": -0.0622,
+      "accuracy": 0.735,
+      "ece": 0.035
+    },
+    {
+      "scenario": "Hand-Held Focus Blur (Gaussian r=2.0)",
+      "n_images": 400,
+      "macro_f1": 0.1433,
+      "delta_macro_f1": -0.488,
+      "accuracy": 0.1825,
+      "ece": 0.5637
+    },
+    {
+      "scenario": "Severe Motion/Defocus Blur (Gaussian r=3.5)",
+      "n_images": 400,
+      "macro_f1": 0.1454,
+      "delta_macro_f1": -0.4859,
+      "accuracy": 0.1825,
+      "ece": 0.5196
+    },
+    {
+      "scenario": "2G WhatsApp Low-Bitrate Compression (JPEG q=15)",
+      "n_images": 400,
+      "macro_f1": 0.5179,
+      "delta_macro_f1": -0.1134,
+      "accuracy": 0.7075,
+      "ece": 0.0655
+    }
+  ],
+  "root": [
+    {
+      "scenario": "Baseline (Clean Field Capture)",
+      "n_images": 156,
+      "macro_f1": 0.6977,
+      "delta_macro_f1": 0.0,
+      "accuracy": 0.7756,
+      "ece": 0.0624
+    },
+    {
+      "scenario": "Harsh Midday Sun Glare (+45% Brightness)",
+      "n_images": 156,
+      "macro_f1": 0.6699,
+      "delta_macro_f1": -0.0278,
+      "accuracy": 0.75,
+      "ece": 0.0856
+    },
+    {
+      "scenario": "Deep Canopy Shadow (-45% Brightness)",
+      "n_images": 156,
+      "macro_f1": 0.6943,
+      "delta_macro_f1": -0.0034,
+      "accuracy": 0.7756,
+      "ece": 0.0628
+    },
+    {
+      "scenario": "Hand-Held Focus Blur (Gaussian r=2.0)",
+      "n_images": 156,
+      "macro_f1": 0.6937,
+      "delta_macro_f1": -0.004,
+      "accuracy": 0.7564,
+      "ece": 0.0698
+    },
+    {
+      "scenario": "Severe Motion/Defocus Blur (Gaussian r=3.5)",
+      "n_images": 156,
+      "macro_f1": 0.6518,
+      "delta_macro_f1": -0.0459,
+      "accuracy": 0.6859,
+      "ece": 0.0787
+    },
+    {
+      "scenario": "2G WhatsApp Low-Bitrate Compression (JPEG q=15)",
+      "n_images": 156,
+      "macro_f1": 0.6828,
+      "delta_macro_f1": -0.0148,
+      "accuracy": 0.7436,
+      "ece": 0.0606
+    }
+  ]
+}

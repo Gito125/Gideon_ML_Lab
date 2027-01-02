@@ -1,0 +1,503 @@
+{
+  "meta": {
+    "project": "04_AgriPrices",
+    "model_name": "All 11 forecasting families",
+    "phase": "1 & 2",
+    "dataset_label": "Uganda & East Africa",
+    "git_commit": "dc68478",
+    "generated_at_utc": "2027-01-02T11:45:55.605851+00:00",
+    "source_files": [
+      "04_AgriPrices/reports/generated/model_leaderboard_all_phases.csv",
+      "04_AgriPrices/reports/generated/horizon_comparison_phase1.csv",
+      "04_AgriPrices/reports/generated/horizon_comparison_phase2.csv",
+      "04_AgriPrices/reports/generated/regime_and_shock_audit_phase1.csv",
+      "04_AgriPrices/reports/generated/regime_and_shock_audit_phase2.csv",
+      "04_AgriPrices/reports/generated/learning_curve_phase1.csv",
+      "04_AgriPrices/reports/generated/learning_curve_phase2.csv"
+    ]
+  },
+  "uganda": [
+    {
+      "name": "Ensemble: Optimal Non-Negative Weighted",
+      "family": "Ensemble",
+      "val_mase": 0.4772,
+      "test_mase": 0.6145,
+      "smape": 12.21,
+      "has_test": true
+    },
+    {
+      "name": "Ensemble: Stacking (Huber Meta)",
+      "family": "Ensemble",
+      "val_mase": 0.4774,
+      "test_mase": 0.6422,
+      "smape": 12.66,
+      "has_test": true
+    },
+    {
+      "name": "Baseline: 3M Mean-Reversion",
+      "family": "Baselines",
+      "val_mase": 0.4779,
+      "test_mase": 0.6479,
+      "smape": 12.89,
+      "has_test": true
+    },
+    {
+      "name": "Ensemble: Equal-Weight Diverse Blend",
+      "family": "Ensemble",
+      "val_mase": 0.4818,
+      "test_mase": 0.6102,
+      "smape": 12.14,
+      "has_test": true
+    },
+    {
+      "name": "LightGBM: LGBMRegressor (MAE/L1)",
+      "family": "LightGBM",
+      "val_mase": 0.4872,
+      "test_mase": 0.6134,
+      "smape": 12.18,
+      "has_test": true
+    },
+    {
+      "name": "GBDT: HistGradientBoosting (MAE/L1)",
+      "family": "HistGBDT",
+      "val_mase": 0.4883,
+      "test_mase": 0.6146,
+      "smape": 12.25,
+      "has_test": true
+    },
+    {
+      "name": "GBDT: GradientBoostingRegressor (Huber)",
+      "family": "GradientBoosting",
+      "val_mase": 0.4903,
+      "test_mase": 0.6177,
+      "smape": 12.28,
+      "has_test": true
+    },
+    {
+      "name": "Baseline: Last-Value Naive",
+      "family": "Baselines",
+      "val_mase": 0.4913,
+      "test_mase": 0.6578,
+      "smape": 13.09,
+      "has_test": true
+    },
+    {
+      "name": "Ensemble: Stacking (Ridge Meta)",
+      "family": "Ensemble",
+      "val_mase": 0.4939,
+      "test_mase": 0.6718,
+      "smape": 13.09,
+      "has_test": true
+    },
+    {
+      "name": "Bagging: ExtraTreesRegressor (300 trees)",
+      "family": "Bagging/Trees",
+      "val_mase": 0.4943,
+      "test_mase": 0.6109,
+      "smape": 12.18,
+      "has_test": true
+    },
+    {
+      "name": "Statistical: Per-Series Theta",
+      "family": "Statistical TS",
+      "val_mase": 0.498,
+      "test_mase": 0.648,
+      "smape": 12.8,
+      "has_test": true
+    },
+    {
+      "name": "XGBoost: XGBRegressor (Pseudo-Huber)",
+      "family": "XGBoost",
+      "val_mase": 0.4986,
+      "test_mase": 0.617,
+      "smape": 12.2,
+      "has_test": true
+    },
+    {
+      "name": "Bagging: RandomForestRegressor (250 trees)",
+      "family": "Bagging/Trees",
+      "val_mase": 0.4995,
+      "test_mase": 0.6166,
+      "smape": 12.25,
+      "has_test": true
+    },
+    {
+      "name": "LightGBM: LGBMRegressor (Huber)",
+      "family": "LightGBM",
+      "val_mase": 0.4997,
+      "test_mase": 0.6174,
+      "smape": 12.25,
+      "has_test": true
+    },
+    {
+      "name": "Distance: Temporal KNN (k=25, distance)",
+      "family": "Kernel/KNN",
+      "val_mase": 0.5069,
+      "test_mase": 0.6438,
+      "smape": 12.67,
+      "has_test": true
+    },
+    {
+      "name": "Baseline: Damped Drift (12m)",
+      "family": "Baselines",
+      "val_mase": 0.5108,
+      "test_mase": 0.6792,
+      "smape": 13.42,
+      "has_test": true
+    },
+    {
+      "name": "Neural: Deep MLP (128-64-32, Tanh)",
+      "family": "Neural",
+      "val_mase": 0.5143,
+      "test_mase": 0.6338,
+      "smape": 12.48,
+      "has_test": true
+    },
+    {
+      "name": "Linear: Robust HuberRegressor",
+      "family": "Linear",
+      "val_mase": 0.5162,
+      "test_mase": 0.6339,
+      "smape": 12.55,
+      "has_test": true
+    },
+    {
+      "name": "Statistical: Per-Series ARIMA/AR(3)-Diff",
+      "family": "Statistical TS",
+      "val_mase": 0.5178,
+      "test_mase": 0.6551,
+      "smape": 12.95,
+      "has_test": true
+    },
+    {
+      "name": "GBDT: HistGradientBoosting (L2)",
+      "family": "HistGBDT",
+      "val_mase": 0.5183,
+      "test_mase": 0.6289,
+      "smape": 12.46,
+      "has_test": true
+    },
+    {
+      "name": "XGBoost: XGBRegressor (L2 Squared)",
+      "family": "XGBoost",
+      "val_mase": 0.5267,
+      "test_mase": 0.6248,
+      "smape": 12.38,
+      "has_test": true
+    },
+    {
+      "name": "LightGBM: LGBMRegressor (L2)",
+      "family": "LightGBM",
+      "val_mase": 0.5279,
+      "test_mase": 0.6275,
+      "smape": 12.42,
+      "has_test": true
+    },
+    {
+      "name": "Linear: Global ElasticNet (L1+L2)",
+      "family": "Linear",
+      "val_mase": 0.5352,
+      "test_mase": 0.6328,
+      "smape": 12.5,
+      "has_test": true
+    },
+    {
+      "name": "Linear: Global Ridge (L2)",
+      "family": "Linear",
+      "val_mase": 0.5376,
+      "test_mase": 0.6359,
+      "smape": 12.56,
+      "has_test": true
+    },
+    {
+      "name": "Kernel: LinearSVR (Primal Squared-Epsilon)",
+      "family": "Kernel/KNN",
+      "val_mase": 0.5399,
+      "test_mase": 0.6387,
+      "smape": 12.6,
+      "has_test": true
+    },
+    {
+      "name": "Linear: SGD Huber-L2 Regressor",
+      "family": "Linear",
+      "val_mase": 0.5446,
+      "test_mase": 0.6314,
+      "smape": 12.55,
+      "has_test": true
+    },
+    {
+      "name": "Tree: Pruned DecisionTreeRegressor",
+      "family": "Bagging/Trees",
+      "val_mase": 0.568,
+      "test_mase": 0.6599,
+      "smape": 13.13,
+      "has_test": true
+    },
+    {
+      "name": "Neural: Compact MLP (64-32, ReLU)",
+      "family": "Neural",
+      "val_mase": 0.5842,
+      "test_mase": 0.6841,
+      "smape": 13.31,
+      "has_test": true
+    },
+    {
+      "name": "Statistical: Per-Series Damped ETS",
+      "family": "Statistical TS",
+      "val_mase": 0.9524,
+      "test_mase": 0.9636,
+      "smape": 16.55,
+      "has_test": true
+    },
+    {
+      "name": "Baseline: Seasonal Naive (t-12)",
+      "family": "Baselines",
+      "val_mase": 1.1485,
+      "test_mase": 1.1635,
+      "smape": 23.09,
+      "has_test": true
+    }
+  ],
+  "east_africa": [
+    {
+      "name": "Ensemble: Optimal Non-Negative Weighted",
+      "family": "Ensemble",
+      "val_mase": 0.8315,
+      "test_mase": 1.6537,
+      "smape": 7.99,
+      "has_test": true
+    },
+    {
+      "name": "Baseline: Last-Value Naive",
+      "family": "Baselines",
+      "val_mase": 0.8331,
+      "test_mase": 1.7024,
+      "smape": 8.22,
+      "has_test": true
+    },
+    {
+      "name": "GBDT: HistGradientBoosting (Median Quantile q50)",
+      "family": "GradientBoosting",
+      "val_mase": 0.8357,
+      "test_mase": 1.6418,
+      "smape": 7.96,
+      "has_test": true
+    },
+    {
+      "name": "GBDT: HistGradientBoosting (MAE/L1)",
+      "family": "HistGBDT",
+      "val_mase": 0.8439,
+      "test_mase": 1.6524,
+      "smape": 7.99,
+      "has_test": true
+    },
+    {
+      "name": "LightGBM: LGBMRegressor (MAE/L1)",
+      "family": "LightGBM",
+      "val_mase": 0.8462,
+      "test_mase": 1.6507,
+      "smape": 7.96,
+      "has_test": true
+    },
+    {
+      "name": "Ensemble: Equal-Weight Diverse Blend",
+      "family": "Ensemble",
+      "val_mase": 0.8485,
+      "test_mase": 1.6542,
+      "smape": 7.99,
+      "has_test": true
+    },
+    {
+      "name": "Bagging: ExtraTreesRegressor (300 trees)",
+      "family": "Bagging/Trees",
+      "val_mase": 0.8495,
+      "test_mase": 1.6821,
+      "smape": 8.11,
+      "has_test": true
+    },
+    {
+      "name": "Ensemble: Stacking (Huber Meta)",
+      "family": "Ensemble",
+      "val_mase": 0.8628,
+      "test_mase": 1.7249,
+      "smape": 8.21,
+      "has_test": true
+    },
+    {
+      "name": "XGBoost: XGBRegressor (Pseudo-Huber)",
+      "family": "XGBoost",
+      "val_mase": 0.866,
+      "test_mase": 1.6782,
+      "smape": 8.06,
+      "has_test": true
+    },
+    {
+      "name": "LightGBM: LGBMRegressor (Huber)",
+      "family": "LightGBM",
+      "val_mase": 0.8689,
+      "test_mase": 1.6855,
+      "smape": 8.12,
+      "has_test": true
+    },
+    {
+      "name": "Ensemble: Stacking (Ridge Meta)",
+      "family": "Ensemble",
+      "val_mase": 0.8902,
+      "test_mase": 1.79,
+      "smape": 8.5,
+      "has_test": true
+    },
+    {
+      "name": "Baseline: 3M Mean-Reversion",
+      "family": "Baselines",
+      "val_mase": 0.9121,
+      "test_mase": 1.7607,
+      "smape": 8.83,
+      "has_test": true
+    },
+    {
+      "name": "Neural: Compact MLP (64-32, ReLU)",
+      "family": "Neural",
+      "val_mase": 0.9171,
+      "test_mase": 1.8809,
+      "smape": 8.45,
+      "has_test": true
+    },
+    {
+      "name": "GBDT: HistGradientBoosting (L2)",
+      "family": "HistGBDT",
+      "val_mase": 0.9394,
+      "test_mase": 1.7342,
+      "smape": 8.27,
+      "has_test": true
+    },
+    {
+      "name": "Neural: Deep MLP (128-64-32, Tanh)",
+      "family": "Neural",
+      "val_mase": 0.9631,
+      "test_mase": 1.7888,
+      "smape": 8.43,
+      "has_test": true
+    },
+    {
+      "name": "Linear: Robust HuberRegressor",
+      "family": "Linear",
+      "val_mase": 0.9711,
+      "test_mase": 1.8371,
+      "smape": 8.28,
+      "has_test": true
+    },
+    {
+      "name": "Distance: Temporal KNN (k=25, distance)",
+      "family": "Kernel/KNN",
+      "val_mase": 0.9734,
+      "test_mase": 1.706,
+      "smape": 8.48,
+      "has_test": true
+    },
+    {
+      "name": "Statistical: Per-Series ARIMA/AR(3)-Diff",
+      "family": "Statistical TS",
+      "val_mase": 1.0178,
+      "test_mase": 2.1591,
+      "smape": 8.78,
+      "has_test": true
+    },
+    {
+      "name": "Bagging: RandomForestRegressor (250 trees)",
+      "family": "Bagging/Trees",
+      "val_mase": 1.0206,
+      "test_mase": 1.7033,
+      "smape": 8.23,
+      "has_test": true
+    },
+    {
+      "name": "Statistical: Per-Series Theta",
+      "family": "Statistical TS",
+      "val_mase": 1.0287,
+      "test_mase": 1.8135,
+      "smape": 8.84,
+      "has_test": true
+    },
+    {
+      "name": "LightGBM: LGBMRegressor (L2)",
+      "family": "LightGBM",
+      "val_mase": 1.0579,
+      "test_mase": 1.8106,
+      "smape": 8.23,
+      "has_test": true
+    },
+    {
+      "name": "Tree: Pruned DecisionTreeRegressor",
+      "family": "Bagging/Trees",
+      "val_mase": 1.0723,
+      "test_mase": 1.7405,
+      "smape": 8.5,
+      "has_test": true
+    },
+    {
+      "name": "Baseline: Damped Drift (12m)",
+      "family": "Baselines",
+      "val_mase": 1.135,
+      "test_mase": 2.2745,
+      "smape": 8.57,
+      "has_test": true
+    },
+    {
+      "name": "XGBoost: XGBRegressor (L2 Squared)",
+      "family": "XGBoost",
+      "val_mase": 1.1802,
+      "test_mase": 1.8228,
+      "smape": 8.25,
+      "has_test": true
+    },
+    {
+      "name": "Linear: Global Ridge (L2)",
+      "family": "Linear",
+      "val_mase": 1.2262,
+      "test_mase": 1.9907,
+      "smape": 8.56,
+      "has_test": true
+    },
+    {
+      "name": "Linear: Global ElasticNet (L1+L2)",
+      "family": "Linear",
+      "val_mase": 1.234,
+      "test_mase": 1.9708,
+      "smape": 8.5,
+      "has_test": true
+    },
+    {
+      "name": "Kernel: LinearSVR (Primal Squared-Epsilon)",
+      "family": "Kernel/KNN",
+      "val_mase": 1.2399,
+      "test_mase": 2.0001,
+      "smape": 8.6,
+      "has_test": true
+    },
+    {
+      "name": "Baseline: Seasonal Naive (t-12)",
+      "family": "Baselines",
+      "val_mase": 1.558,
+      "test_mase": 3.4535,
+      "smape": 19.86,
+      "has_test": true
+    },
+    {
+      "name": "Statistical: Per-Series Damped ETS",
+      "family": "Statistical TS",
+      "val_mase": 1.6071,
+      "test_mase": 2.6525,
+      "smape": 14.72,
+      "has_test": true
+    },
+    {
+      "name": "Linear: SGD Huber-L2 Regressor",
+      "family": "Linear",
+      "val_mase": 1.8879,
+      "test_mase": 2.2419,
+      "smape": 8.67,
+      "has_test": true
+    }
+  ]
+}

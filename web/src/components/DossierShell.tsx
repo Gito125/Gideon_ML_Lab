@@ -20,7 +20,7 @@ function getOnlineServerSnapshot() {
 }
 
 interface DossierShellProps {
-  project?: "football" | "health" | "shop";
+  project?: "football" | "health" | "shop" | "prices" | "crop";
   activeTab?: "overview" | "simulate" | "documentation";
   showModeBanner?: boolean;
   onModeResolved?: (mode: ApiMode) => void;
@@ -31,6 +31,8 @@ const PROJECT_LABELS = {
   football: { title: "FILE 01 / FOOTBALL", base: "/football" },
   health: { title: "FILE 02 / HEALTH", base: "/health" },
   shop: { title: "FILE 03 / SHOP", base: "/shop" },
+  prices: { title: "FILE 04 / PRICES", base: "/prices" },
+  crop: { title: "FILE 05 / CROP", base: "/crop" },
 } as const;
 
 export function DossierShell({
@@ -97,6 +99,22 @@ export function DossierShell({
             }`}
           >
             03 SHOP
+          </Link>
+          <Link
+            href="/prices"
+            className={`type-label-md inline-flex items-center min-h-[44px] hover:underline ${
+              project === "prices" ? "underline underline-offset-4" : ""
+            }`}
+          >
+            04 PRICES
+          </Link>
+          <Link
+            href="/crop"
+            className={`type-label-md inline-flex items-center min-h-[44px] hover:underline ${
+              project === "crop" ? "underline underline-offset-4" : ""
+            }`}
+          >
+            05 CROP
           </Link>
         </nav>
       </header>

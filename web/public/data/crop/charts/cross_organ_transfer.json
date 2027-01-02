@@ -1,0 +1,57 @@
+{
+  "meta": {
+    "project": "05_CropDisease",
+    "model_name": "Classical CV, Frozen Probes, Fine-Tuned CNN/ViT & Ensembles",
+    "phase": "1 & 2",
+    "dataset_label": "Ugandan Cassava Leaves & Masked Roots",
+    "git_commit": "dc68478",
+    "generated_at_utc": "2027-01-02T11:46:10.206324+00:00",
+    "source_files": [
+      "05_CropDisease/reports/generated/model_leaderboard_all_phases.csv",
+      "05_CropDisease/reports/generated/what_if_simulation_phase1.csv",
+      "05_CropDisease/reports/generated/what_if_simulation_phase2.csv",
+      "05_CropDisease/reports/generated/robustness_audit_phase1.csv",
+      "05_CropDisease/reports/generated/robustness_audit_phase2.csv",
+      "05_CropDisease/reports/generated/onnx_benchmark_phase1.json",
+      "05_CropDisease/reports/generated/onnx_benchmark_phase2.json",
+      "05_CropDisease/reports/generated/cross_phase_comparison.csv"
+    ]
+  },
+  "gradcam_mask_audit": {
+    "n_necrotic_roots": 80,
+    "pointing_game_hit_rate_pct": 55.0,
+    "median_cam_ratio": 4.126
+  },
+  "rows": [
+    {
+      "init_mode": "scratch",
+      "label": "Random scratch initialization",
+      "ep2_val_f1": 0.1392,
+      "best_val_f1": 0.4048,
+      "test_macro_f1": 0.3408,
+      "test_bal_acc": 0.3515,
+      "test_accuracy": 0.4103,
+      "test_ece": 0.0849
+    },
+    {
+      "init_mode": "imagenet",
+      "label": "ImageNet-1K pretraining (1.28M generic photos)",
+      "ep2_val_f1": 0.4494,
+      "best_val_f1": 0.5558,
+      "test_macro_f1": 0.5546,
+      "test_bal_acc": 0.5518,
+      "test_accuracy": 0.6539,
+      "test_ece": 0.0755
+    },
+    {
+      "init_mode": "phase1_leaf",
+      "label": "Ugandan Cassava-Leaf transfer (310/312 tensors)",
+      "ep2_val_f1": 0.4357,
+      "best_val_f1": 0.6214,
+      "test_macro_f1": 0.5878,
+      "test_bal_acc": 0.5851,
+      "test_accuracy": 0.6923,
+      "test_ece": 0.1086
+    }
+  ]
+}

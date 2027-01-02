@@ -4,8 +4,10 @@ import {
   binaryBrier,
   buildBinaryProbsFromSlider,
   buildProbsFromPick,
+  isInsideBand,
   judgeRound,
   multiclassBrier,
+  scaledPriceError,
 } from "./scoring";
 
 describe("multiclassBrier (PLAN.md §6 reference cases)", () => {
@@ -103,5 +105,35 @@ describe("buildProbsFromPick and buildBinaryProbsFromSlider", () => {
   it("builds binary probabilities at both ends of [1, 99]", () => {
     expect(buildBinaryProbsFromSlider(1)).toEqual([0.01, 0.99]);
     expect(buildBinaryProbsFromSlider(99)).toEqual([0.99, 0.01]);
+  });
+
+  it("builds 5-class CropDisease probabilities at both ends of [21, 99] and allocates 100 dots", () => {
+    const low = buildProbsFromPick(5, 3, 21);
+    expect(low[3]).toBeCloseTo(0.21, 6);
+    expect(low[0]).toBeCloseTo(0.79 / 4, 6);
+    expect(low.reduce((a, b) => a + b, 0)).toBeCloseTo(1, 6);
+    const dots = allocateDots(low);
+    expect(dots.reduce((a, b) => a + b, 0)).toBe(100);
+    expect(dots[3]).toBe(21);
+
+    const high = buildProbsFromPick(5, 0, 99);
+    expect(high[0]).toBeCloseTo(0.99, 6);
+    expect(allocateDots(high).reduce((a, b) => a + b, 0)).toBe(100);
+  });
+});
+
+describe("scaledPriceError and isInsideBand (AgriPrices)", () => {
+  it("computes scale-free MASE contribution and judges lower error as winner", () => {
+    const userErr = scaledPriceError(3100, 3000, 500);
+    const modelErr = scaledPriceError(3250, 3000, 500);
+    expect(userErr).toBeCloseTo(0.2, 6);
+    expect(modelErr).toBeCloseTo(0.5, 6);
+    expect(judgeRound(userErr, modelErr)).toBe("user");
+  });
+
+  it("checks inclusive conformal interval coverage", () => {
+    expect(isInsideBand(2800, 2500, 3100)).toBe(true);
+    expect(isInsideBand(2500, 2500, 3100)).toBe(true);
+    expect(isInsideBand(3200, 2500, 3100)).toBe(false);
   });
 });

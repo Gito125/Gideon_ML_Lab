@@ -4,13 +4,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DossierShell } from "../../components/DossierShell";
 import { ResearchBriefCard } from "../../components/ResearchBriefBlock";
+import { buildPageMetadata } from "../../lib/seo";
 import type { ShopSummaryFile } from "../../lib/types";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "E-Commerce Product Ranking",
   description:
-    "Two-stage XGBoost hybrid learning-to-rank recommender across Online Retail, Beauty, and Appliances catalogues.",
-};
+    "Two-stage XGBoost hybrid learning-to-rank recommender across Online Retail (1.07M), Beauty (701k), and Appliances (2.13M) catalogues.",
+  path: "/shop",
+  ogSlug: "shop-overview",
+});
 
 function readSummary(): ShopSummaryFile {
   const p = path.join(process.cwd(), "public/data/shop/summary.json");

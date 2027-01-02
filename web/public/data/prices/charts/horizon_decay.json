@@ -1,0 +1,83 @@
+{
+  "meta": {
+    "project": "04_AgriPrices",
+    "model_name": "All 11 forecasting families",
+    "phase": "1 & 2",
+    "dataset_label": "Uganda & East Africa",
+    "git_commit": "dc68478",
+    "generated_at_utc": "2027-01-02T11:45:55.605851+00:00",
+    "source_files": [
+      "04_AgriPrices/reports/generated/model_leaderboard_all_phases.csv",
+      "04_AgriPrices/reports/generated/horizon_comparison_phase1.csv",
+      "04_AgriPrices/reports/generated/horizon_comparison_phase2.csv",
+      "04_AgriPrices/reports/generated/regime_and_shock_audit_phase1.csv",
+      "04_AgriPrices/reports/generated/regime_and_shock_audit_phase2.csv",
+      "04_AgriPrices/reports/generated/learning_curve_phase1.csv",
+      "04_AgriPrices/reports/generated/learning_curve_phase2.csv"
+    ]
+  },
+  "uganda": [
+    {
+      "horizon": 1,
+      "champion_name": "Ensemble: Optimal Non-Negative Weighted",
+      "val_mase": 0.4772,
+      "test_mase": 0.61451,
+      "test_smape": 12.2132,
+      "directional_acc_pct": 57.56,
+      "snaive_mase": 1.16346,
+      "gain_vs_snaive_pct": 47.18
+    },
+    {
+      "horizon": 3,
+      "champion_name": "Ensemble: Stacking (Huber Meta)",
+      "val_mase": 0.6718,
+      "test_mase": 0.90902,
+      "test_smape": 17.8906,
+      "directional_acc_pct": 51.54,
+      "snaive_mase": 1.16109,
+      "gain_vs_snaive_pct": 21.71
+    },
+    {
+      "horizon": 6,
+      "champion_name": "Ensemble: Stacking (Huber Meta)",
+      "val_mase": 0.85113,
+      "test_mase": 1.19223,
+      "test_smape": 23.5173,
+      "directional_acc_pct": 45.59,
+      "snaive_mase": 1.16218,
+      "gain_vs_snaive_pct": -2.59
+    }
+  ],
+  "east_africa": [
+    {
+      "horizon": 1,
+      "champion_name": "Ensemble: Optimal Non-Negative Weighted",
+      "val_mase": 0.83147,
+      "test_mase": 1.6537,
+      "test_smape": 7.9872,
+      "directional_acc_pct": 46.15,
+      "snaive_mase": 3.45347,
+      "gain_vs_snaive_pct": 52.11
+    },
+    {
+      "horizon": 3,
+      "champion_name": "Ensemble: Optimal Non-Negative Weighted",
+      "val_mase": 1.07571,
+      "test_mase": 2.26363,
+      "test_smape": 12.1635,
+      "directional_acc_pct": 56.64,
+      "snaive_mase": 3.9008,
+      "gain_vs_snaive_pct": 41.97
+    },
+    {
+      "horizon": 6,
+      "champion_name": "Ensemble: Optimal Non-Negative Weighted",
+      "val_mase": 1.3369,
+      "test_mase": 2.01057,
+      "test_smape": 15.4228,
+      "directional_acc_pct": 61.33,
+      "snaive_mase": 2.90356,
+      "gain_vs_snaive_pct": 30.76
+    }
+  ]
+}

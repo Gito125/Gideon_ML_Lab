@@ -1,0 +1,93 @@
+{
+  "meta": {
+    "project": "04_AgriPrices",
+    "model_name": "All 11 forecasting families",
+    "phase": "1 & 2",
+    "dataset_label": "Uganda & East Africa",
+    "git_commit": "dc68478",
+    "generated_at_utc": "2027-01-02T11:45:55.605851+00:00",
+    "source_files": [
+      "04_AgriPrices/reports/generated/model_leaderboard_all_phases.csv",
+      "04_AgriPrices/reports/generated/horizon_comparison_phase1.csv",
+      "04_AgriPrices/reports/generated/horizon_comparison_phase2.csv",
+      "04_AgriPrices/reports/generated/regime_and_shock_audit_phase1.csv",
+      "04_AgriPrices/reports/generated/regime_and_shock_audit_phase2.csv",
+      "04_AgriPrices/reports/generated/learning_curve_phase1.csv",
+      "04_AgriPrices/reports/generated/learning_curve_phase2.csv"
+    ]
+  },
+  "uganda": [
+    {
+      "train_fraction": 0.2,
+      "n_train_rows": 2610,
+      "val_mase": 0.5465,
+      "test_mase": 0.6473,
+      "test_smape": 12.85
+    },
+    {
+      "train_fraction": 0.4,
+      "n_train_rows": 5220,
+      "val_mase": 0.5191,
+      "test_mase": 0.6245,
+      "test_smape": 12.49
+    },
+    {
+      "train_fraction": 0.6,
+      "n_train_rows": 7830,
+      "val_mase": 0.5032,
+      "test_mase": 0.6248,
+      "test_smape": 12.46
+    },
+    {
+      "train_fraction": 0.8,
+      "n_train_rows": 10440,
+      "val_mase": 0.4999,
+      "test_mase": 0.6216,
+      "test_smape": 12.41
+    },
+    {
+      "train_fraction": 1.0,
+      "n_train_rows": 13051,
+      "val_mase": 0.497,
+      "test_mase": 0.625,
+      "test_smape": 12.44
+    }
+  ],
+  "east_africa": [
+    {
+      "train_fraction": 0.2,
+      "n_train_rows": 40380,
+      "val_mase": 0.8884,
+      "test_mase": 1.7117,
+      "test_smape": 8.28
+    },
+    {
+      "train_fraction": 0.4,
+      "n_train_rows": 80760,
+      "val_mase": 0.8643,
+      "test_mase": 1.6948,
+      "test_smape": 8.25
+    },
+    {
+      "train_fraction": 0.6,
+      "n_train_rows": 121140,
+      "val_mase": 0.8641,
+      "test_mase": 1.6847,
+      "test_smape": 8.21
+    },
+    {
+      "train_fraction": 0.8,
+      "n_train_rows": 161520,
+      "val_mase": 0.8662,
+      "test_mase": 1.6865,
+      "test_smape": 8.19
+    },
+    {
+      "train_fraction": 1.0,
+      "n_train_rows": 201900,
+      "val_mase": 0.8603,
+      "test_mase": 1.6879,
+      "test_smape": 8.22
+    }
+  ]
+}

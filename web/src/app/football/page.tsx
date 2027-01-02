@@ -4,13 +4,16 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DossierShell } from "../../components/DossierShell";
 import { ResearchBriefCard } from "../../components/ResearchBriefBlock";
+import { buildPageMetadata } from "../../lib/seo";
 import type { FootballSummaryFile } from "../../lib/types";
 
-export const metadata: Metadata = {
-  title: "Football Forecaster",
+export const metadata: Metadata = buildPageMetadata({
+  title: "Premier League Forecaster",
   description:
-    "Premier League 3-class pre-match forecasting and 10,000-run Dixon-Coles Monte Carlo season simulator.",
-};
+    "Premier League 3-class pre-match forecasting across 7,600 matches and 10,000-run Dixon-Coles Monte Carlo season simulator.",
+  path: "/football",
+  ogSlug: "football-overview",
+});
 
 function readSummary(): FootballSummaryFile {
   const p = path.join(process.cwd(), "public/data/football/summary.json");

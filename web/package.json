@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "dev:all": "node scripts/dev-all.mjs",
+    "og:generate": "node scripts/generate-og-images.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

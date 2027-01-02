@@ -1,0 +1,432 @@
+{
+  "meta": {
+    "project": "05_CropDisease",
+    "model_name": "Classical CV, Frozen Probes, Fine-Tuned CNN/ViT & Ensembles",
+    "phase": "1 & 2",
+    "dataset_label": "Ugandan Cassava Leaves & Masked Roots",
+    "git_commit": "dc68478",
+    "generated_at_utc": "2027-01-02T11:46:10.206324+00:00",
+    "source_files": [
+      "05_CropDisease/reports/generated/model_leaderboard_all_phases.csv",
+      "05_CropDisease/reports/generated/what_if_simulation_phase1.csv",
+      "05_CropDisease/reports/generated/what_if_simulation_phase2.csv",
+      "05_CropDisease/reports/generated/robustness_audit_phase1.csv",
+      "05_CropDisease/reports/generated/robustness_audit_phase2.csv",
+      "05_CropDisease/reports/generated/onnx_benchmark_phase1.json",
+      "05_CropDisease/reports/generated/onnx_benchmark_phase2.json",
+      "05_CropDisease/reports/generated/cross_phase_comparison.csv"
+    ]
+  },
+  "leaf": [
+    {
+      "name": "Ensemble: Multi-Backbone Equal Logit Soft-Vote",
+      "family": "Ensemble",
+      "val_macro_f1": 0.6891,
+      "test_macro_f1": 0.6898,
+      "test_accuracy": 0.8028,
+      "test_ece": 0.0163
+    },
+    {
+      "name": "Ensemble: Stacking (Balanced Logit-OOF)",
+      "family": "Ensemble",
+      "val_macro_f1": 0.6968,
+      "test_macro_f1": 0.6785,
+      "test_accuracy": 0.8003,
+      "test_ece": 0.0328
+    },
+    {
+      "name": "CNN: MobileNetV3-Large",
+      "family": "MobileNet",
+      "val_macro_f1": 0.6889,
+      "test_macro_f1": 0.6728,
+      "test_accuracy": 0.8028,
+      "test_ece": 0.0214
+    },
+    {
+      "name": "Probe (MLP-256): convnext_tiny",
+      "family": "Linear Probes",
+      "val_macro_f1": 0.6656,
+      "test_macro_f1": 0.6699,
+      "test_accuracy": 0.8072,
+      "test_ece": 0.0155
+    },
+    {
+      "name": "Ensemble: Optimal Weighted Multi-Backbone",
+      "family": "Ensemble",
+      "val_macro_f1": 0.662,
+      "test_macro_f1": 0.6598,
+      "test_accuracy": 0.7723,
+      "test_ece": 0.0189
+    },
+    {
+      "name": "Probe (Linear): convnext_tiny",
+      "family": "Linear Probes",
+      "val_macro_f1": 0.6251,
+      "test_macro_f1": 0.6302,
+      "test_accuracy": 0.7545,
+      "test_ece": 0.036
+    },
+    {
+      "name": "CNN: EfficientNet-B0",
+      "family": "EfficientNet",
+      "val_macro_f1": 0.6566,
+      "test_macro_f1": 0.6254,
+      "test_accuracy": 0.7374,
+      "test_ece": 0.0254
+    },
+    {
+      "name": "Probe (MLP-256): mobilenetv3_large_100",
+      "family": "Linear Probes",
+      "val_macro_f1": 0.6052,
+      "test_macro_f1": 0.6046,
+      "test_accuracy": 0.7642,
+      "test_ece": 0.0124
+    },
+    {
+      "name": "Probe (MLP-256): efficientnet_b0",
+      "family": "Linear Probes",
+      "val_macro_f1": 0.5931,
+      "test_macro_f1": 0.5915,
+      "test_accuracy": 0.7567,
+      "test_ece": 0.0208
+    },
+    {
+      "name": "CNN: ResNet-34",
+      "family": "ResNet",
+      "val_macro_f1": 0.5819,
+      "test_macro_f1": 0.587,
+      "test_accuracy": 0.7308,
+      "test_ece": 0.0157
+    },
+    {
+      "name": "Probe (MLP-256): densenet121",
+      "family": "Linear Probes",
+      "val_macro_f1": 0.598,
+      "test_macro_f1": 0.5857,
+      "test_accuracy": 0.7573,
+      "test_ece": 0.0186
+    },
+    {
+      "name": "Probe (MLP-256): resnet34",
+      "family": "Linear Probes",
+      "val_macro_f1": 0.5673,
+      "test_macro_f1": 0.5526,
+      "test_accuracy": 0.7427,
+      "test_ece": 0.0244
+    },
+    {
+      "name": "Probe (Linear): densenet121",
+      "family": "Linear Probes",
+      "val_macro_f1": 0.5414,
+      "test_macro_f1": 0.54,
+      "test_accuracy": 0.6782,
+      "test_ece": 0.0378
+    },
+    {
+      "name": "Probe (Linear): mobilenetv3_large_100",
+      "family": "Linear Probes",
+      "val_macro_f1": 0.5284,
+      "test_macro_f1": 0.5372,
+      "test_accuracy": 0.6819,
+      "test_ece": 0.0472
+    },
+    {
+      "name": "Probe (Linear): resnet34",
+      "family": "Linear Probes",
+      "val_macro_f1": 0.5397,
+      "test_macro_f1": 0.5293,
+      "test_accuracy": 0.6533,
+      "test_ece": 0.0275
+    },
+    {
+      "name": "Probe (Linear): efficientnet_b0",
+      "family": "Linear Probes",
+      "val_macro_f1": 0.5383,
+      "test_macro_f1": 0.5235,
+      "test_accuracy": 0.6657,
+      "test_ece": 0.0388
+    },
+    {
+      "name": "Classical CV: HSV+Texture + XGBoost",
+      "family": "Classical CV",
+      "val_macro_f1": 0.4383,
+      "test_macro_f1": 0.4213,
+      "test_accuracy": 0.6065,
+      "test_ece": 0.0247
+    },
+    {
+      "name": "Classical CV: HSV+Texture + LightGBM",
+      "family": "Classical CV",
+      "val_macro_f1": 0.4281,
+      "test_macro_f1": 0.4157,
+      "test_accuracy": 0.6025,
+      "test_ece": 0.0262
+    },
+    {
+      "name": "Classical CV: HSV+Texture + Balanced LogReg",
+      "family": "Classical CV",
+      "val_macro_f1": 0.3908,
+      "test_macro_f1": 0.3747,
+      "test_accuracy": 0.4816,
+      "test_ece": 0.0433
+    },
+    {
+      "name": "Classical CV: HSV+Texture + Balanced RBF-SVM",
+      "family": "Classical CV",
+      "val_macro_f1": 0.3862,
+      "test_macro_f1": 0.3662,
+      "test_accuracy": 0.6511,
+      "test_ece": 0.0284
+    },
+    {
+      "name": "Probe (Linear): mobilevit_s",
+      "family": "Linear Probes",
+      "val_macro_f1": 0.3073,
+      "test_macro_f1": 0.312,
+      "test_accuracy": 0.4424,
+      "test_ece": 0.0735
+    },
+    {
+      "name": "Classical CV: HSV+Texture + RandomForest",
+      "family": "Classical CV",
+      "val_macro_f1": 0.3131,
+      "test_macro_f1": 0.3051,
+      "test_accuracy": 0.6414,
+      "test_ece": 0.0336
+    },
+    {
+      "name": "Probe (MLP-256): mobilevit_s",
+      "family": "Linear Probes",
+      "val_macro_f1": 0.2984,
+      "test_macro_f1": 0.3003,
+      "test_accuracy": 0.6265,
+      "test_ece": 0.0318
+    },
+    {
+      "name": "Baseline: Empirical Class-Prior Floor",
+      "family": "Baselines",
+      "val_macro_f1": 0.1523,
+      "test_macro_f1": 0.1523,
+      "test_accuracy": 0.6149,
+      "test_ece": 0.0001
+    }
+  ],
+  "root": [
+    {
+      "name": "Ensemble: Multi-Backbone Equal Logit Soft-Vote",
+      "family": "Ensemble",
+      "val_macro_f1": 0.696,
+      "test_macro_f1": 0.7221,
+      "test_accuracy": 0.8077,
+      "test_ece": 0.0946
+    },
+    {
+      "name": "ViT: MobileViT-S (Hybrid Attention)",
+      "family": "VisionTransformer",
+      "val_macro_f1": 0.7351,
+      "test_macro_f1": 0.6977,
+      "test_accuracy": 0.7756,
+      "test_ece": 0.0624
+    },
+    {
+      "name": "Ensemble: Optimal Weighted Multi-Backbone",
+      "family": "Ensemble",
+      "val_macro_f1": 0.7352,
+      "test_macro_f1": 0.6977,
+      "test_accuracy": 0.7756,
+      "test_ece": 0.0493
+    },
+    {
+      "name": "Ensemble: Stacking (Balanced Logit-OOF)",
+      "family": "Ensemble",
+      "val_macro_f1": 0.7853,
+      "test_macro_f1": 0.6697,
+      "test_accuracy": 0.75,
+      "test_ece": 0.0912
+    },
+    {
+      "name": "Probe (Linear): densenet121",
+      "family": "Linear Probes",
+      "val_macro_f1": 0.5916,
+      "test_macro_f1": 0.5943,
+      "test_accuracy": 0.6474,
+      "test_ece": 0.0861
+    },
+    {
+      "name": "Probe (Linear): mobilenetv3_large_100",
+      "family": "Linear Probes",
+      "val_macro_f1": 0.5294,
+      "test_macro_f1": 0.5904,
+      "test_accuracy": 0.6859,
+      "test_ece": 0.1002
+    },
+    {
+      "name": "Probe (MLP-256): efficientnet_b0",
+      "family": "Linear Probes",
+      "val_macro_f1": 0.5505,
+      "test_macro_f1": 0.5758,
+      "test_accuracy": 0.6795,
+      "test_ece": 0.1029
+    },
+    {
+      "name": "CNN: DenseNet-121",
+      "family": "DenseNet",
+      "val_macro_f1": 0.7089,
+      "test_macro_f1": 0.5644,
+      "test_accuracy": 0.6539,
+      "test_ece": 0.1028
+    },
+    {
+      "name": "CNN: MobileNetV3-Large",
+      "family": "MobileNet",
+      "val_macro_f1": 0.5558,
+      "test_macro_f1": 0.5546,
+      "test_accuracy": 0.6539,
+      "test_ece": 0.0755
+    },
+    {
+      "name": "Probe (Linear): efficientnet_b0",
+      "family": "Linear Probes",
+      "val_macro_f1": 0.482,
+      "test_macro_f1": 0.5469,
+      "test_accuracy": 0.6474,
+      "test_ece": 0.0718
+    },
+    {
+      "name": "Probe (Linear): mobilevit_s",
+      "family": "Linear Probes",
+      "val_macro_f1": 0.4256,
+      "test_macro_f1": 0.5218,
+      "test_accuracy": 0.5577,
+      "test_ece": 0.1022
+    },
+    {
+      "name": "Probe (Linear): convnext_tiny",
+      "family": "Linear Probes",
+      "val_macro_f1": 0.532,
+      "test_macro_f1": 0.5205,
+      "test_accuracy": 0.5961,
+      "test_ece": 0.1001
+    },
+    {
+      "name": "Probe (MLP-256): mobilenetv3_large_100",
+      "family": "Linear Probes",
+      "val_macro_f1": 0.5519,
+      "test_macro_f1": 0.5176,
+      "test_accuracy": 0.6731,
+      "test_ece": 0.0993
+    },
+    {
+      "name": "CNN: ResNet-34",
+      "family": "ResNet",
+      "val_macro_f1": 0.4409,
+      "test_macro_f1": 0.4996,
+      "test_accuracy": 0.6282,
+      "test_ece": 0.0999
+    },
+    {
+      "name": "Classical CV: HSV+Texture + RandomForest",
+      "family": "Classical CV",
+      "val_macro_f1": 0.3941,
+      "test_macro_f1": 0.4904,
+      "test_accuracy": 0.6026,
+      "test_ece": 0.1031
+    },
+    {
+      "name": "Probe (MLP-256): convnext_tiny",
+      "family": "Linear Probes",
+      "val_macro_f1": 0.5262,
+      "test_macro_f1": 0.4901,
+      "test_accuracy": 0.5897,
+      "test_ece": 0.0424
+    },
+    {
+      "name": "Probe (Linear): resnet34",
+      "family": "Linear Probes",
+      "val_macro_f1": 0.4729,
+      "test_macro_f1": 0.4804,
+      "test_accuracy": 0.5577,
+      "test_ece": 0.0487
+    },
+    {
+      "name": "Probe (MLP-256): resnet34",
+      "family": "Linear Probes",
+      "val_macro_f1": 0.432,
+      "test_macro_f1": 0.4737,
+      "test_accuracy": 0.5833,
+      "test_ece": 0.079
+    },
+    {
+      "name": "Classical CV: HSV+Texture + XGBoost",
+      "family": "Classical CV",
+      "val_macro_f1": 0.5035,
+      "test_macro_f1": 0.4733,
+      "test_accuracy": 0.5833,
+      "test_ece": 0.122
+    },
+    {
+      "name": "Probe (MLP-256): densenet121",
+      "family": "Linear Probes",
+      "val_macro_f1": 0.5167,
+      "test_macro_f1": 0.4718,
+      "test_accuracy": 0.6218,
+      "test_ece": 0.0679
+    },
+    {
+      "name": "Classical CV: HSV+Texture + Balanced RBF-SVM",
+      "family": "Classical CV",
+      "val_macro_f1": 0.3806,
+      "test_macro_f1": 0.4589,
+      "test_accuracy": 0.609,
+      "test_ece": 0.115
+    },
+    {
+      "name": "Classical CV: HSV+Texture + LightGBM",
+      "family": "Classical CV",
+      "val_macro_f1": 0.5464,
+      "test_macro_f1": 0.4544,
+      "test_accuracy": 0.5961,
+      "test_ece": 0.0816
+    },
+    {
+      "name": "CNN: EfficientNet-B0",
+      "family": "EfficientNet",
+      "val_macro_f1": 0.4718,
+      "test_macro_f1": 0.4436,
+      "test_accuracy": 0.5128,
+      "test_ece": 0.0893
+    },
+    {
+      "name": "Classical CV: HSV+Texture + Balanced LogReg",
+      "family": "Classical CV",
+      "val_macro_f1": 0.4323,
+      "test_macro_f1": 0.4286,
+      "test_accuracy": 0.4808,
+      "test_ece": 0.0743
+    },
+    {
+      "name": "Probe (MLP-256): mobilevit_s",
+      "family": "Linear Probes",
+      "val_macro_f1": 0.3198,
+      "test_macro_f1": 0.4174,
+      "test_accuracy": 0.5192,
+      "test_ece": 0.1355
+    },
+    {
+      "name": "ConvNeXt: ConvNeXt-Tiny",
+      "family": "ConvNeXt",
+      "val_macro_f1": 0.1753,
+      "test_macro_f1": 0.1568,
+      "test_accuracy": 0.3718,
+      "test_ece": 0.0093
+    },
+    {
+      "name": "Baseline: Empirical Class-Prior Floor",
+      "family": "Baselines",
+      "val_macro_f1": 0.1338,
+      "test_macro_f1": 0.1338,
+      "test_accuracy": 0.3654,
+      "test_ece": 0.0106
+    }
+  ]
+}

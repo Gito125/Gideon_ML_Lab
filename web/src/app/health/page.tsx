@@ -5,13 +5,16 @@ import Link from "next/link";
 import { DossierShell } from "../../components/DossierShell";
 import { HealthMedicalNotice } from "../../components/HealthMedicalNotice";
 import { ResearchBriefCard } from "../../components/ResearchBriefBlock";
+import { buildPageMetadata } from "../../lib/seo";
 import type { HealthSummaryFile } from "../../lib/types";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = buildPageMetadata({
   title: "Cardiovascular Risk Screening",
   description:
-    "Calibrated binary cardiovascular risk screening, ~90% sensitivity cutoffs, and subgroup fairness auditing across 70k clinic and 253k survey cohorts.",
-};
+    "Calibrated binary cardiovascular risk screening, ~90% sensitivity cutoffs, and subgroup fairness auditing across 70k clinic and 253k CDC survey cohorts.",
+  path: "/health",
+  ogSlug: "health-overview",
+});
 
 function readSummary(): HealthSummaryFile {
   const p = path.join(process.cwd(), "public/data/health/summary.json");
@@ -38,7 +41,7 @@ export default function HealthOverviewPage() {
           </p>
         </section>
 
-        {/* Two cohorts side by side — explicitly NOT ranked against each other */}
+        {/* Two cohorts side by side: explicitly NOT ranked against each other */}
         <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="border border-ink p-4 space-y-1.5">
             <p className="type-label-sm text-ink-muted">

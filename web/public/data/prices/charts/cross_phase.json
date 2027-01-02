@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "project": "04_AgriPrices",
+    "model_name": "All 11 forecasting families",
+    "phase": "1 & 2",
+    "dataset_label": "Uganda & East Africa",
+    "git_commit": "dc68478",
+    "generated_at_utc": "2027-01-02T11:45:55.605851+00:00",
+    "source_files": [
+      "04_AgriPrices/reports/generated/model_leaderboard_all_phases.csv",
+      "04_AgriPrices/reports/generated/horizon_comparison_phase1.csv",
+      "04_AgriPrices/reports/generated/horizon_comparison_phase2.csv",
+      "04_AgriPrices/reports/generated/regime_and_shock_audit_phase1.csv",
+      "04_AgriPrices/reports/generated/regime_and_shock_audit_phase2.csv",
+      "04_AgriPrices/reports/generated/learning_curve_phase1.csv",
+      "04_AgriPrices/reports/generated/learning_curve_phase2.csv"
+    ]
+  },
+  "rows": [
+    {
+      "model": "Baseline: Seasonal Naive (Uganda Test)",
+      "mase": 1.16346,
+      "smape": 23.0861,
+      "directional_acc_pct": 51.53,
+      "coverage_80_pct": null
+    },
+    {
+      "model": "Phase 1 Champion (Uganda Solo)",
+      "mase": 0.61451,
+      "smape": 12.2132,
+      "directional_acc_pct": 57.56,
+      "coverage_80_pct": 72.89
+    },
+    {
+      "model": "Phase 2 Champion (East Africa Pooled -> Uganda Test)",
+      "mase": 0.61783,
+      "smape": 12.3312,
+      "directional_acc_pct": 56.19,
+      "coverage_80_pct": 70.25
+    }
+  ]
+}

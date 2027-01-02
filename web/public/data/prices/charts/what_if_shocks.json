@@ -1,0 +1,167 @@
+{
+  "meta": {
+    "project": "04_AgriPrices",
+    "model_name": "All 11 forecasting families",
+    "phase": "1 & 2",
+    "dataset_label": "Uganda & East Africa",
+    "git_commit": "dc68478",
+    "generated_at_utc": "2027-01-02T11:45:55.605851+00:00",
+    "source_files": [
+      "04_AgriPrices/reports/generated/model_leaderboard_all_phases.csv",
+      "04_AgriPrices/reports/generated/horizon_comparison_phase1.csv",
+      "04_AgriPrices/reports/generated/horizon_comparison_phase2.csv",
+      "04_AgriPrices/reports/generated/regime_and_shock_audit_phase1.csv",
+      "04_AgriPrices/reports/generated/regime_and_shock_audit_phase2.csv",
+      "04_AgriPrices/reports/generated/learning_curve_phase1.csv",
+      "04_AgriPrices/reports/generated/learning_curve_phase2.csv"
+    ]
+  },
+  "uganda": [
+    {
+      "scenario": "Baseline (Observed State)",
+      "series_id": "UGA__adjumani_refugee_settlement__beans__retail__kg",
+      "market": "Adjumani (refugee settlement)",
+      "commodity": "Beans",
+      "currency": "UGX",
+      "origin_price": 3500.0,
+      "pred_price": 3884.3,
+      "delta_vs_baseline_pct": 0.0,
+      "lower_80": 3344.08,
+      "upper_80": 4511.8
+    },
+    {
+      "scenario": "Local +15% Monthly Supply Spike",
+      "series_id": "UGA__adjumani_refugee_settlement__beans__retail__kg",
+      "market": "Adjumani (refugee settlement)",
+      "commodity": "Beans",
+      "currency": "UGX",
+      "origin_price": 3500.0,
+      "pred_price": 3812.66,
+      "delta_vs_baseline_pct": -1.84,
+      "lower_80": 3282.4,
+      "upper_80": 4428.59
+    },
+    {
+      "scenario": "Regional East Africa +15% Border Shock",
+      "series_id": "UGA__adjumani_refugee_settlement__beans__retail__kg",
+      "market": "Adjumani (refugee settlement)",
+      "commodity": "Beans",
+      "currency": "UGX",
+      "origin_price": 3500.0,
+      "pred_price": 3851.64,
+      "delta_vs_baseline_pct": -0.84,
+      "lower_80": 3315.96,
+      "upper_80": 4473.87
+    },
+    {
+      "scenario": "Local -15% Bumper Harvest Drop",
+      "series_id": "UGA__adjumani_refugee_settlement__beans__retail__kg",
+      "market": "Adjumani (refugee settlement)",
+      "commodity": "Beans",
+      "currency": "UGX",
+      "origin_price": 3500.0,
+      "pred_price": 3908.12,
+      "delta_vs_baseline_pct": 0.61,
+      "lower_80": 3364.58,
+      "upper_80": 4539.47
+    },
+    {
+      "scenario": "FX Depreciation Pressure (+10% Implied FX)",
+      "series_id": "UGA__adjumani_refugee_settlement__beans__retail__kg",
+      "market": "Adjumani (refugee settlement)",
+      "commodity": "Beans",
+      "currency": "UGX",
+      "origin_price": 3500.0,
+      "pred_price": 3828.37,
+      "delta_vs_baseline_pct": -1.44,
+      "lower_80": 3295.92,
+      "upper_80": 4446.83
+    },
+    {
+      "scenario": "Combined Local + Regional Crisis (+15% each)",
+      "series_id": "UGA__adjumani_refugee_settlement__beans__retail__kg",
+      "market": "Adjumani (refugee settlement)",
+      "commodity": "Beans",
+      "currency": "UGX",
+      "origin_price": 3500.0,
+      "pred_price": 3814.73,
+      "delta_vs_baseline_pct": -1.79,
+      "lower_80": 3284.18,
+      "upper_80": 4430.99
+    }
+  ],
+  "east_africa": [
+    {
+      "scenario": "Baseline (Observed State)",
+      "series_id": "UGA__adjumani_refugee_settlement__beans__retail__kg",
+      "market": "Adjumani (refugee settlement)",
+      "commodity": "Beans",
+      "currency": "UGX",
+      "origin_price": 3500.0,
+      "pred_price": 3775.3,
+      "delta_vs_baseline_pct": 0.0,
+      "lower_80": 3294.32,
+      "upper_80": 4326.5
+    },
+    {
+      "scenario": "Local +15% Monthly Supply Spike",
+      "series_id": "UGA__adjumani_refugee_settlement__beans__retail__kg",
+      "market": "Adjumani (refugee settlement)",
+      "commodity": "Beans",
+      "currency": "UGX",
+      "origin_price": 3500.0,
+      "pred_price": 3749.27,
+      "delta_vs_baseline_pct": -0.69,
+      "lower_80": 3271.61,
+      "upper_80": 4296.68
+    },
+    {
+      "scenario": "Regional East Africa +15% Border Shock",
+      "series_id": "UGA__adjumani_refugee_settlement__beans__retail__kg",
+      "market": "Adjumani (refugee settlement)",
+      "commodity": "Beans",
+      "currency": "UGX",
+      "origin_price": 3500.0,
+      "pred_price": 3823.85,
+      "delta_vs_baseline_pct": 1.29,
+      "lower_80": 3336.69,
+      "upper_80": 4382.15
+    },
+    {
+      "scenario": "Local -15% Bumper Harvest Drop",
+      "series_id": "UGA__adjumani_refugee_settlement__beans__retail__kg",
+      "market": "Adjumani (refugee settlement)",
+      "commodity": "Beans",
+      "currency": "UGX",
+      "origin_price": 3500.0,
+      "pred_price": 3814.83,
+      "delta_vs_baseline_pct": 1.05,
+      "lower_80": 3328.81,
+      "upper_80": 4371.81
+    },
+    {
+      "scenario": "FX Depreciation Pressure (+10% Implied FX)",
+      "series_id": "UGA__adjumani_refugee_settlement__beans__retail__kg",
+      "market": "Adjumani (refugee settlement)",
+      "commodity": "Beans",
+      "currency": "UGX",
+      "origin_price": 3500.0,
+      "pred_price": 3777.11,
+      "delta_vs_baseline_pct": 0.05,
+      "lower_80": 3295.9,
+      "upper_80": 4328.58
+    },
+    {
+      "scenario": "Combined Local + Regional Crisis (+15% each)",
+      "series_id": "UGA__adjumani_refugee_settlement__beans__retail__kg",
+      "market": "Adjumani (refugee settlement)",
+      "commodity": "Beans",
+      "currency": "UGX",
+      "origin_price": 3500.0,
+      "pred_price": 3802.65,
+      "delta_vs_baseline_pct": 0.72,
+      "lower_80": 3318.18,
+      "upper_80": 4357.84
+    }
+  ]
+}

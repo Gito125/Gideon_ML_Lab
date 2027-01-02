@@ -38,6 +38,29 @@ export function binaryBrier(probPositive: number, actualPositive: 0 | 1): number
 }
 
 /**
+ * Single-case Mean Absolute Scaled Error (MASE) contribution for AgriPrices:
+ * |predPrice - actualPrice| / seasonalScale.
+ * Scale-free and comparable across currencies (UGX, KES, TZS, RWF, ETB). Lower is better.
+ */
+export function scaledPriceError(
+  predPrice: number,
+  actualPrice: number,
+  seasonalScale: number
+): number {
+  if (!Number.isFinite(seasonalScale) || seasonalScale <= 0) {
+    throw new Error(`seasonalScale ${seasonalScale} must be positive`);
+  }
+  return Math.abs(predPrice - actualPrice) / seasonalScale;
+}
+
+/**
+ * Check whether actual price falls inside [lower, upper] prediction interval (inclusive).
+ */
+export function isInsideBand(actualPrice: number, lower: number, upper: number): boolean {
+  return actualPrice >= lower && actualPrice <= upper;
+}
+
+/**
  * Compare user vs model Brier scores (lower wins).
  * Equal within 1e-9 produces "even".
  */

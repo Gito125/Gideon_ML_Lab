@@ -1,9 +1,19 @@
 import fs from "node:fs";
 import path from "node:path";
+import type { Metadata } from "next";
 import { DossierShell } from "../../../components/DossierShell";
 import { HealthCharts } from "../../../components/HealthCharts";
 import { HealthMedicalNotice } from "../../../components/HealthMedicalNotice";
 import { ModelLimitationsBlock, ResearchBriefCard } from "../../../components/ResearchBriefBlock";
+import { buildPageMetadata } from "../../../lib/seo";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "Model Card & Fairness - Cardiovascular Risk Screening",
+  description:
+    "Model card, ~90% sensitivity threshold curves, demographic subgroup fairness audit, non-additive what-if interactions, and honest clinical limits.",
+  path: "/health/documentation",
+  ogSlug: "health-documentation",
+});
 import type {
   HealthLearningCurveChart,
   HealthModelComparisonChart,

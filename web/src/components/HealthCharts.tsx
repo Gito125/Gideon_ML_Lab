@@ -129,7 +129,7 @@ export function HealthCharts({
       <section className="space-y-3 border-t border-ink pt-4">
         <div>
           <h2 className="type-label-lg text-ink">
-            1. Models compared — {ds === "clinic" ? "Clinic exam" : "Health survey"} (validation)
+            1. Models compared: {ds === "clinic" ? "Clinic exam" : "Health survey"} (validation)
           </h2>
           <p className="text-ink-muted">
             ROC-AUC (higher is better) and Brier score (lower is better; bars start at 0).
@@ -411,7 +411,7 @@ export function HealthCharts({
       <section className="space-y-3 border-t border-ink pt-4">
         <div>
           <h2 className="type-label-lg text-ink">
-            5. Learning curve — ROC-AUC vs training size ({ds === "clinic" ? "Clinic exam" : "Health survey"})
+            5. Learning curve: ROC-AUC vs training size ({ds === "clinic" ? "Clinic exam" : "Health survey"})
           </h2>
           <p className="text-ink-muted">
             Validation ROC-AUC as training data scales from 10% to 100%. Shows diminishing returns
@@ -444,7 +444,7 @@ export function HealthCharts({
       <section className="space-y-3 border-t border-ink pt-4">
         <div>
           <h2 className="type-label-lg text-ink">
-            6. What-If interaction breakdown — single vs combined changes
+            6. What-If interaction breakdown: single vs combined changes
           </h2>
           <p className="text-ink-muted">
             Model output on the reference high-risk profile when factors change one at a time vs

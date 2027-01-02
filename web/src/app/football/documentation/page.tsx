@@ -1,7 +1,17 @@
 import fs from "node:fs";
 import path from "node:path";
+import type { Metadata } from "next";
 import { DossierShell } from "../../../components/DossierShell";
 import { ModelLimitationsBlock, ResearchBriefCard } from "../../../components/ResearchBriefBlock";
+import { buildPageMetadata } from "../../../lib/seo";
+
+export const metadata: Metadata = buildPageMetadata({
+  title: "Model Card & Charts - Premier League Forecaster",
+  description:
+    "Model card, locked 2025-26 calibration curve, bookmaker odds benchmark, 10,000-run Monte Carlo table validation, and honest limits.",
+  path: "/football/documentation",
+  ogSlug: "football-documentation",
+});
 import {
   CrossPhaseSection,
   FeatureImportanceSection,

@@ -1,0 +1,805 @@
+{
+  "meta": {
+    "project": "05_CropDisease",
+    "model_name": "CropEngine ONNX FP32 snapshots",
+    "phase": "1 & 2",
+    "dataset_label": "Ugandan Cassava Leaves & Masked Roots",
+    "git_commit": "dc68478",
+    "generated_at_utc": "2027-01-02T11:46:10.187836+00:00",
+    "source_files": [
+      "05_CropDisease/models/champion_phase1.onnx",
+      "05_CropDisease/models/champion_phase2.onnx"
+    ]
+  },
+  "selection_rule": "First 6 seed-42 sampled test images per dataset evaluated under clean, glare, shadow, focus blur, 2G JPEG, and 4-view TTA via CropEngine.diagnose().",
+  "leaf": [
+    {
+      "id": "clean-a",
+      "label": "leaf_001 (CMD): Clean field capture (no stress)",
+      "sample": {
+        "id": "c1-001",
+        "sample_id": "leaf_001",
+        "dataset": "leaf",
+        "image_url": "/data/crop/samples/leaf_001.webp",
+        "gradcam_url": "/data/crop/samples/leaf_001_cam.webp",
+        "orig_resolution": "800x600",
+        "brightness": 0.522,
+        "sharpness": 39.61,
+        "necrosis_pct": null,
+        "model_probs": [
+          6e-05,
+          0.00049,
+          0.00939,
+          0.98992,
+          0.00014
+        ],
+        "model_pred_index": 3,
+        "actual_index": 3,
+        "actual_code": "CMD",
+        "actual_label": "Cassava Mosaic Disease (CMD)"
+      },
+      "result": {
+        "dataset": "leaf",
+        "sample_id": "leaf_001",
+        "model_name": "CNN: MobileNetV3-Large",
+        "use_tta": false,
+        "stress": {
+          "brightness_factor": 1.0,
+          "blur_radius": 0.0,
+          "jpeg_quality": 100
+        },
+        "baseline": {
+          "pred_index": 3,
+          "pred_code": "CMD",
+          "pred_label": "Cassava Mosaic Disease (CMD)",
+          "confidence": 0.9736,
+          "needs_human_review": false,
+          "latency_ms": 12.09,
+          "probs": [
+            0.00117,
+            0.00369,
+            0.02065,
+            0.97359,
+            0.0009
+          ]
+        },
+        "stressed": {
+          "pred_index": 3,
+          "pred_code": "CMD",
+          "pred_label": "Cassava Mosaic Disease (CMD)",
+          "confidence": 0.9736,
+          "needs_human_review": false,
+          "latency_ms": 7.32,
+          "probs": [
+            0.00117,
+            0.00369,
+            0.02065,
+            0.97359,
+            0.0009
+          ]
+        }
+      }
+    },
+    {
+      "id": "glare",
+      "label": "leaf_002 (CMD): Harsh midday sun glare (+45% brightness)",
+      "sample": {
+        "id": "c1-002",
+        "sample_id": "leaf_002",
+        "dataset": "leaf",
+        "image_url": "/data/crop/samples/leaf_002.webp",
+        "gradcam_url": "/data/crop/samples/leaf_002_cam.webp",
+        "orig_resolution": "800x600",
+        "brightness": 0.516,
+        "sharpness": 27.58,
+        "necrosis_pct": null,
+        "model_probs": [
+          0.00239,
+          0.01123,
+          0.0115,
+          0.97402,
+          0.00086
+        ],
+        "model_pred_index": 3,
+        "actual_index": 3,
+        "actual_code": "CMD",
+        "actual_label": "Cassava Mosaic Disease (CMD)"
+      },
+      "result": {
+        "dataset": "leaf",
+        "sample_id": "leaf_002",
+        "model_name": "CNN: MobileNetV3-Large",
+        "use_tta": false,
+        "stress": {
+          "brightness_factor": 1.45,
+          "blur_radius": 0.0,
+          "jpeg_quality": 100
+        },
+        "baseline": {
+          "pred_index": 3,
+          "pred_code": "CMD",
+          "pred_label": "Cassava Mosaic Disease (CMD)",
+          "confidence": 0.9555,
+          "needs_human_review": false,
+          "latency_ms": 12.2,
+          "probs": [
+            0.01421,
+            0.00663,
+            0.02209,
+            0.95553,
+            0.00154
+          ]
+        },
+        "stressed": {
+          "pred_index": 3,
+          "pred_code": "CMD",
+          "pred_label": "Cassava Mosaic Disease (CMD)",
+          "confidence": 0.9117,
+          "needs_human_review": false,
+          "latency_ms": 7.57,
+          "probs": [
+            0.04146,
+            0.02324,
+            0.01566,
+            0.91171,
+            0.00794
+          ]
+        }
+      }
+    },
+    {
+      "id": "shadow",
+      "label": "leaf_003 (CMD): Deep canopy shadow (-45% brightness)",
+      "sample": {
+        "id": "c1-003",
+        "sample_id": "leaf_003",
+        "dataset": "leaf",
+        "image_url": "/data/crop/samples/leaf_003.webp",
+        "gradcam_url": "/data/crop/samples/leaf_003_cam.webp",
+        "orig_resolution": "800x600",
+        "brightness": 0.456,
+        "sharpness": 33.3,
+        "necrosis_pct": null,
+        "model_probs": [
+          0.00196,
+          0.01111,
+          0.02668,
+          0.95981,
+          0.00044
+        ],
+        "model_pred_index": 3,
+        "actual_index": 3,
+        "actual_code": "CMD",
+        "actual_label": "Cassava Mosaic Disease (CMD)"
+      },
+      "result": {
+        "dataset": "leaf",
+        "sample_id": "leaf_003",
+        "model_name": "CNN: MobileNetV3-Large",
+        "use_tta": false,
+        "stress": {
+          "brightness_factor": 0.55,
+          "blur_radius": 0.0,
+          "jpeg_quality": 100
+        },
+        "baseline": {
+          "pred_index": 3,
+          "pred_code": "CMD",
+          "pred_label": "Cassava Mosaic Disease (CMD)",
+          "confidence": 0.9635,
+          "needs_human_review": false,
+          "latency_ms": 7.64,
+          "probs": [
+            0.008,
+            0.01214,
+            0.01509,
+            0.9635,
+            0.00127
+          ]
+        },
+        "stressed": {
+          "pred_index": 3,
+          "pred_code": "CMD",
+          "pred_label": "Cassava Mosaic Disease (CMD)",
+          "confidence": 0.9646,
+          "needs_human_review": false,
+          "latency_ms": 11.67,
+          "probs": [
+            0.01087,
+            0.01042,
+            0.01362,
+            0.96458,
+            0.00051
+          ]
+        }
+      }
+    },
+    {
+      "id": "blur",
+      "label": "leaf_004 (CMD): Camera focus blur (Gaussian r=2.0)",
+      "sample": {
+        "id": "c1-004",
+        "sample_id": "leaf_004",
+        "dataset": "leaf",
+        "image_url": "/data/crop/samples/leaf_004.webp",
+        "gradcam_url": "/data/crop/samples/leaf_004_cam.webp",
+        "orig_resolution": "800x600",
+        "brightness": 0.375,
+        "sharpness": 31.03,
+        "necrosis_pct": null,
+        "model_probs": [
+          0.00322,
+          0.00389,
+          0.08828,
+          0.28028,
+          0.62433
+        ],
+        "model_pred_index": 4,
+        "actual_index": 3,
+        "actual_code": "CMD",
+        "actual_label": "Cassava Mosaic Disease (CMD)"
+      },
+      "result": {
+        "dataset": "leaf",
+        "sample_id": "leaf_004",
+        "model_name": "CNN: MobileNetV3-Large",
+        "use_tta": false,
+        "stress": {
+          "brightness_factor": 1.0,
+          "blur_radius": 2.0,
+          "jpeg_quality": 100
+        },
+        "baseline": {
+          "pred_index": 3,
+          "pred_code": "CMD",
+          "pred_label": "Cassava Mosaic Disease (CMD)",
+          "confidence": 0.8214,
+          "needs_human_review": false,
+          "latency_ms": 8.84,
+          "probs": [
+            0.00027,
+            0.00199,
+            0.17141,
+            0.82143,
+            0.00489
+          ]
+        },
+        "stressed": {
+          "pred_index": 1,
+          "pred_code": "CBSD",
+          "pred_label": "Cassava Brown Streak Disease (CBSD)",
+          "confidence": 0.5921,
+          "needs_human_review": false,
+          "latency_ms": 6.93,
+          "probs": [
+            7e-05,
+            0.59214,
+            0.0007,
+            0.00029,
+            0.40679
+          ]
+        }
+      }
+    },
+    {
+      "id": "jpeg-2g",
+      "label": "leaf_005 (CBB): Low-bandwidth 2G WhatsApp compression (JPEG q=18)",
+      "sample": {
+        "id": "c1-005",
+        "sample_id": "leaf_005",
+        "dataset": "leaf",
+        "image_url": "/data/crop/samples/leaf_005.webp",
+        "gradcam_url": "/data/crop/samples/leaf_005_cam.webp",
+        "orig_resolution": "800x600",
+        "brightness": 0.426,
+        "sharpness": 29.55,
+        "necrosis_pct": null,
+        "model_probs": [
+          0.79695,
+          0.01951,
+          0.02147,
+          0.00166,
+          0.16041
+        ],
+        "model_pred_index": 0,
+        "actual_index": 0,
+        "actual_code": "CBB",
+        "actual_label": "Cassava Bacterial Blight (CBB)"
+      },
+      "result": {
+        "dataset": "leaf",
+        "sample_id": "leaf_005",
+        "model_name": "CNN: MobileNetV3-Large",
+        "use_tta": false,
+        "stress": {
+          "brightness_factor": 1.0,
+          "blur_radius": 0.0,
+          "jpeg_quality": 18
+        },
+        "baseline": {
+          "pred_index": 0,
+          "pred_code": "CBB",
+          "pred_label": "Cassava Bacterial Blight (CBB)",
+          "confidence": 0.6544,
+          "needs_human_review": false,
+          "latency_ms": 9.01,
+          "probs": [
+            0.65441,
+            0.09,
+            0.13819,
+            0.06159,
+            0.05581
+          ]
+        },
+        "stressed": {
+          "pred_index": 0,
+          "pred_code": "CBB",
+          "pred_label": "Cassava Bacterial Blight (CBB)",
+          "confidence": 0.7166,
+          "needs_human_review": false,
+          "latency_ms": 6.53,
+          "probs": [
+            0.71661,
+            0.03165,
+            0.23169,
+            0.01283,
+            0.00723
+          ]
+        }
+      }
+    },
+    {
+      "id": "tta-4view",
+      "label": "leaf_006 (CMD): 4-view Test-Time Augmentation (TTA)",
+      "sample": {
+        "id": "c1-006",
+        "sample_id": "leaf_006",
+        "dataset": "leaf",
+        "image_url": "/data/crop/samples/leaf_006.webp",
+        "gradcam_url": "/data/crop/samples/leaf_006_cam.webp",
+        "orig_resolution": "800x600",
+        "brightness": 0.54,
+        "sharpness": 12.04,
+        "necrosis_pct": null,
+        "model_probs": [
+          0.02058,
+          0.00869,
+          0.02667,
+          0.89363,
+          0.05043
+        ],
+        "model_pred_index": 3,
+        "actual_index": 3,
+        "actual_code": "CMD",
+        "actual_label": "Cassava Mosaic Disease (CMD)"
+      },
+      "result": {
+        "dataset": "leaf",
+        "sample_id": "leaf_006",
+        "model_name": "CNN: MobileNetV3-Large",
+        "use_tta": true,
+        "stress": {
+          "brightness_factor": 1.0,
+          "blur_radius": 0.0,
+          "jpeg_quality": 100
+        },
+        "baseline": {
+          "pred_index": 3,
+          "pred_code": "CMD",
+          "pred_label": "Cassava Mosaic Disease (CMD)",
+          "confidence": 0.892,
+          "needs_human_review": false,
+          "latency_ms": 26.83,
+          "probs": [
+            0.01545,
+            0.01828,
+            0.05351,
+            0.89203,
+            0.02074
+          ]
+        },
+        "stressed": {
+          "pred_index": 3,
+          "pred_code": "CMD",
+          "pred_label": "Cassava Mosaic Disease (CMD)",
+          "confidence": 0.892,
+          "needs_human_review": false,
+          "latency_ms": 30.13,
+          "probs": [
+            0.01545,
+            0.01828,
+            0.05351,
+            0.89203,
+            0.02074
+          ]
+        }
+      }
+    }
+  ],
+  "root": [
+    {
+      "id": "clean-a",
+      "label": "root_001 (Severe): Clean field capture (no stress)",
+      "sample": {
+        "id": "c2-001",
+        "sample_id": "root_001",
+        "dataset": "root",
+        "image_url": "/data/crop/samples/root_001.webp",
+        "gradcam_url": "/data/crop/samples/root_001_cam.webp",
+        "orig_resolution": "1920x2560",
+        "brightness": 0.385,
+        "sharpness": 3.61,
+        "necrosis_pct": 28.26,
+        "model_probs": [
+          0.04064,
+          0.03594,
+          0.23929,
+          0.68413
+        ],
+        "model_pred_index": 3,
+        "actual_index": 3,
+        "actual_code": "Severe",
+        "actual_label": "Severe Necrosis (>=15% root area)"
+      },
+      "result": {
+        "dataset": "root",
+        "sample_id": "root_001",
+        "model_name": "ViT: MobileViT-S (Hybrid Attention)",
+        "use_tta": false,
+        "stress": {
+          "brightness_factor": 1.0,
+          "blur_radius": 0.0,
+          "jpeg_quality": 100
+        },
+        "baseline": {
+          "pred_index": 3,
+          "pred_code": "Severe",
+          "pred_label": "Severe Necrosis (>=15% root area)",
+          "confidence": 0.7746,
+          "needs_human_review": false,
+          "latency_ms": 46.86,
+          "probs": [
+            0.05099,
+            0.03343,
+            0.14099,
+            0.7746
+          ]
+        },
+        "stressed": {
+          "pred_index": 3,
+          "pred_code": "Severe",
+          "pred_label": "Severe Necrosis (>=15% root area)",
+          "confidence": 0.7746,
+          "needs_human_review": false,
+          "latency_ms": 45.93,
+          "probs": [
+            0.05099,
+            0.03343,
+            0.14099,
+            0.7746
+          ]
+        }
+      }
+    },
+    {
+      "id": "glare",
+      "label": "root_002 (Moderate): Harsh midday sun glare (+45% brightness)",
+      "sample": {
+        "id": "c2-002",
+        "sample_id": "root_002",
+        "dataset": "root",
+        "image_url": "/data/crop/samples/root_002.webp",
+        "gradcam_url": "/data/crop/samples/root_002_cam.webp",
+        "orig_resolution": "1920x2560",
+        "brightness": 0.248,
+        "sharpness": 2.35,
+        "necrosis_pct": 12.82,
+        "model_probs": [
+          0.00529,
+          0.00678,
+          0.94186,
+          0.04607
+        ],
+        "model_pred_index": 2,
+        "actual_index": 2,
+        "actual_code": "Moderate",
+        "actual_label": "Moderate Necrosis (5-15% root area)"
+      },
+      "result": {
+        "dataset": "root",
+        "sample_id": "root_002",
+        "model_name": "ViT: MobileViT-S (Hybrid Attention)",
+        "use_tta": false,
+        "stress": {
+          "brightness_factor": 1.45,
+          "blur_radius": 0.0,
+          "jpeg_quality": 100
+        },
+        "baseline": {
+          "pred_index": 2,
+          "pred_code": "Moderate",
+          "pred_label": "Moderate Necrosis (5-15% root area)",
+          "confidence": 0.6523,
+          "needs_human_review": false,
+          "latency_ms": 37.42,
+          "probs": [
+            0.07327,
+            0.03427,
+            0.65225,
+            0.2402
+          ]
+        },
+        "stressed": {
+          "pred_index": 2,
+          "pred_code": "Moderate",
+          "pred_label": "Moderate Necrosis (5-15% root area)",
+          "confidence": 0.7934,
+          "needs_human_review": false,
+          "latency_ms": 38.67,
+          "probs": [
+            0.02813,
+            0.03286,
+            0.79337,
+            0.14563
+          ]
+        }
+      }
+    },
+    {
+      "id": "shadow",
+      "label": "root_003 (Mild): Deep canopy shadow (-45% brightness)",
+      "sample": {
+        "id": "c2-003",
+        "sample_id": "root_003",
+        "dataset": "root",
+        "image_url": "/data/crop/samples/root_003.webp",
+        "gradcam_url": "/data/crop/samples/root_003_cam.webp",
+        "orig_resolution": "1920x2560",
+        "brightness": 0.354,
+        "sharpness": 2.38,
+        "necrosis_pct": 1.63,
+        "model_probs": [
+          0.02822,
+          0.88241,
+          0.08646,
+          0.00291
+        ],
+        "model_pred_index": 1,
+        "actual_index": 1,
+        "actual_code": "Mild",
+        "actual_label": "Mild Necrosis (1-5% root area)"
+      },
+      "result": {
+        "dataset": "root",
+        "sample_id": "root_003",
+        "model_name": "ViT: MobileViT-S (Hybrid Attention)",
+        "use_tta": false,
+        "stress": {
+          "brightness_factor": 0.55,
+          "blur_radius": 0.0,
+          "jpeg_quality": 100
+        },
+        "baseline": {
+          "pred_index": 1,
+          "pred_code": "Mild",
+          "pred_label": "Mild Necrosis (1-5% root area)",
+          "confidence": 0.8981,
+          "needs_human_review": false,
+          "latency_ms": 37.05,
+          "probs": [
+            0.03453,
+            0.89811,
+            0.06456,
+            0.0028
+          ]
+        },
+        "stressed": {
+          "pred_index": 1,
+          "pred_code": "Mild",
+          "pred_label": "Mild Necrosis (1-5% root area)",
+          "confidence": 0.8507,
+          "needs_human_review": false,
+          "latency_ms": 38.42,
+          "probs": [
+            0.12347,
+            0.85069,
+            0.02407,
+            0.00177
+          ]
+        }
+      }
+    },
+    {
+      "id": "blur",
+      "label": "root_004 (Mild): Camera focus blur (Gaussian r=2.0)",
+      "sample": {
+        "id": "c2-004",
+        "sample_id": "root_004",
+        "dataset": "root",
+        "image_url": "/data/crop/samples/root_004.webp",
+        "gradcam_url": "/data/crop/samples/root_004_cam.webp",
+        "orig_resolution": "1920x2560",
+        "brightness": 0.271,
+        "sharpness": 1.51,
+        "necrosis_pct": 1.57,
+        "model_probs": [
+          0.04409,
+          0.90857,
+          0.04198,
+          0.00536
+        ],
+        "model_pred_index": 1,
+        "actual_index": 1,
+        "actual_code": "Mild",
+        "actual_label": "Mild Necrosis (1-5% root area)"
+      },
+      "result": {
+        "dataset": "root",
+        "sample_id": "root_004",
+        "model_name": "ViT: MobileViT-S (Hybrid Attention)",
+        "use_tta": false,
+        "stress": {
+          "brightness_factor": 1.0,
+          "blur_radius": 2.0,
+          "jpeg_quality": 100
+        },
+        "baseline": {
+          "pred_index": 1,
+          "pred_code": "Mild",
+          "pred_label": "Mild Necrosis (1-5% root area)",
+          "confidence": 0.9344,
+          "needs_human_review": false,
+          "latency_ms": 38.41,
+          "probs": [
+            0.03344,
+            0.9344,
+            0.0284,
+            0.00377
+          ]
+        },
+        "stressed": {
+          "pred_index": 1,
+          "pred_code": "Mild",
+          "pred_label": "Mild Necrosis (1-5% root area)",
+          "confidence": 0.7614,
+          "needs_human_review": false,
+          "latency_ms": 37.84,
+          "probs": [
+            0.07165,
+            0.76142,
+            0.15649,
+            0.01045
+          ]
+        }
+      }
+    },
+    {
+      "id": "jpeg-2g",
+      "label": "root_005 (Severe): Low-bandwidth 2G WhatsApp compression (JPEG q=18)",
+      "sample": {
+        "id": "c2-005",
+        "sample_id": "root_005",
+        "dataset": "root",
+        "image_url": "/data/crop/samples/root_005.webp",
+        "gradcam_url": "/data/crop/samples/root_005_cam.webp",
+        "orig_resolution": "1920x2560",
+        "brightness": 0.309,
+        "sharpness": 3.45,
+        "necrosis_pct": 31.78,
+        "model_probs": [
+          0.01639,
+          0.00503,
+          0.02161,
+          0.95697
+        ],
+        "model_pred_index": 3,
+        "actual_index": 3,
+        "actual_code": "Severe",
+        "actual_label": "Severe Necrosis (>=15% root area)"
+      },
+      "result": {
+        "dataset": "root",
+        "sample_id": "root_005",
+        "model_name": "ViT: MobileViT-S (Hybrid Attention)",
+        "use_tta": false,
+        "stress": {
+          "brightness_factor": 1.0,
+          "blur_radius": 0.0,
+          "jpeg_quality": 18
+        },
+        "baseline": {
+          "pred_index": 3,
+          "pred_code": "Severe",
+          "pred_label": "Severe Necrosis (>=15% root area)",
+          "confidence": 0.9396,
+          "needs_human_review": false,
+          "latency_ms": 44.69,
+          "probs": [
+            0.01453,
+            0.00813,
+            0.03771,
+            0.93963
+          ]
+        },
+        "stressed": {
+          "pred_index": 3,
+          "pred_code": "Severe",
+          "pred_label": "Severe Necrosis (>=15% root area)",
+          "confidence": 0.9315,
+          "needs_human_review": false,
+          "latency_ms": 38.48,
+          "probs": [
+            0.01976,
+            0.01006,
+            0.0387,
+            0.93148
+          ]
+        }
+      }
+    },
+    {
+      "id": "tta-4view",
+      "label": "root_006 (Mild): 4-view Test-Time Augmentation (TTA)",
+      "sample": {
+        "id": "c2-006",
+        "sample_id": "root_006",
+        "dataset": "root",
+        "image_url": "/data/crop/samples/root_006.webp",
+        "gradcam_url": "/data/crop/samples/root_006_cam.webp",
+        "orig_resolution": "1920x2560",
+        "brightness": 0.412,
+        "sharpness": 5.9,
+        "necrosis_pct": 1.32,
+        "model_probs": [
+          0.07795,
+          0.69035,
+          0.22523,
+          0.00647
+        ],
+        "model_pred_index": 1,
+        "actual_index": 1,
+        "actual_code": "Mild",
+        "actual_label": "Mild Necrosis (1-5% root area)"
+      },
+      "result": {
+        "dataset": "root",
+        "sample_id": "root_006",
+        "model_name": "ViT: MobileViT-S (Hybrid Attention)",
+        "use_tta": true,
+        "stress": {
+          "brightness_factor": 1.0,
+          "blur_radius": 0.0,
+          "jpeg_quality": 100
+        },
+        "baseline": {
+          "pred_index": 1,
+          "pred_code": "Mild",
+          "pred_label": "Mild Necrosis (1-5% root area)",
+          "confidence": 0.7481,
+          "needs_human_review": false,
+          "latency_ms": 179.05,
+          "probs": [
+            0.09116,
+            0.74811,
+            0.15254,
+            0.0082
+          ]
+        },
+        "stressed": {
+          "pred_index": 1,
+          "pred_code": "Mild",
+          "pred_label": "Mild Necrosis (1-5% root area)",
+          "confidence": 0.7481,
+          "needs_human_review": false,
+          "latency_ms": 173.7,
+          "probs": [
+            0.09116,
+            0.74811,
+            0.15254,
+            0.0082
+          ]
+        }
+      }
+    }
+  ]
+}

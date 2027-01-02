@@ -84,10 +84,10 @@ function formatPatientFacts(dataset: HealthDatasetKey, f: Record<string, number>
       ],
     ];
   }
-  const bmiStr = typeof f.bmi === "number" ? f.bmi.toFixed(1) : "—";
+  const bmiStr = typeof f.bmi === "number" ? f.bmi.toFixed(1) : "-";
   return [
-    ["Age / Sex", `${AGE_BRACKET_LABEL[f.age_bracket] ?? f.age_bracket ?? "—"}, ${f.sex === 1 ? "Male" : "Female"}`],
-    ["BMI / General health", `BMI ${bmiStr}, ${GEN_HLTH_LABEL[f.gen_hlth] ?? f.gen_hlth ?? "—"}`],
+    ["Age / Sex", `${AGE_BRACKET_LABEL[f.age_bracket] ?? f.age_bracket ?? "-"}, ${f.sex === 1 ? "Male" : "Female"}`],
+    ["BMI / General health", `BMI ${bmiStr}, ${GEN_HLTH_LABEL[f.gen_hlth] ?? f.gen_hlth ?? "-"}`],
     ["BP / Cholesterol", `${f.high_bp ? "High BP" : "Normal BP"}, ${f.high_chol ? "High chol" : "Normal chol"}`],
     ["Diabetes / Stroke", `${f.diabetes_status ? "Diabetes" : "No diabetes"}, ${f.stroke ? "Prior stroke" : "No stroke"}`],
     ["Mobility / Days ill", `${f.diff_walk ? "Diff walking" : "No walk diff"}, ${Math.round(f.phys_hlth ?? 0)} phys / ${Math.round(f.ment_hlth ?? 0)} ment days`],
