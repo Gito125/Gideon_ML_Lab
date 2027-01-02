@@ -8,6 +8,8 @@ project `scripts` packages never collide in memory.
 from __future__ import annotations
 
 import json
+import os
+import re
 import subprocess
 import sys
 import threading
@@ -89,13 +91,23 @@ shop_worker = SubprocessWorker(SHOP_WORKER_SCRIPT)
 prices_worker = SubprocessWorker(PRICES_WORKER_SCRIPT, python_executable=PRICES_VENV_PYTHON)
 crop_worker = SubprocessWorker(CROP_WORKER_SCRIPT, python_executable=CROP_VENV_PYTHON)
 
+_extra_lan_host = os.environ.get("LAB_LAN_HOST", "").strip()
+_extra_host_pat = f"|{re.escape(_extra_lan_host)}" if _extra_lan_host else ""
+
 app = FastAPI(title="Gideon ML Lab Local API", version="0.2.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
     allow_origin_regex=(
-        r"^http://(?:(?:localhost|127\.0\.0\.1)|(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3})|"
-        r"(?:192\.168\.\d{1,3}\.\d{1,3})|(?:172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}))(?::\d+)?$"
+        r"^https?://(?:"
+        r"(?:localhost|127\.\d{1,3}\.\d{1,3}\.\d{1,3}|\[::1\])|"
+        r"(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3})|"
+        r"(?:192\.168\.\d{1,3}\.\d{1,3})|"
+        r"(?:172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3})|"
+        r"(?:100\.(?:6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.\d{1,3}\.\d{1,3})|"
+        r"(?:[a-zA-Z0-9-]+\.local)"
+        f"{_extra_host_pat}"
+        r")(?::\d+)?$"
     ),
     allow_credentials=False,
     allow_methods=["GET", "POST"],

@@ -20,16 +20,43 @@ import type {
 
 export type ApiMode = "live" | "saved" | "unreachable";
 
-const API_TIMEOUT_MS = 4000;
+const HEALTH_TIMEOUT_MS = 3000;
+const API_TIMEOUT_MS = 8000;
+
+function formatHostForUrl(hostname: string): string {
+  return hostname.includes(":") && !hostname.startsWith("[") ? `[${hostname}]` : hostname;
+}
 
 export function getApiBaseUrl(): string {
   const networkPort = process.env.NEXT_PUBLIC_API_PORT?.trim();
   if (networkPort && typeof window !== "undefined" && window.location.hostname) {
-    return `http://${window.location.hostname}:${networkPort}`;
+    const proto = window.location.protocol === "https:" ? "https:" : "http:";
+    return `${proto}//${formatHostForUrl(window.location.hostname)}:${networkPort}`;
   }
 
-  const raw = process.env.NEXT_PUBLIC_API_URL ?? "";
-  return raw.trim().replace(/\/+$/, "");
+  const raw = (process.env.NEXT_PUBLIC_API_URL ?? "").trim().replace(/\/+$/, "");
+  if (!raw) return "";
+
+  // If .env.local specifies a loopback API URL (127.0.0.1 / localhost) and the page is opened
+  // from another device on the LAN, automatically target the host machine's LAN hostname.
+  if (typeof window !== "undefined" && window.location.hostname) {
+    const pageHost = window.location.hostname;
+    const pageIsLoopback =
+      pageHost === "localhost" || pageHost === "127.0.0.1" || pageHost === "::1" || pageHost === "[::1]";
+    if (!pageIsLoopback) {
+      try {
+        const parsed = new URL(raw);
+        if (parsed.hostname === "127.0.0.1" || parsed.hostname === "localhost") {
+          const portPart = parsed.port ? `:${parsed.port}` : "";
+          return `${parsed.protocol}//${formatHostForUrl(pageHost)}${portPart}`;
+        }
+      } catch {
+        // fall through to raw URL
+      }
+    }
+  }
+
+  return raw;
 }
 
 async function fetchWithTimeout(
@@ -52,7 +79,7 @@ export async function checkApiMode(): Promise<ApiMode> {
     return "saved";
   }
   try {
-    const res = await fetchWithTimeout(`${base}/health`, { method: "GET" }, API_TIMEOUT_MS);
+    const res = await fetchWithTimeout(`${base}/health`, { method: "GET" }, HEALTH_TIMEOUT_MS);
     if (!res.ok) return "unreachable";
     const data = (await res.json()) as { status?: string };
     return data.status === "ok" ? "live" : "unreachable";
