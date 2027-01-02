@@ -120,22 +120,18 @@ The projects share several working principles:
 
 ## Interactive Web Interface & Local Live API (`web/` + `api/`)
 
-The static web dossier is deployed at **[gideon-ml-lab.vercel.app](https://gideon-ml-lab.vercel.app/)** with saved test challenges, pre-computed simulator examples, and interactive documentation charts for all five projects. To run **live model inference** locally (football, health, shopping, price forecasting, and cassava image diagnosis):
+The static web dossier is deployed at **[gideon-ml-lab.vercel.app](https://gideon-ml-lab.vercel.app/)** with saved test challenges, pre-computed simulator examples, and interactive documentation charts for all five projects. To run the live models and open the development site from another device on the same network:
 
 ```bash
-# 1. Start the local FastAPI model server (Python 3.15 + uv; project workers use their own model environments)
-cd api
-uv sync
-uv run uvicorn serve.main:app --host 127.0.0.1 --port 8000
-
-# 2. In a second terminal, start the Next.js web app (Node 20.9+ + pnpm)
+# Run from the repository root; install web dependencies once if needed.
 cd web
 pnpm install
-echo "NEXT_PUBLIC_API_URL=http://127.0.0.1:8000" > .env.local
-pnpm dev
+WEB_PORT=3001 API_PORT=8001 pnpm dev:all
 ```
 
-Open `http://localhost:3000`. Without `NEXT_PUBLIC_API_URL` (or if the local API is stopped), the web app automatically falls back to its saved examples.
+The launcher detects the current network address each time it starts and binds both servers for network access. Open the printed **WEB** address on this computer or another device on the same network. If you are already in `web/`, run `WEB_PORT=3001 API_PORT=8001 pnpm dev:all`. Press `Ctrl+C` to stop it; `Ctrl+Z` also triggers cleanup. If either port is occupied, stop the existing server or choose a different pair.
+
+Your operating system firewall must allow connections to those ports.
 
 ---
 

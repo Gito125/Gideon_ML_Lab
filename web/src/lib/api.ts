@@ -23,6 +23,11 @@ export type ApiMode = "live" | "saved" | "unreachable";
 const API_TIMEOUT_MS = 4000;
 
 export function getApiBaseUrl(): string {
+  const networkPort = process.env.NEXT_PUBLIC_API_PORT?.trim();
+  if (networkPort && typeof window !== "undefined" && window.location.hostname) {
+    return `http://${window.location.hostname}:${networkPort}`;
+  }
+
   const raw = process.env.NEXT_PUBLIC_API_URL ?? "";
   return raw.trim().replace(/\/+$/, "");
 }

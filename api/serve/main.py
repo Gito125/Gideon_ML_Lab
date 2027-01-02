@@ -1,8 +1,8 @@
 """Local FastAPI server for Gideon ML Lab (port 8000).
 
-Allows requests from http://localhost:3000 and http://127.0.0.1:3000.
+Allows local browser clients on the same machine or private LAN.
 Delegates each ML project to its own lazy-loaded worker subprocess so the
-three `scripts` packages never collide in memory.
+project `scripts` packages never collide in memory.
 """
 
 from __future__ import annotations
@@ -93,6 +93,10 @@ app = FastAPI(title="Gideon ML Lab Local API", version="0.2.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_origin_regex=(
+        r"^http://(?:(?:localhost|127\.0\.0\.1)|(?:10\.\d{1,3}\.\d{1,3}\.\d{1,3})|"
+        r"(?:192\.168\.\d{1,3}\.\d{1,3})|(?:172\.(?:1[6-9]|2\d|3[01])\.\d{1,3}\.\d{1,3}))(?::\d+)?$"
+    ),
     allow_credentials=False,
     allow_methods=["GET", "POST"],
     allow_headers=["*"],
